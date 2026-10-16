@@ -18,6 +18,7 @@ corresponding features:
 - `ddcutil` for external DDC/CI displays.
 - `power-profiles-daemon` for power modes.
 - `cliphist` and `wl-clipboard` for clipboard history.
+- `awww` and a running `awww-daemon` for wallpaper selection.
 - A running PolicyKit daemon for authentication prompts.
 - `hyprlock` for the default lock action.
 - A terminal emulator for terminal desktop entries. Ghostty is the default.
@@ -43,7 +44,7 @@ programs.dibar = {
 
 The module translates its typed Nix options into `Config/Settings.qml` during
 the package build. It installs `brightnessctl`, and conditionally installs
-`ddcutil`, `cliphist`, `wl-clipboard`, and the default Hyprlock command when
+`ddcutil`, `cliphist`, `wl-clipboard`, `awww`, and the default Hyprlock command when
 their corresponding settings require them. Additional runtime tools can be
 declared explicitly:
 
@@ -66,6 +67,7 @@ readonly property bool enableClipboard: true
 readonly property bool enablePowerMenu: true
 readonly property bool enablePowerProfiles: true
 readonly property bool enableMediaPlayer: true
+readonly property bool enableWallpaperSwitcher: true
 readonly property bool enablePolkit: true
 readonly property bool enableExternalBrightness: true
 
@@ -76,6 +78,10 @@ readonly property bool enableWorkspaceFeedback: false
 readonly property string internalMonitorName: "eDP-1"
 readonly property real uiScale: 1.0
 readonly property var terminalCommand: ["ghostty", "-e"]
+readonly property var wallpaperDirectories: ["~/Pictures/Wallpapers"]
+readonly property string wallpaperTransition: "grow"
+readonly property real wallpaperTransitionDuration: 1.35
+readonly property int wallpaperTransitionStep: 24
 readonly property var lockCommand: ["hyprlock"]
 readonly property real maximumVolume: 1.5
 readonly property real brightnessStep: 0.05
@@ -185,6 +191,18 @@ The power-profile view uses Quickshell's UPower integration and expects
 `power-profiles-daemon` to be available. Performance mode is displayed only
 when the system reports support for it.
 
+## Wallpapers
+
+The wallpaper switcher recursively scans every directory listed in
+`wallpaperDirectories`. Start `awww-daemon` with the Hyprland session before
+using the view; DIBAR intentionally does not manage the daemon lifecycle.
+
+Selecting an image applies it to every display. The default `grow` transition
+begins at the center of the collapsed island after its closing morph, which
+makes the wallpaper appear to expand out of DIBAR. Resize mode, transition,
+duration, blending step, frame rate, and Bézier curve are configurable in
+`Config/Settings.qml` or the corresponding Home Manager settings.
+
 ## IPC and bindings
 
 Inspect the registered commands with:
@@ -202,6 +220,7 @@ powerMenu
 powerProfiles
 brightness
 media
+wallpaperSwitcher
 ```
 
 The recommended Hyprland bindings are kept in the main

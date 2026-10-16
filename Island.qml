@@ -30,7 +30,8 @@ Variants {
                 ? WlrLayer.Bottom
                 : PolkitService.active || PowerMenuService.visible
                 || PowerProfileMenuService.visible || AppLauncherService.visible
-                || ClipboardService.visible || controller.transientOverlayActive
+                || ClipboardService.visible || WallpaperService.visible
+                || controller.transientOverlayActive
                 || controller.mediaActive
                 ? WlrLayer.Overlay
                 : WlrLayer.Top
@@ -45,7 +46,26 @@ Variants {
                     ? modalScrim
                     : MediaService.visible && controller.mediaHost
                         ? mediaDismissArea
+                    : WallpaperService.visible && controller.wallpaperHost
+                        ? wallpaperDismissArea
                     : surface
+            }
+
+            MouseArea {
+                id: wallpaperDismissArea
+                anchors.fill: parent
+                z: 0
+                enabled: WallpaperService.visible && controller.wallpaperHost
+                visible: enabled
+
+                onPressed: mouse => {
+                    const point = mapToItem(surface, mouse.x, mouse.y)
+                    const outside = point.x < 0 || point.y < 0
+                        || point.x > surface.width || point.y > surface.height
+
+                    if (outside)
+                        WallpaperService.close()
+                }
             }
 
             MouseArea {
@@ -107,6 +127,9 @@ Variants {
                 mediaHost: MediaService.hostMonitorName.length > 0
                     ? modelData.name === MediaService.hostMonitorName
                     : modelData === Quickshell.screens[0]
+                wallpaperHost: WallpaperService.hostMonitorName.length > 0
+                    ? modelData.name === WallpaperService.hostMonitorName
+                    : modelData === Quickshell.screens[0]
             }
 
             Component {
@@ -159,6 +182,11 @@ Variants {
                 MediaView { host: controller.mediaHost }
             }
 
+            Component {
+                id: wallpaperView
+                WallpaperView { host: controller.wallpaperHost }
+            }
+
             IslandSurface {
                 id: surface
                 z: 1
@@ -173,6 +201,7 @@ Variants {
                 appLauncherComponent: appLauncherView
                 clipboardComponent: clipboardView
                 mediaComponent: mediaView
+                wallpaperComponent: wallpaperView
             }
         }
     }

@@ -29,6 +29,7 @@ let
         readonly property bool enablePowerMenu: ${qmlBool cfg.settings.enablePowerMenu}
         readonly property bool enablePowerProfiles: ${qmlBool cfg.settings.enablePowerProfiles}
         readonly property bool enableMediaPlayer: ${qmlBool cfg.settings.enableMediaPlayer}
+        readonly property bool enableWallpaperSwitcher: ${qmlBool cfg.settings.enableWallpaperSwitcher}
         readonly property bool enablePolkit: ${qmlBool cfg.settings.enablePolkit}
         readonly property bool enableExternalBrightness: ${qmlBool cfg.settings.enableExternalBrightness}
 
@@ -45,6 +46,15 @@ let
 
         // Application launcher
         readonly property var terminalCommand: ${qmlValue cfg.settings.terminalCommand}
+
+        // Wallpapers
+        readonly property var wallpaperDirectories: ${qmlValue cfg.settings.wallpaperDirectories}
+        readonly property string wallpaperResize: ${qmlValue cfg.settings.wallpaperResize}
+        readonly property string wallpaperTransition: ${qmlValue cfg.settings.wallpaperTransition}
+        readonly property real wallpaperTransitionDuration: ${toString cfg.settings.wallpaperTransitionDuration}
+        readonly property int wallpaperTransitionFps: ${toString cfg.settings.wallpaperTransitionFps}
+        readonly property int wallpaperTransitionStep: ${toString cfg.settings.wallpaperTransitionStep}
+        readonly property string wallpaperTransitionBezier: ${qmlValue cfg.settings.wallpaperTransitionBezier}
 
         // System controls
         readonly property var lockCommand: ${qmlValue cfg.settings.lockCommand}
@@ -101,6 +111,11 @@ in
         default = true;
       };
 
+      enableWallpaperSwitcher = mkOption {
+        type = types.bool;
+        default = true;
+      };
+
       enablePolkit = mkOption {
         type = types.bool;
         default = true;
@@ -144,6 +159,63 @@ in
         ];
       };
 
+      wallpaperDirectories = mkOption {
+        type = types.listOf types.str;
+        default = [ "~/Pictures/Wallpapers" ];
+        description = "Directories recursively scanned for wallpaper images.";
+      };
+
+      wallpaperResize = mkOption {
+        type = types.enum [
+          "no"
+          "crop"
+          "fit"
+          "stretch"
+        ];
+        default = "crop";
+      };
+
+      wallpaperTransition = mkOption {
+        type = types.enum [
+          "none"
+          "simple"
+          "fade"
+          "left"
+          "right"
+          "top"
+          "bottom"
+          "wipe"
+          "wave"
+          "grow"
+          "center"
+          "any"
+          "outer"
+          "random"
+        ];
+        default = "grow";
+      };
+
+      wallpaperTransitionDuration = mkOption {
+        type = types.number;
+        default = 1.35;
+      };
+
+      wallpaperTransitionFps = mkOption {
+        type = types.ints.positive;
+        default = 60;
+      };
+
+      wallpaperTransitionStep = mkOption {
+        type = types.ints.between 1 255;
+        default = 24;
+        description = "Color blending step used by awww wallpaper transitions.";
+      };
+
+      wallpaperTransitionBezier = mkOption {
+        type = types.str;
+        default = ".45,0,.2,1";
+      };
+
       lockCommand = mkOption {
         type = types.listOf types.str;
         default = [ "hyprlock" ];
@@ -175,6 +247,10 @@ in
         assertion = cfg.settings.brightnessStep > 0 && cfg.settings.brightnessStep <= 1;
         message = "programs.dibar.settings.brightnessStep must be between 0 and 1.";
       }
+      {
+        assertion = cfg.settings.wallpaperTransitionDuration > 0;
+        message = "programs.dibar.settings.wallpaperTransitionDuration must be greater than zero.";
+      }
     ];
 
     home.packages = [
@@ -185,6 +261,10 @@ in
     ++ lib.optionals cfg.settings.enableClipboard [
       pkgs.cliphist
       pkgs.wl-clipboard
+    ]
+    ++ lib.optionals cfg.settings.enableWallpaperSwitcher [
+      pkgs.awww
+      pkgs.findutils
     ]
     ++ lib.optionals (cfg.settings.lockCommand == [ "hyprlock" ]) [ pkgs.hyprlock ]
     ++ cfg.extraPackages;

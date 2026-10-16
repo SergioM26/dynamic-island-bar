@@ -30,6 +30,9 @@ QtObject {
     readonly property real mediaWidth: 390 * uiScale
     readonly property real mediaHeight: 96 * uiScale
     readonly property real mediaRadius: 38 * uiScale
+    readonly property real wallpaperWidth: 480 * uiScale
+    readonly property real wallpaperHeight: 118 * uiScale
+    readonly property real wallpaperRadius: 28 * uiScale
     readonly property real islandTopMargin: 5 * uiScale
     readonly property real screenEdgeMargin: 16 * uiScale
     readonly property real exclusiveZone: 40 * uiScale
@@ -150,6 +153,13 @@ QtObject {
     readonly property real mediaPrimaryIconSize: 16 * uiScale
     readonly property real mediaButtonSpacing: 5 * uiScale
     readonly property real mediaDisabledOpacity: 0.3
+
+    // Wallpaper switcher
+    readonly property real wallpaperCarouselHeight: wallpaperHeight
+    readonly property real wallpaperItemWidth: 148 * uiScale
+    readonly property real wallpaperItemHeight: 84 * uiScale
+    readonly property real wallpaperThumbnailRadius: 9 * uiScale
+    readonly property real wallpaperLabelFontSize: 10 * uiScale
 
     // Sliders
     readonly property real sliderTrackWidth: 150 * uiScale

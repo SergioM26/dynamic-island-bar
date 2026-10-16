@@ -1,0 +1,235 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell.Widgets
+import "../Config"
+import "../Services"
+
+FocusScope {
+    id: root
+
+    required property bool host
+    focus: true
+
+    readonly property var wallpapers: WallpaperService.wallpapers
+    readonly property var selectedWallpaper: carousel.currentItem
+        ? carousel.currentItem.modelData : null
+
+    function selectCurrent(): void {
+        const index = wallpapers.findIndex(wallpaper =>
+            wallpaper.path === WallpaperService.currentWallpaperPath)
+        carousel.currentIndex = index >= 0 ? index : 0
+    }
+
+    function applyCurrent(): void {
+        if (selectedWallpaper)
+            WallpaperService.select(selectedWallpaper.path)
+    }
+
+    function move(offset: int): void {
+        if (wallpapers.length === 0)
+            return
+
+        carousel.currentIndex = (carousel.currentIndex + offset
+            + wallpapers.length) % wallpapers.length
+    }
+
+    Keys.priority: Keys.BeforeItem
+    Keys.onEscapePressed: event => {
+        WallpaperService.close()
+        event.accepted = true
+    }
+    Keys.onLeftPressed: event => {
+        root.move(-1)
+        event.accepted = true
+    }
+    Keys.onRightPressed: event => {
+        root.move(1)
+        event.accepted = true
+    }
+    Keys.onUpPressed: event => {
+        root.move(-1)
+        event.accepted = true
+    }
+    Keys.onDownPressed: event => {
+        root.move(1)
+        event.accepted = true
+    }
+    Keys.onReturnPressed: event => {
+        root.applyCurrent()
+        event.accepted = true
+    }
+    Keys.onEnterPressed: event => {
+        root.applyCurrent()
+        event.accepted = true
+    }
+
+    PathView {
+        id: carousel
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: Theme.wallpaperCarouselHeight
+        model: root.wallpapers
+        pathItemCount: Math.min(5, root.wallpapers.length)
+        preferredHighlightBegin: 0.5
+        preferredHighlightEnd: 0.5
+        highlightRangeMode: PathView.StrictlyEnforceRange
+        highlightMoveDuration: Theme.morphDuration
+        snapMode: PathView.SnapToItem
+        dragMargin: Theme.wallpaperItemWidth / 2
+        clip: true
+
+        path: Path {
+            startX: Theme.wallpaperItemWidth * 0.2
+            startY: Theme.wallpaperCarouselHeight / 2
+            PathAttribute { name: "itemScale"; value: 0.68 }
+            PathAttribute { name: "itemShade"; value: 0.42 }
+
+            PathLine {
+                x: carousel.width * 0.28
+                y: Theme.wallpaperCarouselHeight / 2
+            }
+            PathAttribute { name: "itemScale"; value: 0.84 }
+            PathAttribute { name: "itemShade"; value: 0.16 }
+
+            PathLine {
+                x: carousel.width * 0.5
+                y: Theme.wallpaperCarouselHeight / 2
+            }
+            PathAttribute { name: "itemScale"; value: 1 }
+            PathAttribute { name: "itemShade"; value: 0 }
+
+            PathLine {
+                x: carousel.width * 0.72
+                y: Theme.wallpaperCarouselHeight / 2
+            }
+            PathAttribute { name: "itemScale"; value: 0.84 }
+            PathAttribute { name: "itemShade"; value: 0.16 }
+
+            PathLine {
+                x: carousel.width - Theme.wallpaperItemWidth * 0.2
+                y: Theme.wallpaperCarouselHeight / 2
+            }
+            PathAttribute { name: "itemScale"; value: 0.68 }
+            PathAttribute { name: "itemShade"; value: 0.42 }
+        }
+
+        delegate: Item {
+            id: card
+            required property var modelData
+            required property int index
+            readonly property bool selected: PathView.isCurrentItem
+            readonly property real shade: PathView.itemShade
+
+            width: Theme.wallpaperItemWidth
+            height: Theme.wallpaperItemHeight
+            scale: PathView.itemScale
+            z: Math.round(PathView.itemScale * 100)
+                + (cardHover.hovered && !selected ? 8 : 0)
+
+            ClippingRectangle {
+                id: thumbnail
+                anchors.fill: parent
+                radius: Theme.wallpaperThumbnailRadius
+                color: Theme.buttonColor
+
+                transform: Translate {
+                    y: cardHover.hovered && !card.selected
+                        ? -2 * Theme.uiScale : 0
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: Theme.contentTransitionDuration
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                Image {
+                    anchors.fill: parent
+                    source: card.modelData.url
+                    sourceSize.width: Math.round(thumbnail.width * 1.5)
+                    sourceSize.height: Math.round(thumbnail.height * 1.5)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    smooth: true
+                    mipmap: true
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theme.backgroundColor
+                    opacity: Math.max(0, card.shade
+                        - (cardHover.hovered ? 0.08 : 0))
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: Theme.contentTransitionDuration }
+                    }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theme.foregroundColor
+                    opacity: cardHover.hovered ? 0.1 : 0
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: Theme.contentTransitionDuration }
+                    }
+                }
+            }
+
+            HoverHandler {
+                id: cardHover
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            TapHandler {
+                onTapped: {
+                    if (card.selected)
+                        root.applyCurrent()
+                    else
+                        carousel.currentIndex = card.index
+                }
+            }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            text: WallpaperService.loading
+                ? "Loading wallpapers…"
+                : WallpaperService.errorMessage
+            color: Theme.secondaryTextColor
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.wallpaperLabelFontSize
+            visible: root.wallpapers.length === 0
+        }
+
+    }
+
+    WheelHandler {
+        onWheel: event => {
+            root.move(event.angleDelta.y > 0 ? -1 : 1)
+            event.accepted = true
+        }
+    }
+
+    onWallpapersChanged: selectCurrent()
+
+    Connections {
+        target: WallpaperService
+
+        function onVisibleChanged(): void {
+            if (WallpaperService.visible && root.host) {
+                WallpaperService.applyToAll = true
+                root.selectCurrent()
+                Qt.callLater(root.forceActiveFocus)
+            }
+        }
+
+        function onCurrentWallpaperPathChanged(): void {
+            if (WallpaperService.visible && root.host)
+                root.selectCurrent()
+        }
+    }
+}

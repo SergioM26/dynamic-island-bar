@@ -62,8 +62,8 @@ authentication, media, and desktop feedback.
     </td>
     <td width="50%">
       <strong>Adaptive interface</strong><br>
-      A shared island surface with compact layouts and sequential
-      content → shape → content transitions between views.
+      A shared island surface with compact layouts, wallpaper selection, and
+      sequential content → shape → content transitions between views.
     </td>
   </tr>
 </table>
@@ -107,6 +107,8 @@ Then import and configure its module in your Home Manager configuration:
       internalMonitorName = "eDP-1";
       uiScale = 1.0;
       enableMediaPlayer = true;
+      enableWallpaperSwitcher = true;
+      wallpaperDirectories = [ "~/Pictures/Wallpapers" ];
       enableWorkspaceFeedback = false;
       maximumVolume = 1.5;
       terminalCommand = [ "ghostty" "-e" ];
@@ -120,8 +122,8 @@ Then import and configure its module in your Home Manager configuration:
 ```
 
 The module builds a package with the selected settings and installs the
-command-line tools required by enabled clipboard, brightness, and lock
-features. It does not create keyboard bindings.
+command-line tools required by enabled clipboard, brightness, wallpaper, and
+lock features. It does not create keyboard bindings.
 
 To preview DIBAR without installing it:
 
@@ -176,6 +178,7 @@ Optional, depending on the enabled features:
 - `ddcutil` for external-monitor brightness.
 - `power-profiles-daemon` for power modes.
 - `cliphist` and `wl-clipboard` for clipboard history.
+- `awww` and a running `awww-daemon` for wallpaper selection.
 - A PolicyKit daemon for authentication prompts.
 - `hyprlock` for the default lock action.
 - A terminal emulator for desktop entries marked as terminal applications
@@ -212,6 +215,9 @@ hl.bind(mainMod .. " + P",
 hl.bind(mainMod .. " + M",
     hl.dsp.exec_cmd("dibar ipc call media toggle"))
 
+hl.bind(mainMod .. " + W",
+    hl.dsp.exec_cmd("dibar ipc call wallpaperSwitcher toggle"))
+
 hl.bind("XF86MonBrightnessUp",
     hl.dsp.exec_cmd("dibar ipc call brightness increase"),
     { locked = true, repeating = true })
@@ -238,6 +244,9 @@ dibar ipc call media close
 dibar ipc call media playPause
 dibar ipc call media previous
 dibar ipc call media next
+dibar ipc call wallpaperSwitcher open
+dibar ipc call wallpaperSwitcher close
+dibar ipc call wallpaperSwitcher refresh
 ```
 
 </details>
@@ -254,6 +263,9 @@ dibar ipc call media next
 
 In the media player, `Ctrl+Left`/`Ctrl+Right` change tracks,
 `Tab`/`Shift+Tab` switch players, and `Space` toggles playback.
+
+In the wallpaper switcher, the arrow keys move through the gallery and `Enter`
+applies the selected image to every display.
 
 Mouse hover and click are supported throughout the interactive views.
 

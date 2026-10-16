@@ -48,9 +48,10 @@ event replaces the previous transient state and restarts its display timer.
 
 PolicyKit, the application launcher, clipboard history, the session menu, and
 power profiles are modal. Modal states acquire keyboard focus, dim every
-screen, and take priority over transient feedback. The media player is a
-manual interactive overlay: it acquires keyboard focus and appears above
-fullscreen windows, but deliberately does not dim the desktop.
+screen, and take priority over transient feedback. The media player and
+wallpaper switcher are manual interactive overlays: they acquire keyboard
+focus and appear above fullscreen windows, but deliberately do not dim the
+desktop.
 
 ## Morphing sequence
 
@@ -99,6 +100,8 @@ Notable services include:
   than parsing `powerprofilesctl` output.
 - `MediaService.qml`: exposes connected MPRIS players, selects the active
   player, and forwards playback actions.
+- `WallpaperService.qml`: discovers images recursively, records monitor scope,
+  and invokes `awww` after the island finishes its closing morph.
 - `FocusService.qml`: releases keyboard focus held by modal layer-shell views.
 
 ## Focus restoration

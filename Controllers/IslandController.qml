@@ -15,6 +15,7 @@ Item {
     property bool launcherHost: false
     property bool clipboardHost: false
     property bool mediaHost: false
+    property bool wallpaperHost: false
 
     enum View {
         Idle,
@@ -44,6 +45,8 @@ Item {
     property bool clipboardEngaged: false
     property bool mediaContentVisible: false
     property bool mediaEngaged: false
+    property bool wallpaperContentVisible: false
+    property bool wallpaperEngaged: false
     property bool transientInteractionActive: false
     readonly property bool authenticationActive:
         authenticationEngaged
@@ -52,14 +55,16 @@ Item {
     readonly property bool launcherActive: launcherEngaged
     readonly property bool clipboardActive: clipboardEngaged
     readonly property bool mediaActive: mediaEngaged
+    readonly property bool wallpaperActive: wallpaperEngaged
     readonly property bool transientOverlayActive:
         currentView === IslandController.Volume
             || currentView === IslandController.Brightness
     readonly property bool inputActive:
         authenticationActive || sessionActive || powerProfileActive || launcherActive
-            || clipboardActive || mediaActive
+            || clipboardActive || mediaActive || wallpaperActive
     readonly property bool largePanelActive:
         authenticationActive || launcherActive || clipboardActive || mediaActive
+            || wallpaperActive
     readonly property real launcherTargetHeight:
         Theme.launcherHeaderHeight
         + Math.max(1, Math.min(AppLauncherService.resultCount, Theme.launcherMaximumRows))
@@ -82,6 +87,7 @@ Item {
         }
     }
 
+    // View 10 extends the enum after Media while remaining hot-reload safe.
     readonly property size unconstrainedTargetSize:
         currentView === IslandController.SessionMenu && PowerMenuService.compact
             ? Qt.size(Theme.optionConfirmWidth, Theme.optionConfirmHeight)
@@ -99,6 +105,8 @@ Item {
                 ? Qt.size(Theme.launcherWidth, controller.clipboardTargetHeight)
             : currentView === IslandController.Media
                 ? Qt.size(Theme.mediaWidth, Theme.mediaHeight)
+            : currentView === 10
+                ? Qt.size(Theme.wallpaperWidth, Theme.wallpaperHeight)
             : currentView === IslandController.Workspace
                 ? Qt.size(Theme.workspaceSize, Theme.workspaceSize)
             : currentView === IslandController.Volume || currentView === IslandController.Brightness
@@ -123,6 +131,15 @@ Item {
         mediaExitIdleTimer.stop()
         controller.mediaContentVisible = false
         controller.mediaEngaged = false
+    }
+
+    function disengageWallpaper(): void {
+        wallpaperEnterMorphTimer.stop()
+        wallpaperEnterContentTimer.stop()
+        wallpaperExitMorphTimer.stop()
+        wallpaperExitIdleTimer.stop()
+        controller.wallpaperContentVisible = false
+        controller.wallpaperEngaged = false
     }
 
     Connections {
@@ -182,6 +199,8 @@ Item {
                 ClipboardService.close()
             if (MediaService.visible)
                 MediaService.close()
+            if (WallpaperService.visible)
+                WallpaperService.close()
 
             if (controller.authenticationHost)
                 FocusService.hold()
@@ -215,6 +234,7 @@ Item {
             controller.clipboardContentVisible = false
             controller.clipboardEngaged = false
             controller.disengageMedia()
+            controller.disengageWallpaper()
             authenticationExitMorphTimer.stop()
             authenticationExitIdleTimer.stop()
             controller.authenticationEngaged = true
@@ -255,6 +275,8 @@ Item {
                     ClipboardService.close()
                 if (MediaService.visible)
                     MediaService.close()
+                if (WallpaperService.visible)
+                    WallpaperService.close()
 
                 if (!controller.sessionHost)
                     return
@@ -293,6 +315,8 @@ Item {
 
                 if (controller.mediaActive)
                     controller.disengageMedia()
+                if (controller.wallpaperActive)
+                    controller.disengageWallpaper()
 
                 hideTimer.stop()
                 sessionExitMorphTimer.stop()
@@ -334,6 +358,8 @@ Item {
                     ClipboardService.close()
                 if (MediaService.visible)
                     MediaService.close()
+                if (WallpaperService.visible)
+                    WallpaperService.close()
 
                 if (!controller.powerProfileHost)
                     return
@@ -372,6 +398,8 @@ Item {
 
                 if (controller.mediaActive)
                     controller.disengageMedia()
+                if (controller.wallpaperActive)
+                    controller.disengageWallpaper()
 
                 hideTimer.stop()
                 powerProfileExitMorphTimer.stop()
@@ -413,6 +441,8 @@ Item {
                     ClipboardService.close()
                 if (MediaService.visible)
                     MediaService.close()
+                if (WallpaperService.visible)
+                    WallpaperService.close()
 
                 if (!controller.launcherHost)
                     return
@@ -451,6 +481,8 @@ Item {
 
                 if (controller.mediaActive)
                     controller.disengageMedia()
+                if (controller.wallpaperActive)
+                    controller.disengageWallpaper()
 
                 hideTimer.stop()
                 launcherExitMorphTimer.stop()
@@ -492,6 +524,8 @@ Item {
                     AppLauncherService.close()
                 if (MediaService.visible)
                     MediaService.close()
+                if (WallpaperService.visible)
+                    WallpaperService.close()
 
                 if (!controller.clipboardHost)
                     return
@@ -530,6 +564,8 @@ Item {
 
                 if (controller.mediaActive)
                     controller.disengageMedia()
+                if (controller.wallpaperActive)
+                    controller.disengageWallpaper()
 
                 hideTimer.stop()
                 clipboardExitMorphTimer.stop()
@@ -571,6 +607,8 @@ Item {
                     AppLauncherService.close()
                 if (ClipboardService.visible)
                     ClipboardService.close()
+                if (WallpaperService.visible)
+                    WallpaperService.close()
 
                 if (!controller.mediaHost)
                     return
@@ -616,6 +654,9 @@ Item {
                     controller.clipboardEngaged = false
                 }
 
+                if (controller.wallpaperActive)
+                    controller.disengageWallpaper()
+
                 hideTimer.stop()
                 mediaExitMorphTimer.stop()
                 mediaExitIdleTimer.stop()
@@ -638,6 +679,96 @@ Item {
             else {
                 controller.currentView = IslandController.Idle
                 controller.mediaEngaged = false
+                controller.baseContentVisible = true
+            }
+        }
+    }
+
+    Connections {
+        target: WallpaperService
+
+        function onVisibleChanged() {
+            if (WallpaperService.visible) {
+                if (PowerMenuService.visible)
+                    PowerMenuService.closeMenu()
+                if (PowerProfileMenuService.visible)
+                    PowerProfileMenuService.closeMenu()
+                if (AppLauncherService.visible)
+                    AppLauncherService.close()
+                if (ClipboardService.visible)
+                    ClipboardService.close()
+                if (MediaService.visible)
+                    MediaService.close()
+
+                if (!controller.wallpaperHost)
+                    return
+
+                if (PolkitService.active) {
+                    WallpaperService.close()
+                    return
+                }
+
+                if (controller.sessionActive) {
+                    sessionEnterMorphTimer.stop()
+                    sessionEnterContentTimer.stop()
+                    sessionExitMorphTimer.stop()
+                    sessionExitIdleTimer.stop()
+                    controller.sessionContentVisible = false
+                    controller.sessionEngaged = false
+                }
+
+                if (controller.powerProfileActive) {
+                    powerProfileEnterMorphTimer.stop()
+                    powerProfileEnterContentTimer.stop()
+                    powerProfileExitMorphTimer.stop()
+                    powerProfileExitIdleTimer.stop()
+                    controller.powerProfileContentVisible = false
+                    controller.powerProfileEngaged = false
+                }
+
+                if (controller.launcherActive) {
+                    launcherEnterMorphTimer.stop()
+                    launcherEnterContentTimer.stop()
+                    launcherExitMorphTimer.stop()
+                    launcherExitIdleTimer.stop()
+                    controller.launcherContentVisible = false
+                    controller.launcherEngaged = false
+                }
+
+                if (controller.clipboardActive) {
+                    clipboardEnterMorphTimer.stop()
+                    clipboardEnterContentTimer.stop()
+                    clipboardExitMorphTimer.stop()
+                    clipboardExitIdleTimer.stop()
+                    controller.clipboardContentVisible = false
+                    controller.clipboardEngaged = false
+                }
+
+                if (controller.mediaActive)
+                    controller.disengageMedia()
+
+                hideTimer.stop()
+                wallpaperExitMorphTimer.stop()
+                wallpaperExitIdleTimer.stop()
+                controller.wallpaperEngaged = true
+                controller.wallpaperContentVisible = false
+                controller.baseContentVisible = false
+                wallpaperEnterMorphTimer.restart()
+                return
+            }
+
+            if (!controller.wallpaperEngaged)
+                return
+
+            wallpaperEnterMorphTimer.stop()
+            wallpaperEnterContentTimer.stop()
+            controller.wallpaperContentVisible = false
+
+            if (controller.currentView === 10)
+                wallpaperExitMorphTimer.restart()
+            else {
+                controller.currentView = IslandController.Idle
+                controller.wallpaperEngaged = false
                 controller.baseContentVisible = true
             }
         }
@@ -876,6 +1007,45 @@ Item {
         interval: Theme.morphDuration
         onTriggered: {
             controller.mediaEngaged = false
+            controller.baseContentVisible = true
+        }
+    }
+
+    Timer {
+        id: wallpaperEnterMorphTimer
+        interval: Theme.contentTransitionDuration
+        onTriggered: {
+            if (!WallpaperService.visible)
+                return
+
+            controller.currentView = 10
+            wallpaperEnterContentTimer.restart()
+        }
+    }
+
+    Timer {
+        id: wallpaperEnterContentTimer
+        interval: Theme.morphDuration
+        onTriggered: {
+            if (WallpaperService.visible)
+                controller.wallpaperContentVisible = true
+        }
+    }
+
+    Timer {
+        id: wallpaperExitMorphTimer
+        interval: Theme.contentTransitionDuration
+        onTriggered: {
+            controller.currentView = IslandController.Idle
+            wallpaperExitIdleTimer.restart()
+        }
+    }
+
+    Timer {
+        id: wallpaperExitIdleTimer
+        interval: Theme.morphDuration
+        onTriggered: {
+            controller.wallpaperEngaged = false
             controller.baseContentVisible = true
         }
     }

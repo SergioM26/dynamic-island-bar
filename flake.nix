@@ -59,6 +59,8 @@
               ddcutil
               cliphist
               wl-clipboard
+              awww
+              findutils
             ];
           };
         }

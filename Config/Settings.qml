@@ -9,6 +9,7 @@ QtObject {
     readonly property bool enablePowerMenu: true
     readonly property bool enablePowerProfiles: true
     readonly property bool enableMediaPlayer: true
+    readonly property bool enableWallpaperSwitcher: true
     readonly property bool enablePolkit: true
     readonly property bool enableExternalBrightness: true
 
@@ -25,6 +26,15 @@ QtObject {
 
     // Application launcher
     readonly property var terminalCommand: ["ghostty", "-e"]
+
+    // Wallpapers
+    readonly property var wallpaperDirectories: ["~/nixos-config/wallpapers"]
+    readonly property string wallpaperResize: "crop"
+    readonly property string wallpaperTransition: "grow"
+    readonly property real wallpaperTransitionDuration: 1.35
+    readonly property int wallpaperTransitionFps: 60
+    readonly property int wallpaperTransitionStep: 44
+    readonly property string wallpaperTransitionBezier: ".45,0,.2,1"
 
     // System controls
     readonly property var lockCommand: ["hyprlock"]

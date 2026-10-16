@@ -18,6 +18,7 @@ Item {
     required property Component appLauncherComponent
     required property Component clipboardComponent
     required property Component mediaComponent
+    required property Component wallpaperComponent
 
     width: controller.targetSize.width
     height: controller.targetSize.height
@@ -54,6 +55,8 @@ Item {
             ? Math.min(
                 surface.controller.mediaActive
                     ? Theme.mediaRadius
+                    : surface.controller.wallpaperActive
+                    ? Theme.wallpaperRadius
                     : surface.controller.launcherActive || surface.controller.clipboardActive
                     ? Theme.launcherRadius
                     : Theme.authenticationRadius,
@@ -203,6 +206,19 @@ Item {
         sourceComponent: surface.mediaComponent
         visible: opacity > 0
         opacity: surface.controller.mediaContentVisible ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.contentTransitionDuration }
+        }
+    }
+
+    Loader {
+        id: wallpaperLoader
+        anchors.fill: parent
+        clip: true
+        sourceComponent: surface.wallpaperComponent
+        visible: opacity > 0
+        opacity: surface.controller.wallpaperContentVisible ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }
