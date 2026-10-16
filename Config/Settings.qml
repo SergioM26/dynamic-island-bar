@@ -8,6 +8,7 @@ QtObject {
     readonly property bool enableClipboard: true
     readonly property bool enablePowerMenu: true
     readonly property bool enablePowerProfiles: true
+    readonly property bool enableMediaPlayer: true
     readonly property bool enablePolkit: true
     readonly property bool enableExternalBrightness: true
 

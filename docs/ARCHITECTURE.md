@@ -48,7 +48,9 @@ event replaces the previous transient state and restarts its display timer.
 
 PolicyKit, the application launcher, clipboard history, the session menu, and
 power profiles are modal. Modal states acquire keyboard focus, dim every
-screen, and take priority over transient feedback.
+screen, and take priority over transient feedback. The media player is a
+manual interactive overlay: it acquires keyboard focus and appears above
+fullscreen windows, but deliberately does not dim the desktop.
 
 ## Morphing sequence
 
@@ -95,6 +97,8 @@ Notable services include:
   confirmation animation has closed.
 - `PowerProfileMenuService.qml`: uses Quickshell's native UPower service rather
   than parsing `powerprofilesctl` output.
+- `MediaService.qml`: exposes connected MPRIS players, selects the active
+  player, and forwards playback actions.
 - `FocusService.qml`: releases keyboard focus held by modal layer-shell views.
 
 ## Focus restoration

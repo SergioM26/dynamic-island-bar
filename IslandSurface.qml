@@ -17,6 +17,7 @@ Item {
     required property Component powerProfileComponent
     required property Component appLauncherComponent
     required property Component clipboardComponent
+    required property Component mediaComponent
 
     width: controller.targetSize.width
     height: controller.targetSize.height
@@ -51,7 +52,9 @@ Item {
         // the island briefly look rectangular during the idle hover morph.
         cornerRadius: surface.controller.largePanelActive
             ? Math.min(
-                surface.controller.launcherActive || surface.controller.clipboardActive
+                surface.controller.mediaActive
+                    ? Theme.mediaRadius
+                    : surface.controller.launcherActive || surface.controller.clipboardActive
                     ? Theme.launcherRadius
                     : Theme.authenticationRadius,
                 height / 2
@@ -187,6 +190,19 @@ Item {
         sourceComponent: surface.clipboardComponent
         visible: opacity > 0
         opacity: surface.controller.clipboardContentVisible ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.contentTransitionDuration }
+        }
+    }
+
+    Loader {
+        id: mediaLoader
+        anchors.fill: parent
+        clip: true
+        sourceComponent: surface.mediaComponent
+        visible: opacity > 0
+        opacity: surface.controller.mediaContentVisible ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }

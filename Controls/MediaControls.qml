@@ -1,0 +1,133 @@
+import QtQuick
+import "../Components"
+import "../Config"
+import "../Services"
+
+FocusScope {
+    id: root
+
+    property var player
+    signal cancelRequested()
+
+    readonly property bool hasPlayer: player !== null
+    implicitWidth: buttonRow.implicitWidth
+    implicitHeight: Theme.mediaPrimaryButtonSize
+
+    Keys.priority: Keys.BeforeItem
+    Keys.onEscapePressed: event => {
+        root.cancelRequested()
+        event.accepted = true
+    }
+    Keys.onSpacePressed: event => {
+        MediaService.playPause()
+        event.accepted = true
+    }
+    Keys.onLeftPressed: event => {
+        if (event.modifiers & Qt.ControlModifier) {
+            MediaService.previous()
+            event.accepted = true
+        }
+    }
+    Keys.onRightPressed: event => {
+        if (event.modifiers & Qt.ControlModifier) {
+            MediaService.next()
+            event.accepted = true
+        }
+    }
+    Keys.onTabPressed: event => {
+        MediaService.selectOffset(1)
+        event.accepted = true
+    }
+    Keys.onBacktabPressed: event => {
+        MediaService.selectOffset(-1)
+        event.accepted = true
+    }
+    Keys.onReturnPressed: event => {
+        MediaService.playPause()
+        event.accepted = true
+    }
+    Keys.onEnterPressed: event => {
+        MediaService.playPause()
+        event.accepted = true
+    }
+
+    Row {
+        id: buttonRow
+        anchors.centerIn: parent
+        spacing: Theme.mediaButtonSpacing
+
+        Repeater {
+            model: [
+                {
+                    icon: Qt.resolvedUrl("../Assets/Icons/lucide/skip-back.svg"),
+                    enabled: root.hasPlayer && root.player.canGoPrevious
+                },
+                {
+                    icon: root.hasPlayer && root.player.isPlaying
+                        ? Qt.resolvedUrl("../Assets/Icons/lucide/pause.svg")
+                        : Qt.resolvedUrl("../Assets/Icons/lucide/play.svg"),
+                    enabled: root.hasPlayer && root.player.canTogglePlaying
+                },
+                {
+                    icon: Qt.resolvedUrl("../Assets/Icons/lucide/skip-forward.svg"),
+                    enabled: root.hasPlayer && root.player.canGoNext
+                }
+            ]
+
+            Item {
+                id: optionDelegate
+
+                required property var modelData
+                required property int index
+                width: Theme.mediaPrimaryButtonSize
+                height: width
+
+                Rectangle {
+                    id: buttonSurface
+                    anchors.centerIn: parent
+                    width: optionDelegate.index === 1
+                        ? Theme.mediaPrimaryButtonSize : Theme.mediaButtonSize
+                    height: width
+                    radius: width / 2
+                    color: optionDelegate.index === 1
+                        ? (buttonHover.hovered ? Theme.selectionColor : Theme.foregroundColor)
+                        : buttonHover.hovered ? Theme.buttonColor : "transparent"
+                    opacity: optionDelegate.modelData.enabled
+                        ? 1 : Theme.mediaDisabledOpacity
+
+                    Behavior on color {
+                        ColorAnimation { duration: Theme.contentTransitionDuration }
+                    }
+
+                    ColorizedIcon {
+                        anchors.centerIn: parent
+                        width: optionDelegate.index === 1
+                            ? Theme.mediaPrimaryIconSize : Theme.mediaButtonIconSize
+                        height: width
+                        source: optionDelegate.modelData.icon
+                        color: optionDelegate.index === 1
+                            ? Theme.backgroundColor : Theme.foregroundColor
+                    }
+
+                    HoverHandler {
+                        id: buttonHover
+                        enabled: optionDelegate.modelData.enabled
+                        cursorShape: Qt.PointingHandCursor
+                    }
+
+                    TapHandler {
+                        enabled: optionDelegate.modelData.enabled
+                        onTapped: {
+                            if (optionDelegate.index === 0)
+                                MediaService.previous()
+                            else if (optionDelegate.index === 1)
+                                MediaService.playPause()
+                            else
+                                MediaService.next()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

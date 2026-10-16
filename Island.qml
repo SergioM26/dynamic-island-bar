@@ -1,6 +1,5 @@
 import Quickshell
 import QtQuick
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import "Views"
 import "Controllers"
@@ -31,7 +30,8 @@ Variants {
                 ? WlrLayer.Bottom
                 : PolkitService.active || PowerMenuService.visible
                 || PowerProfileMenuService.visible || AppLauncherService.visible
-                || ClipboardService.visible
+                || ClipboardService.visible || controller.transientOverlayActive
+                || controller.mediaActive
                 ? WlrLayer.Overlay
                 : WlrLayer.Top
             WlrLayershell.keyboardFocus: controller.inputActive
@@ -43,7 +43,26 @@ Variants {
                     || PowerProfileMenuService.visible || AppLauncherService.visible
                     || ClipboardService.visible
                     ? modalScrim
+                    : MediaService.visible && controller.mediaHost
+                        ? mediaDismissArea
                     : surface
+            }
+
+            MouseArea {
+                id: mediaDismissArea
+                anchors.fill: parent
+                z: 0
+                enabled: MediaService.visible && controller.mediaHost
+                visible: enabled
+
+                onPressed: mouse => {
+                    const point = mapToItem(surface, mouse.x, mouse.y)
+                    const outside = point.x < 0 || point.y < 0
+                        || point.x > surface.width || point.y > surface.height
+
+                    if (outside)
+                        MediaService.close()
+                }
             }
 
             Rectangle {
@@ -84,6 +103,9 @@ Variants {
                     : modelData === Quickshell.screens[0]
                 clipboardHost: ClipboardService.hostMonitorName.length > 0
                     ? modelData.name === ClipboardService.hostMonitorName
+                    : modelData === Quickshell.screens[0]
+                mediaHost: MediaService.hostMonitorName.length > 0
+                    ? modelData.name === MediaService.hostMonitorName
                     : modelData === Quickshell.screens[0]
             }
 
@@ -132,6 +154,11 @@ Variants {
                 ClipboardView { host: controller.clipboardHost }
             }
 
+            Component {
+                id: mediaView
+                MediaView { host: controller.mediaHost }
+            }
+
             IslandSurface {
                 id: surface
                 z: 1
@@ -145,6 +172,7 @@ Variants {
                 powerProfileComponent: powerProfileView
                 appLauncherComponent: appLauncherView
                 clipboardComponent: clipboardView
+                mediaComponent: mediaView
             }
         }
     }

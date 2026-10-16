@@ -5,7 +5,7 @@
 ### A dynamic island bar built with Quickshell for Hyprland
 
 DIBAR morphs between compact views for system controls, search,
-authentication, and desktop feedback.
+authentication, media, and desktop feedback.
 
 <p>
   <img src="https://img.shields.io/badge/Quickshell-0.3%2B-111111?style=flat-square" alt="Quickshell 0.3+">
@@ -54,10 +54,22 @@ authentication, and desktop feedback.
       restoration, and multi-monitor modal behavior.
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <strong>Media playback</strong><br>
+      On-demand controls for MPRIS-compatible apps such as Spotify and web
+      browsers, with artwork, scrolling metadata, and player switching.
+    </td>
+    <td width="50%">
+      <strong>Adaptive interface</strong><br>
+      A shared island surface with compact layouts and sequential
+      content → shape → content transitions between views.
+    </td>
+  </tr>
 </table>
 
-Every view follows the same compact visual language and uses sequential
-content → shape → content transitions.
+The media player opens only when requested and never interrupts playback
+automatically.
 
 ## Quick start
 
@@ -94,6 +106,7 @@ Then import and configure its module in your Home Manager configuration:
     settings = {
       internalMonitorName = "eDP-1";
       uiScale = 1.0;
+      enableMediaPlayer = true;
       enableWorkspaceFeedback = false;
       maximumVolume = 1.5;
       terminalCommand = [ "ghostty" "-e" ];
@@ -196,6 +209,9 @@ hl.bind(mainMod .. " + Escape",
 hl.bind(mainMod .. " + P",
     hl.dsp.exec_cmd("dibar ipc call powerProfiles toggle"))
 
+hl.bind(mainMod .. " + M",
+    hl.dsp.exec_cmd("dibar ipc call media toggle"))
+
 hl.bind("XF86MonBrightnessUp",
     hl.dsp.exec_cmd("dibar ipc call brightness increase"),
     { locked = true, repeating = true })
@@ -217,6 +233,11 @@ dibar ipc call powerMenu open
 dibar ipc call powerMenu close
 dibar ipc call powerProfiles open
 dibar ipc call powerProfiles close
+dibar ipc call media open
+dibar ipc call media close
+dibar ipc call media playPause
+dibar ipc call media previous
+dibar ipc call media next
 ```
 
 </details>
@@ -228,8 +249,11 @@ dibar ipc call powerProfiles close
 | `Arrow keys` | Move through available options or results |
 | `Tab` / `Shift+Tab` | Move forward or backward |
 | `Enter` / `Space` | Activate the selected option |
-| `Escape` | Close the active modal |
+| `Escape` | Close the active interactive view |
 | `Delete` | Remove the selected clipboard entry |
+
+In the media player, `Ctrl+Left`/`Ctrl+Right` change tracks,
+`Tab`/`Shift+Tab` switch players, and `Space` toggles playback.
 
 Mouse hover and click are supported throughout the interactive views.
 

@@ -28,6 +28,7 @@ let
         readonly property bool enableClipboard: ${qmlBool cfg.settings.enableClipboard}
         readonly property bool enablePowerMenu: ${qmlBool cfg.settings.enablePowerMenu}
         readonly property bool enablePowerProfiles: ${qmlBool cfg.settings.enablePowerProfiles}
+        readonly property bool enableMediaPlayer: ${qmlBool cfg.settings.enableMediaPlayer}
         readonly property bool enablePolkit: ${qmlBool cfg.settings.enablePolkit}
         readonly property bool enableExternalBrightness: ${qmlBool cfg.settings.enableExternalBrightness}
 
@@ -91,6 +92,11 @@ in
       };
 
       enablePowerProfiles = mkOption {
+        type = types.bool;
+        default = true;
+      };
+
+      enableMediaPlayer = mkOption {
         type = types.bool;
         default = true;
       };

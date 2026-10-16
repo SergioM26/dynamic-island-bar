@@ -14,6 +14,7 @@ Item {
     property bool powerProfileHost: false
     property bool launcherHost: false
     property bool clipboardHost: false
+    property bool mediaHost: false
 
     enum View {
         Idle,
@@ -24,7 +25,8 @@ Item {
         SessionMenu,
         PowerProfiles,
         AppLauncher,
-        ClipboardHistory
+        ClipboardHistory,
+        Media
     }
 
     property int currentView: IslandController.Idle
@@ -40,6 +42,8 @@ Item {
     property bool launcherEngaged: false
     property bool clipboardContentVisible: false
     property bool clipboardEngaged: false
+    property bool mediaContentVisible: false
+    property bool mediaEngaged: false
     property bool transientInteractionActive: false
     readonly property bool authenticationActive:
         authenticationEngaged
@@ -47,11 +51,15 @@ Item {
     readonly property bool powerProfileActive: powerProfileEngaged
     readonly property bool launcherActive: launcherEngaged
     readonly property bool clipboardActive: clipboardEngaged
+    readonly property bool mediaActive: mediaEngaged
+    readonly property bool transientOverlayActive:
+        currentView === IslandController.Volume
+            || currentView === IslandController.Brightness
     readonly property bool inputActive:
         authenticationActive || sessionActive || powerProfileActive || launcherActive
-            || clipboardActive
+            || clipboardActive || mediaActive
     readonly property bool largePanelActive:
-        authenticationActive || launcherActive || clipboardActive
+        authenticationActive || launcherActive || clipboardActive || mediaActive
     readonly property real launcherTargetHeight:
         Theme.launcherHeaderHeight
         + Math.max(1, Math.min(AppLauncherService.resultCount, Theme.launcherMaximumRows))
@@ -89,6 +97,8 @@ Item {
                 ? Qt.size(Theme.launcherWidth, controller.launcherTargetHeight)
             : currentView === IslandController.ClipboardHistory
                 ? Qt.size(Theme.launcherWidth, controller.clipboardTargetHeight)
+            : currentView === IslandController.Media
+                ? Qt.size(Theme.mediaWidth, Theme.mediaHeight)
             : currentView === IslandController.Workspace
                 ? Qt.size(Theme.workspaceSize, Theme.workspaceSize)
             : currentView === IslandController.Volume || currentView === IslandController.Brightness
@@ -105,6 +115,15 @@ Item {
         Math.min(unconstrainedTargetSize.width, maximumSurfaceWidth),
         Math.min(unconstrainedTargetSize.height, maximumSurfaceHeight)
     )
+
+    function disengageMedia(): void {
+        mediaEnterMorphTimer.stop()
+        mediaEnterContentTimer.stop()
+        mediaExitMorphTimer.stop()
+        mediaExitIdleTimer.stop()
+        controller.mediaContentVisible = false
+        controller.mediaEngaged = false
+    }
 
     Connections {
         target: VolumeService
@@ -161,6 +180,8 @@ Item {
                 AppLauncherService.close()
             if (ClipboardService.visible)
                 ClipboardService.close()
+            if (MediaService.visible)
+                MediaService.close()
 
             if (controller.authenticationHost)
                 FocusService.hold()
@@ -193,6 +214,7 @@ Item {
             clipboardExitIdleTimer.stop()
             controller.clipboardContentVisible = false
             controller.clipboardEngaged = false
+            controller.disengageMedia()
             authenticationExitMorphTimer.stop()
             authenticationExitIdleTimer.stop()
             controller.authenticationEngaged = true
@@ -231,6 +253,8 @@ Item {
                     AppLauncherService.close()
                 if (ClipboardService.visible)
                     ClipboardService.close()
+                if (MediaService.visible)
+                    MediaService.close()
 
                 if (!controller.sessionHost)
                     return
@@ -266,6 +290,9 @@ Item {
                     controller.clipboardContentVisible = false
                     controller.clipboardEngaged = false
                 }
+
+                if (controller.mediaActive)
+                    controller.disengageMedia()
 
                 hideTimer.stop()
                 sessionExitMorphTimer.stop()
@@ -305,6 +332,8 @@ Item {
                     AppLauncherService.close()
                 if (ClipboardService.visible)
                     ClipboardService.close()
+                if (MediaService.visible)
+                    MediaService.close()
 
                 if (!controller.powerProfileHost)
                     return
@@ -340,6 +369,9 @@ Item {
                     controller.clipboardContentVisible = false
                     controller.clipboardEngaged = false
                 }
+
+                if (controller.mediaActive)
+                    controller.disengageMedia()
 
                 hideTimer.stop()
                 powerProfileExitMorphTimer.stop()
@@ -379,6 +411,8 @@ Item {
                     PowerProfileMenuService.closeMenu()
                 if (ClipboardService.visible)
                     ClipboardService.close()
+                if (MediaService.visible)
+                    MediaService.close()
 
                 if (!controller.launcherHost)
                     return
@@ -414,6 +448,9 @@ Item {
                     controller.clipboardContentVisible = false
                     controller.clipboardEngaged = false
                 }
+
+                if (controller.mediaActive)
+                    controller.disengageMedia()
 
                 hideTimer.stop()
                 launcherExitMorphTimer.stop()
@@ -453,6 +490,8 @@ Item {
                     PowerProfileMenuService.closeMenu()
                 if (AppLauncherService.visible)
                     AppLauncherService.close()
+                if (MediaService.visible)
+                    MediaService.close()
 
                 if (!controller.clipboardHost)
                     return
@@ -489,6 +528,9 @@ Item {
                     controller.launcherEngaged = false
                 }
 
+                if (controller.mediaActive)
+                    controller.disengageMedia()
+
                 hideTimer.stop()
                 clipboardExitMorphTimer.stop()
                 clipboardExitIdleTimer.stop()
@@ -511,6 +553,91 @@ Item {
             else {
                 controller.currentView = IslandController.Idle
                 controller.clipboardEngaged = false
+                controller.baseContentVisible = true
+            }
+        }
+    }
+
+    Connections {
+        target: MediaService
+
+        function onVisibleChanged() {
+            if (MediaService.visible) {
+                if (PowerMenuService.visible)
+                    PowerMenuService.closeMenu()
+                if (PowerProfileMenuService.visible)
+                    PowerProfileMenuService.closeMenu()
+                if (AppLauncherService.visible)
+                    AppLauncherService.close()
+                if (ClipboardService.visible)
+                    ClipboardService.close()
+
+                if (!controller.mediaHost)
+                    return
+
+                if (PolkitService.active) {
+                    MediaService.close()
+                    return
+                }
+
+                if (controller.sessionActive) {
+                    sessionEnterMorphTimer.stop()
+                    sessionEnterContentTimer.stop()
+                    sessionExitMorphTimer.stop()
+                    sessionExitIdleTimer.stop()
+                    controller.sessionContentVisible = false
+                    controller.sessionEngaged = false
+                }
+
+                if (controller.powerProfileActive) {
+                    powerProfileEnterMorphTimer.stop()
+                    powerProfileEnterContentTimer.stop()
+                    powerProfileExitMorphTimer.stop()
+                    powerProfileExitIdleTimer.stop()
+                    controller.powerProfileContentVisible = false
+                    controller.powerProfileEngaged = false
+                }
+
+                if (controller.launcherActive) {
+                    launcherEnterMorphTimer.stop()
+                    launcherEnterContentTimer.stop()
+                    launcherExitMorphTimer.stop()
+                    launcherExitIdleTimer.stop()
+                    controller.launcherContentVisible = false
+                    controller.launcherEngaged = false
+                }
+
+                if (controller.clipboardActive) {
+                    clipboardEnterMorphTimer.stop()
+                    clipboardEnterContentTimer.stop()
+                    clipboardExitMorphTimer.stop()
+                    clipboardExitIdleTimer.stop()
+                    controller.clipboardContentVisible = false
+                    controller.clipboardEngaged = false
+                }
+
+                hideTimer.stop()
+                mediaExitMorphTimer.stop()
+                mediaExitIdleTimer.stop()
+                controller.mediaEngaged = true
+                controller.mediaContentVisible = false
+                controller.baseContentVisible = false
+                mediaEnterMorphTimer.restart()
+                return
+            }
+
+            if (!controller.mediaEngaged)
+                return
+
+            mediaEnterMorphTimer.stop()
+            mediaEnterContentTimer.stop()
+            controller.mediaContentVisible = false
+
+            if (controller.currentView === IslandController.Media)
+                mediaExitMorphTimer.restart()
+            else {
+                controller.currentView = IslandController.Idle
+                controller.mediaEngaged = false
                 controller.baseContentVisible = true
             }
         }
@@ -710,6 +837,45 @@ Item {
         interval: Theme.morphDuration
         onTriggered: {
             controller.clipboardEngaged = false
+            controller.baseContentVisible = true
+        }
+    }
+
+    Timer {
+        id: mediaEnterMorphTimer
+        interval: Theme.contentTransitionDuration
+        onTriggered: {
+            if (!MediaService.visible)
+                return
+
+            controller.currentView = IslandController.Media
+            mediaEnterContentTimer.restart()
+        }
+    }
+
+    Timer {
+        id: mediaEnterContentTimer
+        interval: Theme.morphDuration
+        onTriggered: {
+            if (MediaService.visible)
+                controller.mediaContentVisible = true
+        }
+    }
+
+    Timer {
+        id: mediaExitMorphTimer
+        interval: Theme.contentTransitionDuration
+        onTriggered: {
+            controller.currentView = IslandController.Idle
+            mediaExitIdleTimer.restart()
+        }
+    }
+
+    Timer {
+        id: mediaExitIdleTimer
+        interval: Theme.morphDuration
+        onTriggered: {
+            controller.mediaEngaged = false
             controller.baseContentVisible = true
         }
     }
