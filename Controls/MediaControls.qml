@@ -91,7 +91,7 @@ FocusScope {
                     radius: width / 2
                     color: optionDelegate.index === 1
                         ? (buttonTap.pressed
-                            ? Theme.selectionColor : Theme.foregroundColor)
+                            ? Theme.primaryPressedColor : Theme.primaryFillColor)
                         : buttonTap.pressed
                             ? Theme.interactivePressedColor
                             : buttonHover.hovered
@@ -118,7 +118,7 @@ FocusScope {
                         height: width
                         source: optionDelegate.modelData.icon
                         color: optionDelegate.index === 1
-                            ? Theme.backgroundColor : Theme.foregroundColor
+                            ? Theme.surfaceColor : Theme.primaryTextColor
                     }
 
                     HoverHandler {

@@ -53,7 +53,7 @@ FocusScope {
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.mediaArtworkRadius
-                color: Theme.buttonColor
+                color: Theme.placeholderColor
             }
 
             Rectangle {
@@ -114,7 +114,7 @@ FocusScope {
                     anchors.centerIn: parent
                     text: (MediaService.selectedIndex + 1)
                         + "/" + MediaService.playerCount
-                    color: Theme.foregroundColor
+                    color: Theme.primaryTextColor
                     font.family: Theme.dataFontFamily
                     font.pixelSize: Theme.mediaPlayerBadgeFontSize
                 }
@@ -160,7 +160,7 @@ FocusScope {
                 text: root.hasPlayer
                     ? (root.player.trackTitle || "Unknown title")
                     : "Nothing is playing"
-                color: Theme.foregroundColor
+                color: Theme.primaryTextColor
                 fontFamily: Theme.displayFontFamily
                 fontPixelSize: Theme.mediaTitleFontSize
                 fontBold: true

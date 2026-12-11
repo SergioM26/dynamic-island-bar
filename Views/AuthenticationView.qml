@@ -54,7 +54,7 @@ FocusScope {
             Text {
                 width: parent.width
                 text: "Authentication required"
-                color: Theme.foregroundColor
+                color: Theme.primaryTextColor
                 font.family: Theme.displayFontFamily
                 font.pixelSize: Theme.authenticationTitleFontSize
                 font.weight: Font.DemiBold
@@ -83,8 +83,8 @@ FocusScope {
                 height: Theme.authenticationInputHeight
                 radius: height / 2
                 color: responseInput.activeFocus
-                    ? Theme.buttonHoverColor
-                    : Theme.buttonColor
+                    ? Theme.interactiveHoverColor
+                    : Theme.interactiveSurfaceColor
                 border.width: responseInput.activeFocus
                     ? Math.max(1, Theme.uiScale) : 0
                 border.color: Theme.focusRingColor
@@ -98,7 +98,7 @@ FocusScope {
                     width: Theme.authenticationLockSize
                     height: Theme.authenticationLockSize
                     source: "../Assets/Icons/lucide/lock.svg"
-                    color: Theme.foregroundColor
+                    color: Theme.primaryTextColor
                 }
 
                 Text {
@@ -120,9 +120,9 @@ FocusScope {
                     anchors.rightMargin: Theme.authenticationInputPadding
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
-                    color: Theme.foregroundColor
-                    selectionColor: Theme.selectionColor
-                    selectedTextColor: Theme.backgroundColor
+                    color: Theme.primaryTextColor
+                    selectionColor: Theme.textSelectionColor
+                    selectedTextColor: Theme.surfaceColor
                     font.family: Theme.bodyFontFamily
                     font.pixelSize: Theme.authenticationInputFontSize
                     font.letterSpacing: echoMode === TextInput.Password

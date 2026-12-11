@@ -53,32 +53,30 @@ QtObject {
     readonly property color surfaceColor: "black"
     readonly property color primaryTextColor: "white"
     readonly property color secondaryTextColor: "#a0a0a0"
+    readonly property color primaryFillColor: "white"
+    readonly property color primaryPressedColor: "#d0d0d0"
     readonly property color interactiveSurfaceColor: "#202020"
     readonly property color interactiveHoverColor: "#303030"
     readonly property color interactivePressedColor: "#3a3a3a"
     readonly property color selectedSurfaceColor: "#242424"
-    readonly property color dividerColor: "#666666"
+    readonly property color placeholderColor: "#202020"
+    readonly property color badgeColor: "#303030"
+    readonly property color dividerColor: "#808080"
     readonly property color focusRingColor: "#d0d0d0"
+    readonly property color textSelectionColor: "#d0d0d0"
     readonly property color controlTrackColor: "#808080"
     readonly property color controlProgressColor: "white"
     readonly property color modalScrimColor: "#4d000000"
     readonly property color thumbnailBorderColor: "#383838"
     readonly property color errorColor: "#ff5f5f"
 
-    // Compatibility aliases for existing components
-    readonly property color backgroundColor: surfaceColor
-    readonly property color foregroundColor: primaryTextColor
-    readonly property color sliderTrackColor: controlTrackColor
-    readonly property color sliderProgressColor: controlProgressColor
+    // Component colors
     readonly property color sliderThumbColor: "#FAFAFA"
     readonly property color sliderThumbBorderColor: "#666666"
     readonly property color batteryNormalColor: "black"
     readonly property color batteryChargingColor: "lime"
     readonly property color batteryLowColor: "red"
     readonly property color batteryWarningColor: "yellow"
-    readonly property color buttonColor: interactiveSurfaceColor
-    readonly property color buttonHoverColor: interactiveHoverColor
-    readonly property color selectionColor: focusRingColor
     readonly property color sessionSelectionColor: "#f5f5f5"
     readonly property color sessionIconColor: "white"
 
@@ -86,7 +84,6 @@ QtObject {
     readonly property string displayFontFamily: Settings.displayFontFamily
     readonly property string bodyFontFamily: Settings.bodyFontFamily
     readonly property string dataFontFamily: Settings.displayFontFamily
-    readonly property string fontFamily: bodyFontFamily
     readonly property real clockFontSize: 16 * uiScale
     readonly property real expandedClockFontSize: 20 * uiScale
     readonly property real dateFontSize: 14 * uiScale

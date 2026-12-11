@@ -43,7 +43,7 @@ Item {
         width: Theme.sliderValueWidth
 
         text: Math.round(VolumeService.volume * 100) + "%"
-        color: Theme.foregroundColor
+        color: Theme.primaryTextColor
         font.family: Theme.dataFontFamily
         font.pixelSize: Theme.sliderValueFontSize
         horizontalAlignment: Text.AlignRight

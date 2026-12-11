@@ -16,7 +16,7 @@ Item {
         id: background
         anchors.fill: parent
         radius: islandForm.cornerRadius
-        color: Theme.backgroundColor
+        color: Theme.surfaceColor
         border.width: islandForm.borderWidth
         border.color: islandForm.borderColor
 

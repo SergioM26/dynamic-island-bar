@@ -133,7 +133,7 @@ FocusScope {
                 id: thumbnail
                 anchors.fill: parent
                 radius: Theme.wallpaperThumbnailRadius
-                color: Theme.buttonColor
+                color: Theme.placeholderColor
                 scale: cardTap.pressed ? 0.98 : 1
 
                 Behavior on scale {
@@ -168,7 +168,7 @@ FocusScope {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Theme.backgroundColor
+                    color: Theme.surfaceColor
                     opacity: Math.max(0, card.shade
                         - (cardHover.hovered ? 0.08 : 0))
 
@@ -179,7 +179,7 @@ FocusScope {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Theme.foregroundColor
+                    color: Theme.primaryFillColor
                     opacity: cardHover.hovered ? 0.1 : 0
 
                     Behavior on opacity {

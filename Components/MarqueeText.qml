@@ -5,8 +5,8 @@ Item {
     id: root
 
     required property string text
-    property color color: Theme.foregroundColor
-    property string fontFamily: Theme.fontFamily
+    property color color: Theme.primaryTextColor
+    property string fontFamily: Theme.bodyFontFamily
     property real fontPixelSize: Theme.buttonFontSize
     property bool fontBold: false
     property bool animationEnabled: true

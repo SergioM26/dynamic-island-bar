@@ -23,7 +23,7 @@ Item {
                 id: clock
                 anchors.horizontalCenter: parent.horizontalCenter
                 fontSize: idle.expanded ? Theme.expandedClockFontSize : Theme.clockFontSize
-                fontColor: Theme.foregroundColor
+                fontColor: Theme.primaryTextColor
             }
 
             Item {
@@ -48,7 +48,7 @@ Item {
                     id: date
                     anchors.horizontalCenter: parent.horizontalCenter
                     fontSize: Theme.dateFontSize
-                    fontColor: Theme.foregroundColor
+                    fontColor: Theme.primaryTextColor
                 }
             }
         }

@@ -13,7 +13,7 @@ Rectangle {
     activeFocusOnTab: true
     radius: Theme.buttonRadius
     color: primary
-        ? (buttonTap.pressed ? Theme.selectionColor : Theme.foregroundColor)
+        ? (buttonTap.pressed ? Theme.primaryPressedColor : Theme.primaryFillColor)
         : buttonTap.pressed
             ? Theme.interactivePressedColor
             : hovered.hovered ? Theme.interactiveHoverColor
@@ -37,7 +37,7 @@ Rectangle {
         id: labelText
         anchors.centerIn: parent
         text: button.label
-        color: button.primary ? Theme.backgroundColor : Theme.foregroundColor
+        color: button.primary ? Theme.surfaceColor : Theme.primaryTextColor
         font.family: Theme.bodyFontFamily
         font.weight: button.primary ? Font.Medium : Font.Normal
         font.pixelSize: Theme.buttonFontSize

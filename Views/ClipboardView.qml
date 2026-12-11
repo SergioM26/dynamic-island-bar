@@ -65,7 +65,7 @@ FocusScope {
             width: Theme.launcherSearchIconSize
             height: Theme.launcherSearchIconSize
             source: Qt.resolvedUrl("../Assets/Icons/lucide/search.svg")
-            color: Theme.foregroundColor
+            color: Theme.primaryTextColor
         }
 
         TextInput {
@@ -77,9 +77,9 @@ FocusScope {
             anchors.rightMargin: Theme.launcherSearchSpacing
             y: Theme.launcherInputTop
             height: Theme.launcherInputHeight
-            color: Theme.foregroundColor
-            selectionColor: Theme.selectionColor
-            selectedTextColor: Theme.backgroundColor
+            color: Theme.primaryTextColor
+            selectionColor: Theme.textSelectionColor
+            selectedTextColor: Theme.surfaceColor
             font.family: Theme.bodyFontFamily
             font.pixelSize: Theme.launcherInputFontSize
             verticalAlignment: TextInput.AlignVCenter
@@ -131,7 +131,7 @@ FocusScope {
             anchors.rightMargin: Theme.launcherHorizontalPadding
             anchors.bottom: parent.bottom
             height: Theme.launcherSeparatorHeight
-            color: Theme.sliderTrackColor
+            color: Theme.dividerColor
         }
     }
 
@@ -179,7 +179,7 @@ FocusScope {
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.launcherIconRadius
-                    color: Theme.buttonHoverColor
+                    color: Theme.badgeColor
                     visible: !row.modelData.binary
 
                     Text {
@@ -194,7 +194,7 @@ FocusScope {
                 Rectangle {
                     anchors.fill: parent
                     radius: Theme.launcherIconRadius
-                    color: Theme.buttonHoverColor
+                    color: Theme.badgeColor
                     border.width: Theme.thumbnailBorderWidth
                     border.color: Theme.thumbnailBorderColor
                     clip: true
@@ -228,7 +228,7 @@ FocusScope {
                 text: row.modelData.display
                 color: row.modelData.binary
                     ? Theme.secondaryTextColor
-                    : Theme.foregroundColor
+                    : Theme.primaryTextColor
                 font.family: Theme.bodyFontFamily
                 font.weight: root.selectedIndex === row.index
                     ? Font.Medium : Font.Normal

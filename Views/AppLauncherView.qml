@@ -85,7 +85,7 @@ FocusScope {
             width: Theme.launcherSearchIconSize
             height: Theme.launcherSearchIconSize
             source: Qt.resolvedUrl("../Assets/Icons/lucide/search.svg")
-            color: Theme.foregroundColor
+            color: Theme.primaryTextColor
         }
 
         TextInput {
@@ -97,9 +97,9 @@ FocusScope {
             anchors.rightMargin: Theme.launcherSearchSpacing
             y: Theme.launcherInputTop
             height: Theme.launcherInputHeight
-            color: Theme.foregroundColor
-            selectionColor: Theme.selectionColor
-            selectedTextColor: Theme.backgroundColor
+            color: Theme.primaryTextColor
+            selectionColor: Theme.textSelectionColor
+            selectedTextColor: Theme.surfaceColor
             font.family: Theme.bodyFontFamily
             font.pixelSize: Theme.launcherInputFontSize
             verticalAlignment: TextInput.AlignVCenter
@@ -151,7 +151,7 @@ FocusScope {
             anchors.rightMargin: Theme.launcherHorizontalPadding
             anchors.bottom: parent.bottom
             height: Theme.launcherSeparatorHeight
-            color: Theme.sliderTrackColor
+            color: Theme.dividerColor
         }
     }
 
@@ -201,7 +201,7 @@ FocusScope {
             Rectangle {
                 anchors.fill: appIcon
                 radius: Theme.launcherIconRadius
-                color: Theme.buttonHoverColor
+                color: Theme.badgeColor
                 visible: appIcon.status !== Image.Ready
 
                 Text {
@@ -209,7 +209,7 @@ FocusScope {
                     text: row.modelData.name.length > 0
                         ? row.modelData.name.charAt(0).toUpperCase()
                         : "?"
-                    color: Theme.foregroundColor
+                    color: Theme.primaryTextColor
                     font.family: Theme.displayFontFamily
                     font.pixelSize: Theme.launcherFallbackIconFontSize
                 }
@@ -222,7 +222,7 @@ FocusScope {
                 anchors.rightMargin: Theme.launcherRowContentSpacing
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.modelData.name
-                color: Theme.foregroundColor
+                color: Theme.primaryTextColor
                 font.family: Theme.bodyFontFamily
                 font.weight: root.selectedIndex === row.index
                     ? Font.Medium : Font.Normal

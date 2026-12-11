@@ -161,7 +161,7 @@ FocusScope {
                     height: modelData.iconSize * Theme.uiScale
                     source: modelData.icon
                     color: root.selectedIndex === index && !root.confirming
-                        ? Theme.backgroundColor
+                        ? Theme.surfaceColor
                         : Theme.sessionIconColor
 
                     Behavior on color {
@@ -239,7 +239,7 @@ FocusScope {
                 ?? root.options[root.selectedIndex]?.name
                 ?? ""
             : root.options[root.selectedIndex]?.name ?? ""
-        color: Theme.foregroundColor
+        color: Theme.primaryTextColor
         font.family: Theme.displayFontFamily
         font.weight: Font.Medium
         font.pixelSize: Theme.optionLabelFontSize

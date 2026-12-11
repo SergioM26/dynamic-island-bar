@@ -26,7 +26,7 @@ Item {
         width: Theme.sliderIconSize
         height: Theme.sliderIconSize
         source: slider.muted ? slider.mutedIconSource : slider.iconSource
-        color: Theme.foregroundColor
+        color: Theme.primaryTextColor
 
         MouseArea {
             anchors.centerIn: parent
@@ -44,7 +44,7 @@ Item {
         width: Math.max(0, parent.width - x)
         height: Theme.sliderHeight
         radius: height / 2
-        color: Theme.sliderTrackColor
+        color: Theme.controlTrackColor
 
         Item {
             id: progressClip
@@ -64,7 +64,7 @@ Item {
                 width: track.width
                 height: track.height
                 radius: track.radius
-                color: Theme.sliderProgressColor
+                color: Theme.controlProgressColor
             }
         }
 
