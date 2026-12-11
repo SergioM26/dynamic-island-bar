@@ -30,7 +30,7 @@ Item {
 
         text: Math.round(BrightnessService.brightness * 100) + "%"
         color: Theme.foregroundColor
-        font.family: Theme.fontFamily
+        font.family: Theme.dataFontFamily
         font.pixelSize: Theme.sliderValueFontSize
         horizontalAlignment: Text.AlignRight
     }

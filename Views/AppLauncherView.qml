@@ -100,7 +100,7 @@ FocusScope {
             color: Theme.foregroundColor
             selectionColor: Theme.selectionColor
             selectedTextColor: Theme.backgroundColor
-            font.family: Theme.fontFamily
+            font.family: Theme.bodyFontFamily
             font.pixelSize: Theme.launcherInputFontSize
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -140,7 +140,7 @@ FocusScope {
             anchors.verticalCenter: searchInput.verticalCenter
             text: root.results.length + "/" + root.applications.length
             color: Theme.secondaryTextColor
-            font.family: Theme.fontFamily
+            font.family: Theme.dataFontFamily
             font.pixelSize: Theme.launcherCounterFontSize
         }
 
@@ -178,9 +178,11 @@ FocusScope {
             width: resultsList.width - (scrollbar.visible ? Theme.launcherScrollbarSpacing : 0)
             height: Theme.launcherRowHeight
             radius: Theme.launcherRowRadius
-            color: root.selectedIndex === index
-                ? Theme.buttonColor
-                : "transparent"
+            color: rowTap.pressed
+                ? Theme.interactivePressedColor
+                : root.selectedIndex === index
+                    ? Theme.selectedSurfaceColor
+                    : "transparent"
 
             Image {
                 id: appIcon
@@ -208,7 +210,7 @@ FocusScope {
                         ? row.modelData.name.charAt(0).toUpperCase()
                         : "?"
                     color: Theme.foregroundColor
-                    font.family: Theme.fontFamily
+                    font.family: Theme.displayFontFamily
                     font.pixelSize: Theme.launcherFallbackIconFontSize
                 }
             }
@@ -221,7 +223,9 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.modelData.name
                 color: Theme.foregroundColor
-                font.family: Theme.fontFamily
+                font.family: Theme.bodyFontFamily
+                font.weight: root.selectedIndex === row.index
+                    ? Font.Medium : Font.Normal
                 font.pixelSize: Theme.launcherRowFontSize
                 elide: Text.ElideRight
             }
@@ -234,7 +238,7 @@ FocusScope {
                 width: Theme.launcherDescriptionWidth
                 text: row.modelData.genericName || row.modelData.comment
                 color: Theme.secondaryTextColor
-                font.family: Theme.fontFamily
+                font.family: Theme.bodyFontFamily
                 font.pixelSize: Theme.launcherDescriptionFontSize
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
@@ -249,6 +253,7 @@ FocusScope {
             }
 
             TapHandler {
+                id: rowTap
                 onTapped: {
                     root.selectedIndex = row.index
                     root.launchSelected()
@@ -264,7 +269,7 @@ FocusScope {
             anchors.centerIn: parent
             text: "No applications found"
             color: Theme.secondaryTextColor
-            font.family: Theme.fontFamily
+            font.family: Theme.bodyFontFamily
             font.pixelSize: Theme.launcherRowFontSize
             visible: root.results.length === 0
         }

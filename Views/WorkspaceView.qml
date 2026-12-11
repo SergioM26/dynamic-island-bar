@@ -7,7 +7,7 @@ Item {
         anchors.centerIn: parent
         text: WorkspaceService.label
         color: Theme.foregroundColor
-        font.family: Theme.fontFamily
+        font.family: Theme.dataFontFamily
         font.pixelSize: Theme.workspaceFontSize
         font.weight: Font.DemiBold
     }

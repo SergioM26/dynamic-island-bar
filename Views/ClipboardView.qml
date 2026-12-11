@@ -80,7 +80,7 @@ FocusScope {
             color: Theme.foregroundColor
             selectionColor: Theme.selectionColor
             selectedTextColor: Theme.backgroundColor
-            font.family: Theme.fontFamily
+            font.family: Theme.bodyFontFamily
             font.pixelSize: Theme.launcherInputFontSize
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -120,7 +120,7 @@ FocusScope {
                 ? root.results.length + " matches"
                 : ClipboardService.entries.length + " items"
             color: Theme.secondaryTextColor
-            font.family: Theme.fontFamily
+            font.family: Theme.dataFontFamily
             font.pixelSize: Theme.launcherCounterFontSize
         }
 
@@ -163,7 +163,10 @@ FocusScope {
             width: resultsList.width - (scrollbar.visible ? Theme.launcherScrollbarSpacing : 0)
             height: Theme.launcherRowHeight
             radius: Theme.launcherRowRadius
-            color: root.selectedIndex === index ? Theme.buttonColor : "transparent"
+            color: rowTap.pressed
+                ? Theme.interactivePressedColor
+                : root.selectedIndex === index
+                    ? Theme.selectedSurfaceColor : "transparent"
 
             Item {
                 id: entryPreview
@@ -183,7 +186,7 @@ FocusScope {
                         anchors.centerIn: parent
                         text: "TXT"
                         color: Theme.secondaryTextColor
-                        font.family: Theme.fontFamily
+                        font.family: Theme.dataFontFamily
                         font.pixelSize: Theme.clipboardBadgeFontSize
                     }
                 }
@@ -209,7 +212,7 @@ FocusScope {
                         anchors.centerIn: parent
                         text: "IMG"
                         color: Theme.secondaryTextColor
-                        font.family: Theme.fontFamily
+                        font.family: Theme.dataFontFamily
                         font.pixelSize: Theme.clipboardBadgeFontSize
                         visible: row.thumbnailSource.length === 0
                     }
@@ -226,7 +229,9 @@ FocusScope {
                 color: row.modelData.binary
                     ? Theme.secondaryTextColor
                     : Theme.foregroundColor
-                font.family: Theme.fontFamily
+                font.family: Theme.bodyFontFamily
+                font.weight: root.selectedIndex === row.index
+                    ? Font.Medium : Font.Normal
                 font.pixelSize: Theme.launcherRowFontSize
                 elide: Text.ElideRight
             }
@@ -240,6 +245,7 @@ FocusScope {
             }
 
             TapHandler {
+                id: rowTap
                 onTapped: {
                     root.selectedIndex = row.index
                     root.copySelected()
@@ -278,7 +284,7 @@ FocusScope {
                 ? "Loading clipboard…"
                 : "No clipboard entries found"
             color: Theme.secondaryTextColor
-            font.family: Theme.fontFamily
+            font.family: Theme.bodyFontFamily
             font.pixelSize: Theme.launcherRowFontSize
             visible: root.results.length === 0
         }

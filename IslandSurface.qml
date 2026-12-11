@@ -49,6 +49,12 @@ Item {
         anchors.fill: parent
         borderColor: surface.batteryColor
         borderWidth: surface.controller.inputActive ? 0 : Theme.borderWidth
+        shadowBlur: surface.controller.largePanelActive
+            ? Theme.panelShadowBlur : Theme.compactShadowBlur
+        shadowOpacity: surface.controller.largePanelActive
+            ? Theme.panelShadowOpacity : Theme.compactShadowOpacity
+        shadowVerticalOffset: surface.controller.largePanelActive
+            ? Theme.panelShadowVerticalOffset : Theme.compactShadowVerticalOffset
         // Follow the animated height directly. Animating radius separately made
         // the island briefly look rectangular during the idle hover morph.
         cornerRadius: surface.controller.largePanelActive

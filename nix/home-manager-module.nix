@@ -38,6 +38,9 @@ let
 
         // Interface
         readonly property real uiScale: ${toString cfg.settings.uiScale}
+        readonly property string displayFontFamily: ${qmlValue cfg.settings.displayFontFamily}
+        readonly property string bodyFontFamily: ${qmlValue cfg.settings.bodyFontFamily}
+        readonly property bool reduceMotion: ${qmlBool cfg.settings.reduceMotion}
 
         // Transient island feedback
         readonly property bool enableVolumeFeedback: ${qmlBool cfg.settings.enableVolumeFeedback}
@@ -134,6 +137,24 @@ in
       uiScale = mkOption {
         type = types.number;
         default = 1.0;
+      };
+
+      displayFontFamily = mkOption {
+        type = types.str;
+        default = "monospace";
+        description = "Font family used for the clock, values, and prominent labels.";
+      };
+
+      bodyFontFamily = mkOption {
+        type = types.str;
+        default = "monospace";
+        description = "Font family used for descriptions, search, and supporting text.";
+      };
+
+      reduceMotion = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Shorten DIBAR animations and disable decorative spring feedback.";
       };
 
       enableVolumeFeedback = mkOption {

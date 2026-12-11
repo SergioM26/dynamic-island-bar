@@ -83,10 +83,19 @@ Item {
             border.width: Theme.sliderThumbBorderWidth
             border.color: Theme.sliderThumbBorderColor
             opacity: slider.muted ? Theme.mutedSliderOpacity : 1
+            scale: trackMouse.pressed ? 0.92 : 1
 
             Behavior on opacity {
                 NumberAnimation {
                     duration: Theme.contentTransitionDuration
+                }
+            }
+
+
+            Behavior on scale {
+                NumberAnimation {
+                    duration: Theme.pressDuration
+                    easing.type: Easing.OutCubic
                 }
             }
         }

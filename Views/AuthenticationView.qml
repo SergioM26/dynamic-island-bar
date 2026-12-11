@@ -53,11 +53,11 @@ FocusScope {
 
             Text {
                 width: parent.width
-                text: "Authentication Required"
+                text: "Authentication required"
                 color: Theme.foregroundColor
-                font.family: Theme.fontFamily
+                font.family: Theme.displayFontFamily
                 font.pixelSize: Theme.authenticationTitleFontSize
-                font.bold: true
+                font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignHCenter
             }
 
@@ -65,7 +65,7 @@ FocusScope {
                 width: parent.width
                 text: root.flow?.message ?? "An application requires authorization."
                 color: Theme.secondaryTextColor
-                font.family: Theme.fontFamily
+                font.family: Theme.bodyFontFamily
                 font.pixelSize: Theme.authenticationDetailFontSize
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
@@ -85,6 +85,9 @@ FocusScope {
                 color: responseInput.activeFocus
                     ? Theme.buttonHoverColor
                     : Theme.buttonColor
+                border.width: responseInput.activeFocus
+                    ? Math.max(1, Theme.uiScale) : 0
+                border.color: Theme.focusRingColor
                 visible: root.flow?.isResponseRequired ?? false
 
                 ColorizedIcon {
@@ -104,7 +107,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.flow?.inputPrompt ?? "Password"
                     color: Theme.secondaryTextColor
-                    font.family: Theme.fontFamily
+                    font.family: Theme.bodyFontFamily
                     font.pixelSize: Theme.authenticationInputFontSize
                     visible: responseInput.text.length === 0
                 }
@@ -120,7 +123,7 @@ FocusScope {
                     color: Theme.foregroundColor
                     selectionColor: Theme.selectionColor
                     selectedTextColor: Theme.backgroundColor
-                    font.family: Theme.fontFamily
+                    font.family: Theme.bodyFontFamily
                     font.pixelSize: Theme.authenticationInputFontSize
                     font.letterSpacing: echoMode === TextInput.Password
                         ? Theme.authenticationPasswordSpacing
@@ -144,7 +147,7 @@ FocusScope {
                 color: (root.flow?.supplementaryIsError || root.fallbackError.length > 0)
                     ? Theme.errorColor
                     : Theme.secondaryTextColor
-                font.family: Theme.fontFamily
+                font.family: Theme.bodyFontFamily
                 font.pixelSize: Theme.authenticationDetailFontSize
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

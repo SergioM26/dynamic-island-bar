@@ -15,7 +15,7 @@ Text {
     }
 
     font.pixelSize : fontSize
-    font.family : Theme.fontFamily
+    font.family : Theme.dataFontFamily
     color: fontColor 
     text : time 
 }

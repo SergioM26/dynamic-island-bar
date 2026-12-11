@@ -3,6 +3,9 @@
   stdenvNoCC,
   makeWrapper,
   quickshell,
+  bash,
+  coreutils,
+  findutils,
   settingsFile ? null,
 }:
 
@@ -38,7 +41,14 @@ stdenvNoCC.mkDerivation {
     ''}
 
     makeWrapper ${quickshell}/bin/qs $out/bin/dibar \
-      --add-flags "-p $out/share/dibar"
+      --add-flags "-p $out/share/dibar" \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          bash
+          coreutils
+          findutils
+        ]
+      }
 
     runHook postInstall
   '';

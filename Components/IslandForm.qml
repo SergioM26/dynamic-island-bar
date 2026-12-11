@@ -8,6 +8,9 @@ Item {
     property color borderColor: Theme.batteryNormalColor
     property real borderWidth: Theme.borderWidth
     property real cornerRadius: height / 2
+    property real shadowBlur: Theme.compactShadowBlur
+    property real shadowOpacity: Theme.compactShadowOpacity
+    property real shadowVerticalOffset: Theme.compactShadowVerticalOffset
 
     Rectangle {
         id: background
@@ -28,8 +31,8 @@ Item {
         anchors.fill: background
         source: background
         shadowEnabled: true
-        shadowBlur: Theme.shadowBlur
-        shadowOpacity: Theme.shadowOpacity
-        shadowVerticalOffset: Theme.shadowVerticalOffset
+        shadowBlur: islandForm.shadowBlur
+        shadowOpacity: islandForm.shadowOpacity
+        shadowVerticalOffset: islandForm.shadowVerticalOffset
     }
 }

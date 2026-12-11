@@ -115,7 +115,7 @@ FocusScope {
                     text: (MediaService.selectedIndex + 1)
                         + "/" + MediaService.playerCount
                     color: Theme.foregroundColor
-                    font.family: Theme.fontFamily
+                    font.family: Theme.dataFontFamily
                     font.pixelSize: Theme.mediaPlayerBadgeFontSize
                 }
             }
@@ -161,7 +161,7 @@ FocusScope {
                     ? (root.player.trackTitle || "Unknown title")
                     : "Nothing is playing"
                 color: Theme.foregroundColor
-                fontFamily: Theme.fontFamily
+                fontFamily: Theme.displayFontFamily
                 fontPixelSize: Theme.mediaTitleFontSize
                 fontBold: true
                 animationEnabled: root.host && MediaService.visible
@@ -176,7 +176,7 @@ FocusScope {
                 anchors.topMargin: Theme.mediaArtistTopMargin
                 text: root.subtitle
                 color: Theme.secondaryTextColor
-                fontFamily: Theme.fontFamily
+                fontFamily: Theme.bodyFontFamily
                 fontPixelSize: Theme.mediaArtistFontSize
                 animationEnabled: root.host && MediaService.visible
                 synchronizedProgress: root.marqueeProgress

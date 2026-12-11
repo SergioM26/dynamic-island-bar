@@ -120,12 +120,13 @@ FocusScope {
             required property var modelData
             required property int index
             readonly property bool selected: PathView.isCurrentItem
-            readonly property real shade: PathView.itemShade
+            readonly property real pathScale: PathView.itemScale ?? 1
+            readonly property real shade: PathView.itemShade ?? 0
 
             width: Theme.wallpaperItemWidth
             height: Theme.wallpaperItemHeight
-            scale: PathView.itemScale
-            z: Math.round(PathView.itemScale * 100)
+            scale: pathScale
+            z: Math.round(pathScale * 100)
                 + (cardHover.hovered && !selected ? 8 : 0)
 
             ClippingRectangle {
@@ -133,6 +134,14 @@ FocusScope {
                 anchors.fill: parent
                 radius: Theme.wallpaperThumbnailRadius
                 color: Theme.buttonColor
+                scale: cardTap.pressed ? 0.98 : 1
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theme.pressDuration
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 transform: Translate {
                     y: cardHover.hovered && !card.selected
@@ -185,6 +194,7 @@ FocusScope {
             }
 
             TapHandler {
+                id: cardTap
                 onTapped: {
                     if (card.selected)
                         root.applyCurrent()
@@ -200,7 +210,7 @@ FocusScope {
                 ? "Loading wallpapers…"
                 : WallpaperService.errorMessage
             color: Theme.secondaryTextColor
-            font.family: Theme.fontFamily
+            font.family: Theme.bodyFontFamily
             font.pixelSize: Theme.wallpaperLabelFontSize
             visible: root.wallpapers.length === 0
         }

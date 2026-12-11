@@ -7,6 +7,7 @@ FocusScope {
 
     required property var options
     property int selectedIndex: 0
+    property int activeIndex: -1
     property bool confirming: false
     signal activated(int index)
     signal confirmationStarted()
@@ -75,6 +76,7 @@ FocusScope {
         }
 
         Behavior on x {
+            enabled: !Settings.reduceMotion
             SpringAnimation {
                 spring: 4.5
                 damping: 0.42
@@ -140,9 +142,17 @@ FocusScope {
                 width: Theme.sessionButtonSize
                 height: Theme.sessionButtonSize
                 opacity: root.confirming ? 0 : 1
+                scale: optionTap.pressed ? 0.94 : 1
 
                 Behavior on opacity {
                     NumberAnimation { duration: Theme.contentTransitionDuration }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: Theme.pressDuration
+                        easing.type: Easing.OutCubic
+                    }
                 }
 
                 ColorizedIcon {
@@ -159,6 +169,17 @@ FocusScope {
                     }
                 }
 
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height - 5 * Theme.uiScale
+                    width: 4 * Theme.uiScale
+                    height: width
+                    radius: width / 2
+                    visible: root.activeIndex === index && !root.confirming
+                    color: root.selectedIndex === index
+                        ? Theme.surfaceColor : Theme.primaryTextColor
+                }
+
                 HoverHandler {
                     enabled: !root.confirming
                     cursorShape: Qt.PointingHandCursor
@@ -169,6 +190,7 @@ FocusScope {
                 }
 
                 TapHandler {
+                    id: optionTap
                     enabled: !root.confirming
                     onTapped: root.requestActivation(index)
                 }
@@ -218,7 +240,8 @@ FocusScope {
                 ?? ""
             : root.options[root.selectedIndex]?.name ?? ""
         color: Theme.foregroundColor
-        font.family: Theme.fontFamily
+        font.family: Theme.displayFontFamily
+        font.weight: Font.Medium
         font.pixelSize: Theme.optionLabelFontSize
     }
 
@@ -229,7 +252,7 @@ FocusScope {
     }
 
     onSelectedIndexChanged: {
-        if (!confirming)
+        if (!confirming && !Settings.reduceMotion)
             rollFeedback.restart()
     }
 

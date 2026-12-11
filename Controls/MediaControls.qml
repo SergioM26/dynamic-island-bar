@@ -79,7 +79,7 @@ FocusScope {
 
                 required property var modelData
                 required property int index
-                width: Theme.mediaPrimaryButtonSize
+                width: Theme.mediaControlHitSize
                 height: width
 
                 Rectangle {
@@ -90,13 +90,25 @@ FocusScope {
                     height: width
                     radius: width / 2
                     color: optionDelegate.index === 1
-                        ? (buttonHover.hovered ? Theme.selectionColor : Theme.foregroundColor)
-                        : buttonHover.hovered ? Theme.buttonColor : "transparent"
+                        ? (buttonTap.pressed
+                            ? Theme.selectionColor : Theme.foregroundColor)
+                        : buttonTap.pressed
+                            ? Theme.interactivePressedColor
+                            : buttonHover.hovered
+                                ? Theme.interactiveSurfaceColor : "transparent"
                     opacity: optionDelegate.modelData.enabled
                         ? 1 : Theme.mediaDisabledOpacity
+                    scale: buttonTap.pressed ? 0.92 : 1
 
                     Behavior on color {
                         ColorAnimation { duration: Theme.contentTransitionDuration }
+                    }
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: Theme.pressDuration
+                            easing.type: Easing.OutCubic
+                        }
                     }
 
                     ColorizedIcon {
@@ -116,6 +128,7 @@ FocusScope {
                     }
 
                     TapHandler {
+                        id: buttonTap
                         enabled: optionDelegate.modelData.enabled
                         onTapped: {
                             if (optionDelegate.index === 0)

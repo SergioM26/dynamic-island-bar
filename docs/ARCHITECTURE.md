@@ -21,7 +21,8 @@ shell.qml
 - `IslandSurface.qml` renders the island and loads the active content.
 - `Controllers/IslandController.qml` owns view priority, target dimensions,
   transient timers, and transition sequencing.
-- `Config/Theme.qml` centralizes geometry, typography, colors, and durations.
+- `Config/Theme.qml` centralizes geometry, semantic surface and interaction
+  colors, typography roles, view-aware shadows, and motion durations.
 - `Config/Settings.qml` contains user-facing behavioral preferences such as
   optional workspace feedback and system-control limits.
 - `Components/` contains low-level reusable visual primitives.
@@ -77,6 +78,10 @@ width and height. Keeping shape state in the controller prevents individual
 views from controlling the panel geometry independently.
 
 `IslandForm.qml` draws the black surface, battery border, radius, and shadow.
+Compact states and large panels use different shadow tokens so the same
+surface retains suitable depth as it morphs. `Settings.reduceMotion` scales
+the shared duration tokens and disables decorative spring feedback without
+removing confirmation timing.
 Large rectangular states use a fixed maximum radius; compact states use half
 their height to remain pill shaped.
 
@@ -137,6 +142,9 @@ workspace event.
 
 The session and power-profile menus share
 `Controls/AnimatedOptionStrip.qml`. It provides mouse selection, arrow and Tab
-navigation, labels, and the centered confirmation sequence. Services execute
-the selected action only after the visual closing transition completes.
+navigation, labels, pressed feedback, and the centered confirmation sequence.
+Power profiles also provide a separate active index: the white selector shows
+keyboard or pointer navigation, while the small marker preserves the profile
+that is actually active. Services execute the selected action only after the
+visual closing transition completes.
 

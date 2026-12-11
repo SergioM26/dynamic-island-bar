@@ -10,18 +10,36 @@ Rectangle {
 
     implicitWidth: labelText.implicitWidth + Theme.buttonHorizontalPadding * 2
     implicitHeight: Theme.buttonHeight
+    activeFocusOnTab: true
     radius: Theme.buttonRadius
     color: primary
-        ? Theme.foregroundColor
-        : hovered.hovered ? Theme.buttonHoverColor : Theme.buttonColor
-    border.width: 0
+        ? (buttonTap.pressed ? Theme.selectionColor : Theme.foregroundColor)
+        : buttonTap.pressed
+            ? Theme.interactivePressedColor
+            : hovered.hovered ? Theme.interactiveHoverColor
+                : Theme.interactiveSurfaceColor
+    border.width: activeFocus ? Math.max(1, Theme.uiScale) : 0
+    border.color: primary ? Theme.surfaceColor : Theme.focusRingColor
+    scale: buttonTap.pressed ? 0.98 : 1
+
+    Behavior on color {
+        ColorAnimation { duration: Theme.contentTransitionDuration }
+    }
+
+    Behavior on scale {
+        NumberAnimation {
+            duration: Theme.pressDuration
+            easing.type: Easing.OutCubic
+        }
+    }
 
     Text {
         id: labelText
         anchors.centerIn: parent
         text: button.label
         color: button.primary ? Theme.backgroundColor : Theme.foregroundColor
-        font.family: Theme.fontFamily
+        font.family: Theme.bodyFontFamily
+        font.weight: button.primary ? Font.Medium : Font.Normal
         font.pixelSize: Theme.buttonFontSize
     }
 
@@ -31,6 +49,20 @@ Rectangle {
     }
 
     TapHandler {
+        id: buttonTap
         onTapped: button.clicked()
+    }
+
+    Keys.onReturnPressed: event => {
+        button.clicked()
+        event.accepted = true
+    }
+    Keys.onEnterPressed: event => {
+        button.clicked()
+        event.accepted = true
+    }
+    Keys.onSpacePressed: event => {
+        button.clicked()
+        event.accepted = true
     }
 }

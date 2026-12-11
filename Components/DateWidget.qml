@@ -9,7 +9,7 @@ Text {
     required property color fontColor
 
     font.pixelSize : fontSize
-    font.family : Theme.fontFamily
+    font.family : Theme.bodyFontFamily
     color: fontColor 
     text : date
 }

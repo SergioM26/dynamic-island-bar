@@ -6,6 +6,14 @@ import "../Services"
 AnimatedOptionStrip {
     id: root
 
+    activeIndex: {
+        for (let index = 0; index < options.length; ++index) {
+            if (options[index].profile === PowerProfileMenuService.profile)
+                return index
+        }
+        return -1
+    }
+
     options: {
         const base = [
             { name: "Power saver", confirmationLabel: "Power saver ON",

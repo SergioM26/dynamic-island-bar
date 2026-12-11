@@ -106,6 +106,9 @@ Then import and configure its module in your Home Manager configuration:
     settings = {
       internalMonitorName = "eDP-1";
       uiScale = 1.0;
+      displayFontFamily = "monospace";
+      bodyFontFamily = "monospace";
+      reduceMotion = false;
       enableMediaPlayer = true;
       enableWallpaperSwitcher = true;
       wallpaperDirectories = [ "~/Pictures/Wallpapers" ];

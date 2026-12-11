@@ -38,38 +38,55 @@ QtObject {
     readonly property real exclusiveZone: 40 * uiScale
 
     // Motion
-    readonly property int morphDuration: 320
-    readonly property int contentTransitionDuration: 140
-    readonly property int detailTransitionDuration: 200
-    readonly property int colorTransitionDuration: 300
-    readonly property int optionCenterDuration: 280
+    readonly property real motionFactor: Settings.reduceMotion ? 0.35 : 1
+    readonly property int pressDuration: Math.round(90 * motionFactor)
+    readonly property int morphDuration: Math.round(320 * motionFactor)
+    readonly property int contentTransitionDuration: Math.round(160 * motionFactor)
+    readonly property int detailTransitionDuration: Math.round(200 * motionFactor)
+    readonly property int colorTransitionDuration: Math.round(220 * motionFactor)
+    readonly property int optionCenterDuration: Math.round(280 * motionFactor)
     readonly property int optionConfirmHoldDuration: 250
     readonly property int optionConfirmDuration:
         optionCenterDuration + morphDuration + optionConfirmHoldDuration
 
-    // Colors
-    readonly property color backgroundColor: "black"
-    readonly property color foregroundColor: "white"
-    readonly property color sliderTrackColor: "gray"
-    readonly property color sliderProgressColor: "white"
+    // Semantic colors
+    readonly property color surfaceColor: "black"
+    readonly property color primaryTextColor: "white"
+    readonly property color secondaryTextColor: "#a0a0a0"
+    readonly property color interactiveSurfaceColor: "#202020"
+    readonly property color interactiveHoverColor: "#303030"
+    readonly property color interactivePressedColor: "#3a3a3a"
+    readonly property color selectedSurfaceColor: "#242424"
+    readonly property color dividerColor: "#666666"
+    readonly property color focusRingColor: "#d0d0d0"
+    readonly property color controlTrackColor: "#808080"
+    readonly property color controlProgressColor: "white"
+    readonly property color modalScrimColor: "#4d000000"
+    readonly property color thumbnailBorderColor: "#383838"
+    readonly property color errorColor: "#ff5f5f"
+
+    // Compatibility aliases for existing components
+    readonly property color backgroundColor: surfaceColor
+    readonly property color foregroundColor: primaryTextColor
+    readonly property color sliderTrackColor: controlTrackColor
+    readonly property color sliderProgressColor: controlProgressColor
     readonly property color sliderThumbColor: "#FAFAFA"
     readonly property color sliderThumbBorderColor: "#666666"
     readonly property color batteryNormalColor: "black"
     readonly property color batteryChargingColor: "lime"
     readonly property color batteryLowColor: "red"
     readonly property color batteryWarningColor: "yellow"
-    readonly property color secondaryTextColor: "#a0a0a0"
-    readonly property color errorColor: "#ff5f5f"
-    readonly property color buttonColor: "#202020"
-    readonly property color buttonHoverColor: "#303030"
-    readonly property color selectionColor: "#d0d0d0"
+    readonly property color buttonColor: interactiveSurfaceColor
+    readonly property color buttonHoverColor: interactiveHoverColor
+    readonly property color selectionColor: focusRingColor
     readonly property color sessionSelectionColor: "#f5f5f5"
     readonly property color sessionIconColor: "white"
-    readonly property color modalScrimColor: "#4d000000"
-    readonly property color thumbnailBorderColor: "#383838"
 
     // Typography
-    readonly property string fontFamily: "monospace"
+    readonly property string displayFontFamily: Settings.displayFontFamily
+    readonly property string bodyFontFamily: Settings.bodyFontFamily
+    readonly property string dataFontFamily: Settings.displayFontFamily
+    readonly property string fontFamily: bodyFontFamily
     readonly property real clockFontSize: 16 * uiScale
     readonly property real expandedClockFontSize: 20 * uiScale
     readonly property real dateFontSize: 14 * uiScale
@@ -90,9 +107,12 @@ QtObject {
 
     // Surface
     readonly property real borderWidth: 2 * uiScale
-    readonly property real shadowBlur: 0.8
-    readonly property real shadowOpacity: 0.55
-    readonly property real shadowVerticalOffset: 2 * uiScale
+    readonly property real compactShadowBlur: 0.72
+    readonly property real compactShadowOpacity: 0.5
+    readonly property real compactShadowVerticalOffset: 2 * uiScale
+    readonly property real panelShadowBlur: 0.9
+    readonly property real panelShadowOpacity: 0.4
+    readonly property real panelShadowVerticalOffset: 4 * uiScale
 
     // Authentication
     readonly property real authenticationContentWidth: 340 * uiScale
@@ -149,6 +169,7 @@ QtObject {
     readonly property real mediaArtistTopMargin: 2 * uiScale
     readonly property real mediaButtonSize: 24 * uiScale
     readonly property real mediaPrimaryButtonSize: 30 * uiScale
+    readonly property real mediaControlHitSize: 38 * uiScale
     readonly property real mediaButtonIconSize: 14 * uiScale
     readonly property real mediaPrimaryIconSize: 16 * uiScale
     readonly property real mediaButtonSpacing: 5 * uiScale
@@ -169,7 +190,7 @@ QtObject {
     readonly property real sliderThumbBorderWidth: 2 * uiScale
     readonly property real sliderIconSize: 18 * uiScale
     readonly property real sliderSpacing: 8 * uiScale
-    readonly property real sliderIconHitSize: 24 * uiScale
+    readonly property real sliderIconHitSize: 36 * uiScale
     readonly property real sliderWidth: sliderIconSize + sliderSpacing + sliderTrackWidth
     readonly property real mutedSliderOpacity: 0.35
     readonly property real sliderValueSpacing: 4 * uiScale

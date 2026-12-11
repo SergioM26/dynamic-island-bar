@@ -77,6 +77,9 @@ readonly property bool enableWorkspaceFeedback: false
 
 readonly property string internalMonitorName: "eDP-1"
 readonly property real uiScale: 1.0
+readonly property string displayFontFamily: "monospace"
+readonly property string bodyFontFamily: "monospace"
+readonly property bool reduceMotion: false
 readonly property var terminalCommand: ["ghostty", "-e"]
 readonly property var wallpaperDirectories: ["~/Pictures/Wallpapers"]
 readonly property string wallpaperTransition: "grow"
@@ -109,6 +112,17 @@ Qt already account for the monitor scale configured in Hyprland, so this value
 is a personal size adjustment rather than the monitor's scale factor. For
 example, `0.9` makes the interface 10% smaller and `1.15` makes it 15% larger.
 Panels are also limited to the logical space available on each monitor.
+
+`displayFontFamily` controls clocks, values, and prominent labels, while
+`bodyFontFamily` controls search fields and supporting text. Both default to
+the generic monospace family so DIBAR keeps its existing identity; set them to
+installed font family names when a reproducible appearance is preferred.
+DIBAR does not install fonts automatically.
+
+Set `reduceMotion` to `true` to shorten shape and content transitions and
+disable the elastic selection feedback in the session and power-profile
+menus. Confirmation delays remain in place so destructive actions do not
+become easier to trigger accidentally.
 
 To use Kitty for terminal desktop entries:
 

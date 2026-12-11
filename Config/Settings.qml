@@ -18,6 +18,9 @@ QtObject {
 
     // Interface
     readonly property real uiScale: 1.0
+    readonly property string displayFontFamily: "monospace"
+    readonly property string bodyFontFamily: "monospace"
+    readonly property bool reduceMotion: false
 
     // Transient island feedback
     readonly property bool enableVolumeFeedback: true
