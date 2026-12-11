@@ -1,0 +1,220 @@
+# DIBAR design
+
+This document records the design direction for DIBAR: what the island shows,
+how it moves, and how it is operated. It is the reference for new views and
+for changes to existing ones. [ARCHITECTURE.md](ARCHITECTURE.md) covers how
+the code is organized; this file covers what the result should look and feel
+like.
+
+Status: agreed direction, not yet fully implemented. The
+[implementation order](#implementation-order) at the end tracks progress.
+
+## Principles
+
+1. **One surface.** Everything happens in a single island at the top center of
+   the screen. There is no traditional bar and no separate popup windows.
+2. **Calm at rest.** At rest the island shows the clock and, at most, one
+   status icon and one activity. Anything else waits until the pointer
+   hovers or a view is opened. Hidden information is never lost, only
+   deferred.
+3. **Every input is first class.** Keyboard, mouse, and game controller can
+   each reach everything without needing the others.
+4. **Color means something.** Gray is the default, the accent marks the one
+   live activity or the active choice, and red is reserved for urgent states.
+5. **Motion explains change.** The island grows from what it was into what it
+   becomes. It does not jump, and it changes shape once per event.
+
+## Placement
+
+The island is **attached** to the top edge of the screen. Its top corners blend
+into the edge with concave "ears", and only the bottom corners are rounded.
+Opening a view reads as a drawer coming down from the edge.
+
+A floating variant (detached from the edge, fully rounded) may stay available
+as a setting, but attached is the default and the one designs are made for.
+
+### Screen corners
+
+To make the island feel part of the screen rather than placed on top of it,
+the four screen corners are rounded with small black concave corners (radius
+about 14 px, the same as the island's ears). They are drawn by input-transparent
+layer-shell windows, one set per monitor, and can be turned off in settings.
+A full frame around the screen is not planned: it costs screen space and
+competes with window borders.
+
+## Color
+
+- Surfaces stay black and gray, as today.
+- One fixed **accent: amber `#f2b544`**. Amber was chosen because red and green
+  already carry meaning (red: low battery, power off; green: charging), and an
+  accent in either would be confused with those states. Amber also keeps high
+  contrast on black at small sizes.
+- The accent is fixed. It is not derived from the wallpaper: a sampled color
+  can come out muddy or collide with the alert red, and it makes every view
+  harder to keep legible.
+- The accent is used for: the live activity at rest, the current workspace,
+  the selected tab, selected options (power profile, toggles that are on),
+  slider fills, and a faint key line around the island.
+- Red (`#ff5a4e`) is used only for urgent states (low battery) and destructive
+  actions (power off).
+
+## Presentations
+
+The island has these presentations, from smallest to largest.
+
+### Rest
+
+```
+[ state ]  18:42  [ activity ]
+```
+
+- The clock is always centered. The two side slots have equal width so it
+  does not shift.
+- **Left slot, state:** one icon, the highest-priority state that is not
+  normal:
+  1. Low battery (red)
+  2. Audio muted (gray)
+  3. Keep awake on, idle disabled (gray)
+  4. Power profile other than Balanced: Power Saver or Performance (gray)
+- **Right slot, activity:** one item, highest priority first:
+  1. Timer, drawn as a ring that empties, with no text
+  2. Media playing, drawn as small animated bars in the accent color
+- With nothing to show, the island is the clock alone.
+- Clicking the island at rest opens the view of the shown activity, if any.
+
+### Hover bar
+
+Hovering the island expands it, after a short delay, into a bar where each part
+opens its own view:
+
+```
+[ ● ● ○ ○ ]   [ 18:42  Thu 10 Dec ]   [ ⏱ ♪ 🔊 📶 ᛒ 🔋64% | ⏻ ]
+ workspaces      clock and date          status icons    session
+```
+
+| Part | Click | Other |
+| --- | --- | --- |
+| Workspace dots | Switch to that workspace | |
+| Clock and date | Open Calendar | |
+| Media icon | Open Media | |
+| Volume icon | Open Sound | Right click toggles mute |
+| Network icons | Open Connections | Wi-Fi (or Ethernet) shows signal or disconnected; a Bluetooth icon appears only while a device is connected |
+| Battery icon | Open Battery | Shows the percentage, the profile icon when not Balanced, and a keep-awake icon when idle is disabled |
+| ⏻ | Open Session | |
+
+Scrolling over the island changes the volume, as today. The hover bar collapses
+shortly after the pointer leaves.
+
+### Feedback (transient)
+
+Short-lived notices for volume, brightness, and workspace changes. They stay as
+they are today. Mute is shown in the volume notice (muted icon, empty bar).
+
+### Tabbed views
+
+Five views share a tab row in their header. Each tab has a number:
+
+| Key | Tab | Contents |
+| --- | --- | --- |
+| 1 | Media | Artwork, title, artist, progress, controls |
+| 2 | Calendar | Month grid, today in the accent color |
+| 3 | Sound and brightness | Output volume, microphone, brightness per monitor |
+| 4 | Connections | Wi-Fi and Bluetooth toggles, and a Wi-Fi / Bluetooth list |
+| 5 | Battery | Charge, time remaining, power profile selector, keep awake |
+
+Details:
+
+- **Sound:** clicking the speaker or microphone icon next to its slider mutes
+  it; the slider dims while muted. There is no separate mute button.
+- **Connections:** the toggles turn the radios on and off. Below them, a
+  Wi-Fi / Bluetooth switch selects the list. Wi-Fi lists networks; Bluetooth
+  lists paired devices with Connect / Disconnect and the device battery when
+  connected. Turning a radio on switches the list to it.
+- **Battery:** the power profile is a three-way segmented control (Power Saver,
+  Balanced, Performance), one click to change. Below it, a **Keep awake**
+  toggle disables idle (screen dimming, lock, and suspend) until turned off,
+  using Quickshell's idle inhibitor. It also gets an IPC target so it can be
+  bound to a key.
+
+### Session
+
+Opened from ⏻ in the hover bar. It is not a tab. It shows Lock, Suspend,
+Restart, and Power off, and keeps the existing confirmation behavior.
+
+### Existing views
+
+The launcher, clipboard history, wallpaper picker, PolicyKit authentication,
+and feedback notices stay, each with its current shortcut. They follow the
+same color and motion rules.
+
+## Motion
+
+- Size and corner changes use a **spring**, not fixed-duration easing, so an
+  interrupted morph keeps its velocity instead of jumping. Target feel:
+  response about 0.45 s, damping ratio about 0.75 (a slight overshoot).
+- Content fades in once the shape is about a third of the way to its target,
+  and fades out quickly before the shape shrinks.
+- **One shape change per event.** Events that arrive close together (within
+  about 300 ms) are merged into one change. A notice that replaces another
+  swaps content without collapsing and regrowing the island.
+- The existing reduced-motion factor still applies: with reduced motion, shapes
+  change without overshoot and content cross-fades in place.
+
+## Input
+
+### Mouse
+
+Covered in [Hover bar](#hover-bar): hover to reveal, click a part to open it,
+right click the volume icon to mute, scroll to change the volume, click outside
+to close.
+
+### Keyboard
+
+- One shortcut (for example `Super+Z`) opens the tabbed views on the last tab
+  used.
+- `1` to `5` jump to a tab; `Ctrl+Tab` and `Ctrl+Shift+Tab` cycle tabs.
+- `Tab` moves focus inside the view; arrow keys adjust sliders and move in
+  lists; `Enter` activates; `Esc` closes.
+- Media, volume, and brightness keys keep working without the island; the
+  island only reflects their state.
+
+### Game controller
+
+A small bridge outside Quickshell reads the controller and calls DIBAR over
+IPC. The controller does not need its own navigation model: it maps onto the
+keyboard one.
+
+- Hold **View**: LB / RB change the volume, D-pad up / down change the
+  brightness. The Guide button is avoided because Steam uses it.
+- **View + A** opens the tabbed views; **LB / RB** change tabs; the D-pad moves
+  focus; **A** activates; **B** closes.
+- A volume IPC target is needed (brightness already has one).
+
+## Open questions
+
+- How keep awake is shown at rest. A coffee-cup icon in the state slot was
+  tried and did not convince; alternatives include a small dot beside the
+  clock or showing it only in the hover bar.
+
+## Out of scope for now
+
+- A single control-center "hub" panel. Replaced by the tabbed views.
+- CPU, memory, and temperature graphs.
+- A notification center, and with it Do Not Disturb. DIBAR does not show
+  notifications yet, so a Do Not Disturb toggle would have nothing to act on.
+
+## Implementation order
+
+Each step is tested on the running shell and committed on its own.
+
+1. [x] This document.
+2. [ ] Attached placement, screen corners, and spring motion.
+3. [ ] Accent token and the rest presentation with one state and one activity
+   slot.
+4. [ ] Hover bar.
+5. [ ] Tabbed views, starting with those that already have services (Media,
+   Sound, Battery), then Calendar and Connections.
+6. [ ] Timer, then the game controller bridge.
+
+The interactive prototype these decisions came from is kept outside the
+repository.

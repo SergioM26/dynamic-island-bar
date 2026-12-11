@@ -334,6 +334,14 @@ The application launcher is shown in the hero image at the top of this page.
       restoration, and multi-monitor behavior.
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <a href="docs/DESIGN.md"><strong>Design</strong></a><br>
+      Design direction: presentations, color, motion, and keyboard, mouse,
+      and controller input.
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
 ## Roadmap
