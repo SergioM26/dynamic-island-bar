@@ -7,6 +7,7 @@ The main [README](../README.md) remains focused on features and usage.
 
 ```text
 shell.qml
+├── ScreenCorners.qml
 └── Island.qml
     ├── Controllers/IslandController.qml
     └── IslandSurface.qml
@@ -16,6 +17,8 @@ shell.qml
 ```
 
 - `shell.qml` is the Quickshell entry point.
+- `ScreenCorners.qml` rounds the four corners of each screen with small,
+  input-transparent layer surfaces (`Settings.roundedScreenCorners`).
 - `Island.qml` creates one panel window per screen, owns the modal background,
   and connects services to the correct monitor.
 - `IslandSurface.qml` renders the island and loads the active content.

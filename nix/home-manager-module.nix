@@ -36,6 +36,10 @@ let
         // Displays
         readonly property string internalMonitorName: ${qmlValue cfg.settings.internalMonitorName}
 
+        // Placement
+        readonly property bool attachedIsland: ${qmlBool cfg.settings.attachedIsland}
+        readonly property bool roundedScreenCorners: ${qmlBool cfg.settings.roundedScreenCorners}
+
         // Interface
         readonly property real uiScale: ${toString cfg.settings.uiScale}
         readonly property string displayFontFamily: ${qmlValue cfg.settings.displayFontFamily}
@@ -132,6 +136,18 @@ in
       internalMonitorName = mkOption {
         type = types.str;
         default = "eDP-1";
+      };
+
+      attachedIsland = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Attach the island to the top edge of the screen instead of floating below it.";
+      };
+
+      roundedScreenCorners = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Round the four screen corners so the island reads as part of the screen.";
       };
 
       uiScale = mkOption {

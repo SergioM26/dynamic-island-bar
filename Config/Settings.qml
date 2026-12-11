@@ -16,6 +16,12 @@ QtObject {
     // Displays
     readonly property string internalMonitorName: "eDP-1"
 
+    // Placement
+    // Attach the island to the top edge instead of floating below it.
+    readonly property bool attachedIsland: true
+    // Round the four screen corners so the island reads as part of the screen.
+    readonly property bool roundedScreenCorners: true
+
     // Interface
     readonly property real uiScale: 1.0
     readonly property string displayFontFamily: "monospace"

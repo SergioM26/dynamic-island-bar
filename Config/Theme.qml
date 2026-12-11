@@ -7,12 +7,15 @@ QtObject {
 
     // Island geometry
     readonly property real idleWidth: 120 * uiScale
-    readonly property real idleHeight: 40 * uiScale
+    // The attached island sits flush with the edge, so it needs less height
+    // to read as the same size; a lower, wider shape also lets the ears flare.
+    readonly property real compactHeight: Settings.attachedIsland ? 34 : 40
+    readonly property real idleHeight: compactHeight * uiScale
     readonly property real expandedWidth: 300 * uiScale
     readonly property real expandedHeight: 80 * uiScale
     readonly property real controlWidth: 240 * uiScale
-    readonly property real controlHeight: 40 * uiScale
-    readonly property real workspaceSize: 40 * uiScale
+    readonly property real controlHeight: (compactHeight + 4) * uiScale
+    readonly property real workspaceSize: (compactHeight + 4) * uiScale
     readonly property real authenticationWidth: 440 * uiScale
     readonly property real authenticationHeight: 230 * uiScale
     readonly property real authenticationRadius: 24 * uiScale
@@ -33,9 +36,14 @@ QtObject {
     readonly property real wallpaperWidth: 480 * uiScale
     readonly property real wallpaperHeight: 118 * uiScale
     readonly property real wallpaperRadius: 28 * uiScale
-    readonly property real islandTopMargin: 5 * uiScale
+    readonly property real islandTopMargin: Settings.attachedIsland ? 0 : 5 * uiScale
+    // Concave corners joining the attached island to the top edge.
+    readonly property real islandEarRadius: 18 * uiScale
+    readonly property real screenCornerRadius: 14 * uiScale
     readonly property real screenEdgeMargin: 16 * uiScale
-    readonly property real exclusiveZone: 40 * uiScale
+    // Attached, windows start right below the island instead of leaving a band
+    // of wallpaper between them.
+    readonly property real exclusiveZone: Settings.attachedIsland ? idleHeight : 40 * uiScale
 
     // Motion
     readonly property real motionFactor: Settings.reduceMotion ? 0.35 : 1
@@ -48,6 +56,12 @@ QtObject {
     readonly property int optionConfirmHoldDuration: 250
     readonly property int optionConfirmDuration:
         optionCenterDuration + morphDuration + optionConfirmHoldDuration
+    // Island size changes use a spring so an interrupted morph keeps its
+    // velocity. These values reach 95% in about 210 ms with a ~3% overshoot
+    // and settle in about 420 ms; reduced motion removes the overshoot.
+    readonly property real morphSpring: Settings.reduceMotion ? 10 : 3.0
+    readonly property real morphDamping: Settings.reduceMotion ? 1 : 0.3
+    readonly property real morphEpsilon: 0.25
 
     // Semantic colors
     readonly property color surfaceColor: "black"

@@ -27,23 +27,29 @@ Item {
         battery.percentage <= 0.30 ? Theme.batteryWarningColor : Theme.batteryNormalColor
 
     Behavior on width {
-        NumberAnimation {
-            duration: Theme.morphDuration
-            easing.type: Easing.OutCubic
+        SpringAnimation {
+            spring: Theme.morphSpring
+            damping: Theme.morphDamping
+            epsilon: Theme.morphEpsilon
         }
     }
 
     Behavior on height {
-        NumberAnimation {
-            duration: Theme.morphDuration
-            easing.type: Easing.OutCubic
+        SpringAnimation {
+            spring: Theme.morphSpring
+            damping: Theme.morphDamping
+            epsilon: Theme.morphEpsilon
         }
     }
 
     IslandForm {
         anchors.fill: parent
+        attached: Settings.attachedIsland
         borderColor: surface.batteryColor
-        borderWidth: surface.controller.inputActive ? 0 : Theme.borderWidth
+        // The battery ring only fits the floating shape; the attached island
+        // reports battery state through its status slot instead.
+        borderWidth: surface.controller.inputActive || Settings.attachedIsland
+            ? 0 : Theme.borderWidth
         shadowBlur: surface.controller.largePanelActive
             ? Theme.panelShadowBlur : Theme.compactShadowBlur
         shadowOpacity: surface.controller.largePanelActive

@@ -3,5 +3,6 @@ import Quickshell
 import QtQuick
 
 Scope {
+    ScreenCorners {}
     Island {}
 }
