@@ -23,6 +23,8 @@ FocusScope {
 
         if (TabsService.currentTab === "media")
             mediaView.takeFocus()
+        else if (TabsService.currentTab === "battery")
+            batteryTab.takeFocus()
         else
             keySink.forceActiveFocus()
     }
@@ -146,11 +148,23 @@ FocusScope {
             }
         }
 
+        BatteryTab {
+            id: batteryTab
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: TabsService.currentTab === "battery" ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.contentTransitionDuration }
+            }
+        }
+
         // Tabs not built yet.
         Text {
             anchors.centerIn: parent
             visible: opacity > 0
-            opacity: TabsService.currentTab !== "media" ? 1 : 0
+            opacity: TabsService.currentTab !== "media"
+                && TabsService.currentTab !== "battery" ? 1 : 0
             text: "Coming soon"
             color: Theme.secondaryTextColor
             font.family: Theme.displayFontFamily

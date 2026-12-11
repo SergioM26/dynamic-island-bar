@@ -237,6 +237,8 @@ Each step is tested on the running shell and committed on its own.
 5. [ ] Tabbed views, starting with those that already have services (Media,
    Sound, Battery), then Calendar and Connections.
    - [x] Tab frame, keyboard, and hover-bar clicks; Media moved into it.
+   - [x] Battery: charge and time left, profile segmented control, keep awake
+     (`qs ipc call keepAwake toggle`), shown in the hover bar while active.
 6. [ ] Timer, then the game controller bridge.
 
 The interactive prototype these decisions came from is kept outside the

@@ -36,6 +36,12 @@ Variants {
                 ? WlrKeyboardFocus.Exclusive
                 : WlrKeyboardFocus.None
 
+            // Keep awake: idle daemons honor this while the island is shown.
+            IdleInhibitor {
+                window: island
+                enabled: KeepAwakeService.active
+            }
+
             mask: Region {
                 item: controller.modalOpen
                     ? modalScrim

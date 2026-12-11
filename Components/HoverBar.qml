@@ -191,6 +191,13 @@ Item {
             }
 
             BarButton {
+                visible: KeepAwakeService.active
+                icon: bar.iconPath("coffee")
+                color: Theme.accentColor
+                onActivated: TabsService.show("battery")
+            }
+
+            BarButton {
                 visible: StatusService.batteryPresent
                 icon: bar.iconPath(bar.batteryIcon)
                 text: StatusService.batteryPercent + "%"

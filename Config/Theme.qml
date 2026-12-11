@@ -41,6 +41,20 @@ QtObject {
     readonly property real tabIconSize: 15 * uiScale
     readonly property real tabTitleFontSize: 13 * uiScale
     readonly property real tabPlaceholderHeight: 72 * uiScale
+    readonly property real tabSectionSpacing: 14 * uiScale
+    readonly property real tabCaptionFontSize: 11 * uiScale
+    readonly property real tabBottomPadding: 18 * uiScale
+    readonly property real batteryPercentFontSize: 28 * uiScale
+    readonly property real batteryChargeHeight: 34 * uiScale
+    readonly property real settingRowHeight: 36 * uiScale
+    readonly property real segmentHeight: 34 * uiScale
+    readonly property real segmentRadius: 11 * uiScale
+    readonly property real segmentInset: 3 * uiScale
+    readonly property real switchWidth: 38 * uiScale
+    readonly property real switchHeight: 22 * uiScale
+    readonly property real focusRingWidth: 1.5 * uiScale
+    readonly property real batteryTabHeight: batteryChargeHeight + segmentHeight
+        + settingRowHeight + tabSectionSpacing * 2 + tabBottomPadding
     readonly property real wallpaperWidth: 480 * uiScale
     readonly property real wallpaperHeight: 118 * uiScale
     readonly property real wallpaperRadius: 28 * uiScale
@@ -97,6 +111,9 @@ QtObject {
     readonly property color statusIconColor: "#a8a8a8"
     readonly property color disabledIconColor: "#5a5a5a"
     readonly property color barButtonHoverColor: "#1f1f1f"
+    readonly property color segmentTrackColor: "#161616"
+    readonly property color segmentSelectionColor: "#2a2a2a"
+    readonly property color switchTrackColor: "#3a3a3a"
     readonly property color barSeparatorColor: "#2e2e2e"
     readonly property color surfaceColor: "black"
     readonly property color primaryTextColor: "white"
