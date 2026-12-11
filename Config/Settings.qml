@@ -24,7 +24,7 @@ QtObject {
 
     // Interface
     readonly property real uiScale: 1.0
-    readonly property string displayFontFamily: "monospace"
+    readonly property string displayFontFamily: "Inter"
     readonly property string bodyFontFamily: "monospace"
     readonly property bool reduceMotion: false
 
@@ -49,4 +49,6 @@ QtObject {
     readonly property var lockCommand: ["hyprlock"]
     readonly property real maximumVolume: 1.5
     readonly property real brightnessStep: 0.05
+    // Battery fraction at or below which the island shows the low-battery icon.
+    readonly property real lowBatteryThreshold: 0.15
 }

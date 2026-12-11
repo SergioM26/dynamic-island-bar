@@ -6,15 +6,16 @@ QtObject {
     readonly property real uiScale: Math.max(0.5, Settings.uiScale)
 
     // Island geometry
-    readonly property real idleWidth: 120 * uiScale
+    readonly property real idleWidth: 128 * uiScale
     // The attached island sits flush with the edge, so it needs less height
     // to read as the same size; a lower, wider shape also lets the ears flare.
-    readonly property real compactHeight: Settings.attachedIsland ? 34 : 40
+    readonly property real compactHeight: Settings.attachedIsland ? 36 : 40
     readonly property real idleHeight: compactHeight * uiScale
     readonly property real expandedWidth: 300 * uiScale
     readonly property real expandedHeight: 80 * uiScale
     readonly property real controlWidth: 240 * uiScale
-    readonly property real controlHeight: (compactHeight + 4) * uiScale
+    // Feedback keeps the resting height and only grows sideways.
+    readonly property real controlHeight: idleHeight
     readonly property real workspaceSize: (compactHeight + 4) * uiScale
     readonly property real authenticationWidth: 440 * uiScale
     readonly property real authenticationHeight: 230 * uiScale
@@ -36,6 +37,11 @@ QtObject {
     readonly property real wallpaperWidth: 480 * uiScale
     readonly property real wallpaperHeight: 118 * uiScale
     readonly property real wallpaperRadius: 28 * uiScale
+    // Beside the clock at rest: one state icon on the left, one activity on
+    // the right. Both slots share a width so the clock stays centered.
+    readonly property real statusIconSize: 14 * uiScale
+    readonly property real sideSlotWidth: 16 * uiScale
+    readonly property real sideSlotGap: 8 * uiScale
     readonly property real islandTopMargin: Settings.attachedIsland ? 0 : 5 * uiScale
     // Concave corners joining the attached island to the top edge.
     readonly property real islandEarRadius: 18 * uiScale
@@ -64,6 +70,11 @@ QtObject {
     readonly property real morphEpsilon: 0.25
 
     // Semantic colors
+    // The single accent marks the live activity and active choices; red is
+    // kept for urgent states. See docs/DESIGN.md, "Color".
+    readonly property color accentColor: "#f2b544"
+    readonly property color alertColor: "#ff5a4e"
+    readonly property color statusIconColor: "#a8a8a8"
     readonly property color surfaceColor: "black"
     readonly property color primaryTextColor: "white"
     readonly property color secondaryTextColor: "#a0a0a0"
@@ -99,6 +110,9 @@ QtObject {
     readonly property string bodyFontFamily: Settings.bodyFontFamily
     readonly property string dataFontFamily: Settings.displayFontFamily
     readonly property real clockFontSize: 16 * uiScale
+    readonly property int clockFontWeight: Font.Medium
+    // Slightly tight tracking, as Apple's status-bar clock uses.
+    readonly property real clockLetterSpacing: -0.2 * uiScale
     readonly property real expandedClockFontSize: 20 * uiScale
     readonly property real dateFontSize: 14 * uiScale
     readonly property real workspaceFontSize: 18 * uiScale

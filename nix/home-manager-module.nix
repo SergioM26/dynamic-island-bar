@@ -67,6 +67,7 @@ let
         readonly property var lockCommand: ${qmlValue cfg.settings.lockCommand}
         readonly property real maximumVolume: ${toString cfg.settings.maximumVolume}
         readonly property real brightnessStep: ${toString cfg.settings.brightnessStep}
+        readonly property real lowBatteryThreshold: ${toString cfg.settings.lowBatteryThreshold}
     }
   '';
 
@@ -157,7 +158,7 @@ in
 
       displayFontFamily = mkOption {
         type = types.str;
-        default = "monospace";
+        default = "Inter";
         description = "Font family used for the clock, values, and prominent labels.";
       };
 
@@ -267,6 +268,12 @@ in
         type = types.number;
         default = 0.05;
       };
+
+      lowBatteryThreshold = mkOption {
+        type = types.number;
+        default = 0.15;
+        description = "Battery fraction at or below which the island shows the low-battery icon.";
+      };
     };
   };
 
@@ -294,6 +301,8 @@ in
       cfg.package
       pkgs.brightnessctl
     ]
+    # The default clock and value font.
+    ++ lib.optionals (cfg.settings.displayFontFamily == "Inter") [ pkgs.inter ]
     ++ lib.optionals cfg.settings.enableExternalBrightness [ pkgs.ddcutil ]
     ++ lib.optionals cfg.settings.enableClipboard [
       pkgs.cliphist

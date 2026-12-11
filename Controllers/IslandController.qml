@@ -159,12 +159,14 @@ Item {
         currentView === "overlay" && shapedOverlay !== ""
             ? overlays[shapedOverlay].size()
             : currentView === "workspace"
-                ? Qt.size(Theme.workspaceSize, Theme.workspaceSize)
+                ? Qt.size(Theme.workspaceSize, Theme.idleHeight)
             : currentView === "volume" || currentView === "brightness"
                 ? Qt.size(Theme.controlWidth, Theme.controlHeight)
                 : expanded
                     ? Qt.size(Theme.expandedWidth, Theme.expandedHeight)
-                    : Qt.size(Theme.idleWidth, Theme.idleHeight)
+                    : Qt.size(Theme.idleWidth
+                        + (StatusService.hasSideContent ? Theme.sideSlotWidth * 2 : 0),
+                        Theme.idleHeight)
 
     readonly property real maximumSurfaceWidth:
         Math.max(1, screenWidth - Theme.screenEdgeMargin * 2)

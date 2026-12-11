@@ -209,7 +209,7 @@ Each step is tested on the running shell and committed on its own.
 
 1. [x] This document.
 2. [x] Attached placement, screen corners, and spring motion.
-3. [ ] Accent token and the rest presentation with one state and one activity
+3. [x] Accent token and the rest presentation with one state and one activity
    slot.
 4. [ ] Hover bar.
 5. [ ] Tabbed views, starting with those that already have services (Media,

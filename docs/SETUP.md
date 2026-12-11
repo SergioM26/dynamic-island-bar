@@ -77,7 +77,7 @@ readonly property bool enableWorkspaceFeedback: false
 
 readonly property string internalMonitorName: "eDP-1"
 readonly property real uiScale: 1.0
-readonly property string displayFontFamily: "monospace"
+readonly property string displayFontFamily: "Inter"
 readonly property string bodyFontFamily: "monospace"
 readonly property bool reduceMotion: false
 readonly property var terminalCommand: ["ghostty", "-e"]
@@ -114,10 +114,11 @@ example, `0.9` makes the interface 10% smaller and `1.15` makes it 15% larger.
 Panels are also limited to the logical space available on each monitor.
 
 `displayFontFamily` controls clocks, values, and prominent labels, while
-`bodyFontFamily` controls search fields and supporting text. Both default to
-the generic monospace family so DIBAR keeps its existing identity; set them to
-installed font family names when a reproducible appearance is preferred.
-DIBAR does not install fonts automatically.
+`bodyFontFamily` controls search fields and supporting text.
+`displayFontFamily` defaults to Inter, which the Home Manager module installs
+when it is selected; if Inter is missing, Qt falls back to another sans-serif
+font. `bodyFontFamily` defaults to the generic monospace family. Set either to
+an installed font family name to change it.
 
 Set `reduceMotion` to `true` to shorten shape and content transitions and
 disable the elastic selection feedback in the session and power-profile
