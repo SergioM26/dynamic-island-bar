@@ -35,6 +35,20 @@ FocusScope {
         }
     }
     // Ctrl+Tab is left to the tabbed views.
+    // Vim style: h/l previous and next track, j/k switch player.
+    Keys.onPressed: event => {
+        if (event.modifiers !== Qt.NoModifier)
+            return
+
+        switch (event.key) {
+        case Qt.Key_H: MediaService.previous(); break
+        case Qt.Key_L: MediaService.next(); break
+        case Qt.Key_J: MediaService.selectOffset(1); break
+        case Qt.Key_K: MediaService.selectOffset(-1); break
+        default: return
+        }
+        event.accepted = true
+    }
     Keys.onTabPressed: event => {
         // Specific key handlers accept by default; pass Ctrl+Tab on.
         if (event.modifiers & Qt.ControlModifier) {

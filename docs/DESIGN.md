@@ -197,6 +197,10 @@ to close.
 - `1` to `5` jump to a tab; `Ctrl+Tab` and `Ctrl+Shift+Tab` cycle tabs.
 - `Tab` moves focus inside the view; arrow keys adjust sliders and move in
   lists; `Enter` activates; `Esc` closes.
+- Vim keys work wherever no text field takes them: `h` `j` `k` `l` as the
+  arrows, `Shift+H` / `Shift+L` between tabs, and `q` to close. In Media,
+  `h` / `l` change track and `j` / `k` change player.
+- The focused row is highlighted only after the keyboard is used.
 - Media, volume, and brightness keys keep working without the island; the
   island only reflects their state.
 
@@ -239,6 +243,8 @@ Each step is tested on the running shell and committed on its own.
    - [x] Tab frame, keyboard, and hover-bar clicks; Media moved into it.
    - [x] Battery: charge and time left, profile segmented control, keep awake
      (`qs ipc call keepAwake toggle`), shown in the hover bar while active.
+   - [x] Sound: volume, microphone, and brightness per monitor; sliders fill
+     with the accent, also in the feedback notices.
 6. [ ] Timer, then the game controller bridge.
 
 The interactive prototype these decisions came from is kept outside the

@@ -136,6 +136,11 @@ Item {
         switch (TabsService.currentTab) {
         case "media": return Theme.mediaHeight - Theme.mediaVerticalPadding / 2
         case "battery": return Theme.batteryTabHeight
+        case "sound": {
+            const rows = BrightnessService.externalAvailable ? 4 : 3
+            return rows * Theme.soundRowHeight
+                + (rows - 1) * Theme.soundRowSpacing + Theme.tabBottomPadding
+        }
         default: return Theme.tabPlaceholderHeight
         }
     }

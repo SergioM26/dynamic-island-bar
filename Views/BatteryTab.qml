@@ -8,8 +8,8 @@ import "../Controls"
 import "../Services"
 
 // Battery tab: charge and time remaining, the power profile, and keep awake.
-// Keyboard: Left/Right change the profile, Up/Down or Tab move between the
-// profile and keep awake, Space or Enter toggles keep awake.
+// Keyboard: Left/Right or h/l change the profile, Up/Down, Tab, or j/k move
+// between the profile and keep awake, Space or Enter toggles keep awake.
 FocusScope {
     id: root
 
@@ -73,22 +73,26 @@ FocusScope {
     }
 
     Keys.onPressed: event => {
-        if (event.modifiers & Qt.ControlModifier)
+        if (event.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))
             return
 
         let handled = true
         switch (event.key) {
         case Qt.Key_Left:
+        case Qt.Key_H:
             if (root.focusIndex === 0) root.setProfileIndex(root.profileIndex - 1)
             break
         case Qt.Key_Right:
+        case Qt.Key_L:
             if (root.focusIndex === 0) root.setProfileIndex(root.profileIndex + 1)
             break
         case Qt.Key_Up:
+        case Qt.Key_K:
         case Qt.Key_Backtab:
             root.focusIndex = 0
             break
         case Qt.Key_Down:
+        case Qt.Key_J:
         case Qt.Key_Tab:
             root.focusIndex = 1
             break

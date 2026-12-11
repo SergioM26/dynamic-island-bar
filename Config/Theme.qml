@@ -53,6 +53,9 @@ QtObject {
     readonly property real switchWidth: 38 * uiScale
     readonly property real switchHeight: 22 * uiScale
     readonly property real focusRingWidth: 1.5 * uiScale
+    readonly property real rowFocusInset: 6 * uiScale
+    readonly property real soundRowSpacing: 2 * uiScale
+    readonly property real soundRowHeight: sliderIconHitSize
     readonly property real batteryTabHeight: batteryChargeHeight + segmentHeight
         + settingRowHeight + tabSectionSpacing * 2 + tabBottomPadding
     readonly property real wallpaperWidth: 480 * uiScale
@@ -129,8 +132,8 @@ QtObject {
     readonly property color dividerColor: "#808080"
     readonly property color focusRingColor: "#d0d0d0"
     readonly property color textSelectionColor: "#d0d0d0"
-    readonly property color controlTrackColor: "#808080"
-    readonly property color controlProgressColor: "white"
+    readonly property color controlTrackColor: "#333333"
+    readonly property color controlProgressColor: accentColor
     readonly property color modalScrimColor: "#4d000000"
     readonly property color thumbnailBorderColor: "#383838"
     readonly property color errorColor: "#ff5f5f"
@@ -247,9 +250,9 @@ QtObject {
 
     // Sliders
     readonly property real sliderTrackWidth: 150 * uiScale
-    readonly property real sliderHeight: 15 * uiScale
+    readonly property real sliderHeight: 10 * uiScale
     readonly property real sliderThumbWidth: 10 * uiScale
-    readonly property real sliderThumbHeight: 24 * uiScale
+    readonly property real sliderThumbHeight: 20 * uiScale
     readonly property real sliderThumbBorderWidth: 2 * uiScale
     readonly property real sliderIconSize: 18 * uiScale
     readonly property real sliderSpacing: 8 * uiScale

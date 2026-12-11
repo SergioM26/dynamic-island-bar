@@ -182,19 +182,36 @@ Singleton {
     }
 
     function setBrightness(value: real): void {
-        const clamped = Math.max(root.minimumBrightness, Math.min(1, value))
+        if (root.activeIsExternal)
+            root.setExternalBrightness(value)
+        else if (root.activeIsInternal)
+            root.setInternalBrightness(value)
+    }
 
-        if (root.activeIsExternal) {
-            root.externalBrightness = clamped
-            root.externalInitialized = true
-            root.pendingExternalBrightness = clamped
-            externalWriteTimer.restart()
-        } else if (root.activeIsInternal) {
-            root.internalBrightness = clamped
-            root.internalInitialized = true
-            root.pendingInternalBrightness = clamped
-            internalWriteTimer.restart()
-        }
+    // Per-monitor setters, used by the Sound tab.
+    function setInternalBrightness(value: real): void {
+        const clamped = Math.max(root.minimumBrightness, Math.min(1, value))
+        root.internalBrightness = clamped
+        root.internalInitialized = true
+        root.pendingInternalBrightness = clamped
+        internalWriteTimer.restart()
+    }
+
+    function setExternalBrightness(value: real): void {
+        if (!root.externalAvailable)
+            return
+
+        const clamped = Math.max(root.minimumBrightness, Math.min(1, value))
+        root.externalBrightness = clamped
+        root.externalInitialized = true
+        root.pendingExternalBrightness = clamped
+        externalWriteTimer.restart()
+    }
+
+    function refreshAll(): void {
+        root.refreshInternal()
+        if (root.externalAvailable)
+            root.refreshExternal()
     }
 
     function adjustBrightness(offset: real): void {

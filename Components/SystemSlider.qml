@@ -9,6 +9,7 @@ Item {
     property bool iconInteractive: false
     property url iconSource
     property url mutedIconSource: iconSource
+    property color iconColor: Theme.primaryTextColor
 
     signal valueModified(real value)
     signal muteToggled()
@@ -26,7 +27,7 @@ Item {
         width: Theme.sliderIconSize
         height: Theme.sliderIconSize
         source: slider.muted ? slider.mutedIconSource : slider.iconSource
-        color: Theme.primaryTextColor
+        color: slider.iconColor
 
         MouseArea {
             anchors.centerIn: parent

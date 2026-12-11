@@ -12,7 +12,7 @@ Singleton {
     signal audioUpdated()
 
     PwObjectTracker {
-        objects: [Pipewire.defaultAudioSink]
+        objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
     }
 
     readonly property PwNode defaultSink: Pipewire.defaultAudioSink
@@ -53,5 +53,26 @@ Singleton {
 
     function toggleMuted() {
         root.setMuted(!root.muted)
+    }
+
+    // Microphone: the default audio source.
+    readonly property PwNode defaultSource: Pipewire.defaultAudioSource
+    readonly property PwNodeAudio sourceAudio: defaultSource?.audio ?? null
+    readonly property bool sourceReady: defaultSource?.ready ?? false
+    readonly property real micVolume: sourceAudio?.volume ?? 0
+    readonly property bool micMuted: sourceAudio?.muted ?? false
+
+    function setMicVolume(volume: real) {
+        if (root.sourceReady && root.sourceAudio)
+            root.sourceAudio.volume = Math.max(0, Math.min(1, volume))
+    }
+
+    function setMicMuted(muted: bool) {
+        if (root.sourceReady && root.sourceAudio)
+            root.sourceAudio.muted = muted
+    }
+
+    function toggleMicMuted() {
+        root.setMicMuted(!root.micMuted)
     }
 }

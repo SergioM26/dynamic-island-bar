@@ -25,6 +25,8 @@ FocusScope {
             mediaView.takeFocus()
         else if (TabsService.currentTab === "battery")
             batteryTab.takeFocus()
+        else if (TabsService.currentTab === "sound")
+            soundTab.takeFocus()
         else
             keySink.forceActiveFocus()
     }
@@ -47,7 +49,14 @@ FocusScope {
             TabsService.selectOffset(event.key === Qt.Key_Backtab
                 || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)
             event.accepted = true
-        } else if (event.key === Qt.Key_Escape) {
+        } else if ((event.key === Qt.Key_H || event.key === Qt.Key_L)
+                && (event.modifiers & Qt.ShiftModifier)
+                && !(event.modifiers & Qt.ControlModifier)) {
+            // Vim style: Shift+H and Shift+L move between tabs.
+            TabsService.selectOffset(event.key === Qt.Key_H ? -1 : 1)
+            event.accepted = true
+        } else if (event.key === Qt.Key_Escape
+                || (event.key === Qt.Key_Q && !event.modifiers)) {
             TabsService.close()
             event.accepted = true
         }
@@ -159,12 +168,22 @@ FocusScope {
             }
         }
 
+        SoundTab {
+            id: soundTab
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: TabsService.currentTab === "sound" ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.contentTransitionDuration }
+            }
+        }
+
         // Tabs not built yet.
         Text {
             anchors.centerIn: parent
             visible: opacity > 0
-            opacity: TabsService.currentTab !== "media"
-                && TabsService.currentTab !== "battery" ? 1 : 0
+            opacity: ["calendar", "connections"].includes(TabsService.currentTab) ? 1 : 0
             text: "Coming soon"
             color: Theme.secondaryTextColor
             font.family: Theme.displayFontFamily
