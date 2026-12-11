@@ -67,6 +67,7 @@ let
         readonly property var lockCommand: ${qmlValue cfg.settings.lockCommand}
         readonly property real maximumVolume: ${toString cfg.settings.maximumVolume}
         readonly property real brightnessStep: ${toString cfg.settings.brightnessStep}
+        readonly property real volumeStep: ${toString cfg.settings.volumeStep}
         readonly property real lowBatteryThreshold: ${toString cfg.settings.lowBatteryThreshold}
     }
   '';
@@ -267,6 +268,12 @@ in
       brightnessStep = mkOption {
         type = types.number;
         default = 0.05;
+      };
+
+      volumeStep = mkOption {
+        type = types.number;
+        default = 0.05;
+        description = "Volume change per scroll step over the island.";
       };
 
       lowBatteryThreshold = mkOption {

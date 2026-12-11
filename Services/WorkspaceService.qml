@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 
 Scope {
     id: root
@@ -27,6 +28,24 @@ Scope {
 
         if (notify)
             root.workspaceActivated()
+    }
+
+    // Hyprland configured in Lua only accepts Lua dispatchers, while classic
+    // configs only accept the legacy form. The format is detected once from
+    // which config file Hyprland would load.
+    property bool luaConfig: false
+
+    Process {
+        running: true
+        command: ["sh", "-c",
+            "test -f \"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua\""]
+        onExited: exitCode => root.luaConfig = exitCode === 0
+    }
+
+    function focus(id: int): void {
+        Hyprland.dispatch(root.luaConfig
+            ? "hl.dsp.focus({ workspace = " + id + " })"
+            : "workspace " + id)
     }
 
     Component.onCompleted: {

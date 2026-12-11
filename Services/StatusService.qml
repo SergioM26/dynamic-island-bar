@@ -3,6 +3,8 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth
+import Quickshell.Networking
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
 import "../Config"
@@ -40,4 +42,26 @@ Singleton {
     readonly property string activity: mediaPlaying ? "media" : ""
 
     readonly property bool hasSideContent: state !== "" || activity !== ""
+
+    // Hover bar details.
+    readonly property bool batteryPresent: battery?.isLaptopBattery ?? false
+    readonly property int batteryPercent: Math.round((battery?.percentage ?? 0) * 100)
+    readonly property bool charging: batteryPresent
+        && (battery.state === UPowerDeviceState.Charging
+            || battery.state === UPowerDeviceState.FullyCharged)
+
+    readonly property var networkDevices: Networking.devices.values
+    readonly property var wiredDevice: networkDevices.find(
+        device => device.type === DeviceType.Wired && device.connected) ?? null
+    readonly property var wifiDevice: networkDevices.find(
+        device => device.type === DeviceType.Wifi) ?? null
+    readonly property var wifiNetwork: wifiDevice?.networks.values.find(
+        network => network.connected) ?? null
+    // "wired", "wifi" or "none".
+    readonly property string networkKind: wiredDevice ? "wired"
+        : wifiNetwork ? "wifi" : "none"
+    readonly property real wifiStrength: wifiNetwork?.signalStrength ?? 0
+
+    readonly property var bluetoothDevice: Bluetooth.devices.values.find(
+        device => device.connected) ?? null
 }

@@ -10,6 +10,9 @@ Item {
     // ========================================================================
     id: idle
     property bool expanded: false
+    property string screenName: ""
+    // Width the hover bar needs; the controller sizes the island from it.
+    readonly property real hoverBarWidth: hoverBar.barWidth
 
     // ========================================================================
     // Content
@@ -67,44 +70,42 @@ Item {
         }
     }
 
-    // Idle and hovered
-    Row {
+    // Hovered: the full bar. Its groups stay in place while the island's
+    // edges reveal them, and they fade with the same progress as the shape.
+    HoverBar {
+        id: hoverBar
+        anchors.fill: parent
+        screenName: idle.screenName
+        clockWidth: clock.implicitWidth
+        visible: opacity > 0
+        opacity: Math.max(0, Math.min(1, (idle.hoverProgress - 0.3) / 0.5))
+    }
+
+    // One clock for both states. It sits centered at rest and slides to its
+    // place in the hover bar with the same spring as the island, so it moves
+    // with the shape instead of jumping.
+    property real hoverProgress: expanded ? 1 : 0
+
+    Behavior on hoverProgress {
+        SpringAnimation {
+            spring: Theme.morphSpring
+            damping: Theme.morphDamping
+            epsilon: 0.002
+        }
+    }
+
+    Item {
         id: clockRow
-        anchors.centerIn: parent
+        width: clock.implicitWidth
+        height: clock.implicitHeight
+        anchors.verticalCenter: parent.verticalCenter
+        x: (idle.width - width) / 2 * (1 - idle.hoverProgress)
+            + hoverBar.clockX * idle.hoverProgress
 
-        Column {
-            ClockWidget {
-                id: clock
-                anchors.horizontalCenter: parent.horizontalCenter
-                fontSize: idle.expanded ? Theme.expandedClockFontSize : Theme.clockFontSize
-                fontColor: Theme.primaryTextColor
-            }
-
-            Item {
-                width: date.implicitWidth
-                height: idle.expanded ? date.implicitHeight : 0
-
-                opacity: idle.expanded ? 1 : 0
-
-                Behavior on height {
-                    NumberAnimation {
-                        duration: Theme.detailTransitionDuration
-                    }
-                }
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theme.detailTransitionDuration
-                    }
-                }
-
-                DateWidget {
-                    id: date
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    fontSize: Theme.dateFontSize
-                    fontColor: Theme.primaryTextColor
-                }
-            }
+        ClockWidget {
+            id: clock
+            fontSize: Theme.clockFontSize
+            fontColor: Theme.primaryTextColor
         }
     }
 }

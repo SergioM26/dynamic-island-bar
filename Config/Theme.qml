@@ -11,8 +11,6 @@ QtObject {
     // to read as the same size; a lower, wider shape also lets the ears flare.
     readonly property real compactHeight: Settings.attachedIsland ? 36 : 40
     readonly property real idleHeight: compactHeight * uiScale
-    readonly property real expandedWidth: 300 * uiScale
-    readonly property real expandedHeight: 80 * uiScale
     readonly property real controlWidth: 240 * uiScale
     // Feedback keeps the resting height and only grows sideways.
     readonly property real controlHeight: idleHeight
@@ -42,6 +40,19 @@ QtObject {
     readonly property real statusIconSize: 14 * uiScale
     readonly property real sideSlotWidth: 16 * uiScale
     readonly property real sideSlotGap: 8 * uiScale
+    // Hover bar
+    readonly property real barPadding: 6 * uiScale
+    readonly property real barGroupGap: 12 * uiScale
+    readonly property real barButtonHeight: 28 * uiScale
+    readonly property real barButtonPadding: 7 * uiScale
+    readonly property real barButtonRadius: 9 * uiScale
+    readonly property real barIconSize: 15 * uiScale
+    readonly property real barTextFontSize: 12 * uiScale
+    readonly property real workspaceDotSize: 6 * uiScale
+    readonly property real workspaceActiveDotWidth: 16 * uiScale
+    readonly property real workspaceDotHitWidth: 16 * uiScale
+    readonly property int hoverOpenDelay: 90
+    readonly property int hoverCloseDelay: 260
     readonly property real islandTopMargin: Settings.attachedIsland ? 0 : 5 * uiScale
     // Concave corners joining the attached island to the top edge.
     readonly property real islandEarRadius: 18 * uiScale
@@ -75,6 +86,9 @@ QtObject {
     readonly property color accentColor: "#f2b544"
     readonly property color alertColor: "#ff5a4e"
     readonly property color statusIconColor: "#a8a8a8"
+    readonly property color disabledIconColor: "#5a5a5a"
+    readonly property color barButtonHoverColor: "#1f1f1f"
+    readonly property color barSeparatorColor: "#2e2e2e"
     readonly property color surfaceColor: "black"
     readonly property color primaryTextColor: "white"
     readonly property color secondaryTextColor: "#a0a0a0"
@@ -113,8 +127,6 @@ QtObject {
     readonly property int clockFontWeight: Font.Medium
     // Slightly tight tracking, as Apple's status-bar clock uses.
     readonly property real clockLetterSpacing: -0.2 * uiScale
-    readonly property real expandedClockFontSize: 20 * uiScale
-    readonly property real dateFontSize: 14 * uiScale
     readonly property real workspaceFontSize: 18 * uiScale
     readonly property real authenticationTitleFontSize: 18 * uiScale
     readonly property real authenticationDetailFontSize: 11 * uiScale

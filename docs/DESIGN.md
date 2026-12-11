@@ -102,8 +102,25 @@ opens its own view:
 | Battery icon | Open Battery | Shows the percentage, the profile icon when not Balanced, and a keep-awake icon when idle is disabled |
 | ⏻ | Open Session | |
 
-Scrolling over the island changes the volume, as today. The hover bar collapses
-shortly after the pointer leaves.
+Layout and behavior:
+
+- The groups take their natural width with equal gaps, so the bar stays
+  balanced however many workspaces there are. The clock is therefore not
+  exactly centered while hovered.
+- There is one clock. It slides from the center of the resting island to its
+  place in the bar with the island's spring, instead of cross-fading.
+- The groups stay at their final positions while the island grows, and its
+  edges reveal them. They fade with the same progress as the shape.
+- Workspace dots show only the workspaces that exist on that monitor; the
+  current one is a wider accent pill.
+- Opening waits about 90 ms and closing about 260 ms, so passing over the
+  island does not flicker.
+- Scrolling over the island, at rest or hovered, changes the volume by
+  `Settings.volumeStep`.
+
+Until the tabbed views exist, the clock, network, and Bluetooth icons have no
+click action, the volume icon mutes on either click, and the battery opens the
+power-profile menu.
 
 ### Feedback (transient)
 
@@ -211,7 +228,7 @@ Each step is tested on the running shell and committed on its own.
 2. [x] Attached placement, screen corners, and spring motion.
 3. [x] Accent token and the rest presentation with one state and one activity
    slot.
-4. [ ] Hover bar.
+4. [x] Hover bar.
 5. [ ] Tabbed views, starting with those that already have services (Media,
    Sound, Battery), then Calendar and Connections.
 6. [ ] Timer, then the game controller bridge.

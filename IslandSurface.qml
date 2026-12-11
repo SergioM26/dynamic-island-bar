@@ -3,6 +3,7 @@ import Quickshell.Services.UPower
 import "Components"
 import "Controllers"
 import "Config"
+import "Services"
 
 Item {
     id: surface
@@ -66,6 +67,7 @@ Item {
     Loader {
         id: idleLoader
         anchors.fill: parent
+        clip: true
         sourceComponent: surface.idleComponent
         visible: opacity > 0
         opacity: surface.controller.baseContentVisible
@@ -80,6 +82,20 @@ Item {
         target: idleLoader.item
         property: "expanded"
         value: surface.controller.expanded
+        when: idleLoader.status === Loader.Ready
+    }
+
+    Binding {
+        target: idleLoader.item
+        property: "screenName"
+        value: surface.controller.screenName
+        when: idleLoader.status === Loader.Ready
+    }
+
+    Binding {
+        target: surface.controller
+        property: "hoverBarWidth"
+        value: idleLoader.item?.hoverBarWidth ?? Theme.idleWidth
         when: idleLoader.status === Loader.Ready
     }
 
@@ -163,11 +179,32 @@ Item {
         }
     }
 
+    // Expand into the hover bar after a short delay, and collapse a little
+    // after the pointer leaves, so passing over the island does not flicker.
     HoverHandler {
+        id: hover
         enabled: surface.controller.currentView === "idle"
             && !surface.controller.inputActive
-        cursorShape: Qt.PointingHandCursor
-        onHoveredChanged: surface.controller.expanded = hovered
+        onHoveredChanged: hoverDelay.restart()
+    }
+
+    Timer {
+        id: hoverDelay
+        interval: hover.hovered ? Theme.hoverOpenDelay : Theme.hoverCloseDelay
+        onTriggered: surface.controller.expanded = hover.hovered && hover.enabled
+    }
+
+    // Scrolling over the resting or hovered island changes the volume.
+    WheelHandler {
+        enabled: (surface.controller.currentView === "idle"
+                || surface.controller.currentView === "volume")
+            && !surface.controller.inputActive
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            const steps = event.angleDelta.y / 120
+            if (steps !== 0)
+                VolumeService.setVolume(VolumeService.volume + steps * Settings.volumeStep)
+        }
     }
 
     Connections {

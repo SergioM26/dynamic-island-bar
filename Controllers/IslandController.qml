@@ -21,6 +21,8 @@ Item {
     // Strings rather than an enum keep new views safe across hot reloads.
     property string currentView: "idle"
     property bool expanded: false
+    // Width the hover bar needs, reported by the idle view.
+    property real hoverBarWidth: Theme.idleWidth
     property bool baseContentVisible: true
     property bool transientInteractionActive: false
 
@@ -163,7 +165,7 @@ Item {
             : currentView === "volume" || currentView === "brightness"
                 ? Qt.size(Theme.controlWidth, Theme.controlHeight)
                 : expanded
-                    ? Qt.size(Theme.expandedWidth, Theme.expandedHeight)
+                    ? Qt.size(hoverBarWidth, Theme.idleHeight)
                     : Qt.size(Theme.idleWidth
                         + (StatusService.hasSideContent ? Theme.sideSlotWidth * 2 : 0),
                         Theme.idleHeight)

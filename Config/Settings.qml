@@ -49,6 +49,8 @@ QtObject {
     readonly property var lockCommand: ["hyprlock"]
     readonly property real maximumVolume: 1.5
     readonly property real brightnessStep: 0.05
+    // Volume change per scroll step over the island.
+    readonly property real volumeStep: 0.05
     // Battery fraction at or below which the island shows the low-battery icon.
     readonly property real lowBatteryThreshold: 0.15
 }

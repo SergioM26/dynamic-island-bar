@@ -57,11 +57,25 @@ FocusScope {
 
     readonly property real iconTop: Theme.optionStripTopPadding
 
+    // Only the step between options springs. The strip's own position follows
+    // the island's width directly, so the selection never lags behind the
+    // icons while the island is still resizing.
+    property real selectionOffset: selectedIndex
+        * (Theme.sessionButtonSize + Theme.sessionButtonSpacing)
+
+    Behavior on selectionOffset {
+        enabled: !Settings.reduceMotion
+        SpringAnimation {
+            spring: 4.5
+            damping: 0.42
+            epsilon: 0.15
+        }
+    }
+
     Rectangle {
         id: selection
         z: 0
-        x: (root.width - root.contentWidth) / 2
-            + root.selectedIndex * (Theme.sessionButtonSize + Theme.sessionButtonSpacing)
+        x: (root.width - root.contentWidth) / 2 + root.selectionOffset
         y: root.iconTop
         width: Theme.sessionButtonSize
         height: Theme.sessionButtonSize
@@ -75,14 +89,6 @@ FocusScope {
             origin.y: selection.height / 2
         }
 
-        Behavior on x {
-            enabled: !Settings.reduceMotion
-            SpringAnimation {
-                spring: 4.5
-                damping: 0.42
-                epsilon: 0.15
-            }
-        }
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }
         }
