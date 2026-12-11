@@ -224,16 +224,20 @@ FocusScope {
         }
     }
 
+    function opened(): void {
+        root.marqueeProgress = 0
+        if (MediaService.visible)
+            Qt.callLater(root.takeFocus)
+    }
+
+    // Views are created on first use, after their open signal; catch up here.
+    Component.onCompleted: opened()
+
     Connections {
         target: MediaService
 
         function onVisibleChanged() {
-            if (MediaService.visible) {
-                root.marqueeProgress = 0
-                Qt.callLater(root.takeFocus)
-            } else {
-                root.marqueeProgress = 0
-            }
+            root.opened()
         }
 
         function onSelectedIndexChanged() {

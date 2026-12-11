@@ -226,15 +226,22 @@ FocusScope {
 
     onWallpapersChanged: selectCurrent()
 
+    function opened(): void {
+        if (WallpaperService.visible && root.host) {
+            WallpaperService.applyToAll = true
+            root.selectCurrent()
+            Qt.callLater(root.forceActiveFocus)
+        }
+    }
+
+    // Views are created on first use, after their open signal; catch up here.
+    Component.onCompleted: opened()
+
     Connections {
         target: WallpaperService
 
         function onVisibleChanged(): void {
-            if (WallpaperService.visible && root.host) {
-                WallpaperService.applyToAll = true
-                root.selectCurrent()
-                Qt.callLater(root.forceActiveFocus)
-            }
+            root.opened()
         }
 
         function onCurrentWallpaperPathChanged(): void {

@@ -307,12 +307,19 @@ FocusScope {
         updateResultCount()
     }
 
+    function opened(): void {
+        if (AppLauncherService.visible && root.host)
+            root.reset()
+    }
+
+    // Views are created on first use, after their open signal; catch up here.
+    Component.onCompleted: opened()
+
     Connections {
         target: AppLauncherService
 
         function onVisibleChanged() {
-            if (AppLauncherService.visible && root.host)
-                root.reset()
+            root.opened()
         }
     }
 }

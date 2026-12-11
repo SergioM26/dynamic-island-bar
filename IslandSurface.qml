@@ -127,14 +127,25 @@ Item {
     }
 
     // One loader per overlay; only the active overlay's content is revealed.
+    // A view is created the first time it opens on this monitor and is then
+    // kept, so later switches behave as if every view were preloaded.
     Repeater {
         model: surface.controller.overlayNames
 
         Loader {
             required property string modelData
+            readonly property bool current: surface.controller.activeOverlay === modelData
+            property bool used: false
+
+            onCurrentChanged: {
+                if (current)
+                    used = true
+            }
 
             anchors.fill: parent
             clip: true
+            active: current || used
+            asynchronous: true
             sourceComponent: surface.overlayComponents[modelData]
             visible: opacity > 0
             opacity: surface.controller.activeOverlay === modelData

@@ -47,15 +47,22 @@ AnimatedOptionStrip {
     onActivated: index => PowerProfileMenuService.commit(options[index].profile)
     onCancelRequested: PowerProfileMenuService.closeMenu()
 
+    function opened(): void {
+        if (!PowerProfileMenuService.visible)
+            return
+
+        root.syncSelection()
+        Qt.callLater(root.forceActiveFocus)
+    }
+
+    // Views are created on first use, after their open signal; catch up here.
+    Component.onCompleted: opened()
+
     Connections {
         target: PowerProfileMenuService
 
         function onVisibleChanged() {
-            if (!PowerProfileMenuService.visible)
-                return
-
-            root.syncSelection()
-            Qt.callLater(root.forceActiveFocus)
+            root.opened()
         }
 
         function onProfileChanged() {

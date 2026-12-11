@@ -21,15 +21,22 @@ AnimatedOptionStrip {
     onActivated: index => PowerMenuService.commit(options[index].action)
     onCancelRequested: PowerMenuService.closeMenu()
 
+    function opened(): void {
+        if (!PowerMenuService.visible)
+            return
+
+        root.selectedIndex = 0
+        Qt.callLater(root.forceActiveFocus)
+    }
+
+    // Views are created on first use, after their open signal; catch up here.
+    Component.onCompleted: opened()
+
     Connections {
         target: PowerMenuService
 
         function onVisibleChanged() {
-            if (!PowerMenuService.visible)
-                return
-
-            root.selectedIndex = 0
-            Qt.callLater(root.forceActiveFocus)
+            root.opened()
         }
     }
 }

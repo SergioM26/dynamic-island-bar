@@ -179,13 +179,23 @@ FocusScope {
         }
     }
 
+    function opened(): void {
+        root.fallbackError = ""
+        root.clearInput()
+        Qt.callLater(root.focusInput)
+    }
+
+    // Views are created on first use, after their open signal; catch up here.
+    Component.onCompleted: {
+        if (PolkitService.active)
+            opened()
+    }
+
     Connections {
         target: PolkitService
 
         function onAuthenticationStarted() {
-            root.fallbackError = ""
-            root.clearInput()
-            Qt.callLater(root.focusInput)
+            root.opened()
         }
 
         function onAuthenticationEnded() {
