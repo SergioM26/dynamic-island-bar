@@ -6,17 +6,15 @@ import "../Config"
 Item {
     id: controller
 
-    required property bool authenticationHost
     required property real screenWidth
     required property real screenHeight
-    property bool sessionHost: false
-    property bool brightnessHost: false
-    property bool workspaceHost: false
-    property bool powerProfileHost: false
-    property bool launcherHost: false
-    property bool clipboardHost: false
-    property bool mediaHost: false
-    property bool wallpaperHost: false
+    required property string screenName
+    // Fallback host when a service has not recorded a monitor.
+    required property bool primaryScreen
+
+    readonly property bool brightnessHost:
+        screenName === BrightnessService.activeMonitorName
+    readonly property bool workspaceHost: screenName === WorkspaceService.monitorName
 
     // Base view: "idle", "volume", "brightness", "workspace", or "overlay".
     // Every interactive panel uses "overlay"; shapedOverlay names it.
@@ -47,98 +45,103 @@ Item {
         + Theme.launcherListTopPadding
         + Theme.launcherBottomPadding
 
-    // Every interactive overlay, in one place.
+    // Every interactive overlay, in one place. Adding a view means adding an
+    // entry here and its Component to Island.qml's overlayComponents.
+    // service: emits visibleChanged; omitted for PolicyKit, which uses signals.
     // isOpen:  whether its service currently requests it.
     // close:   asks its service to close; omitted when the service ends itself.
     // host:    whether this monitor's island should display it.
-    // large:   uses the large-panel radius, shadow, and border.
+    // modal:   dims every screen and captures pointer input until it closes.
+    //          Non-modal overlays instead close on a click outside the island.
+    // large:   uses the large-panel shadow and the given fixed radius.
     // size:    target island size while the overlay is shaped.
     readonly property var overlays: ({
         authentication: {
             isOpen: () => PolkitService.active,
-            host: () => controller.authenticationHost,
+            host: () => controller.hostedOn(PolkitService.hostMonitorName),
+            modal: true,
             large: true,
+            radius: Theme.authenticationRadius,
             size: () => Qt.size(Theme.authenticationWidth, Theme.authenticationHeight)
         },
         session: {
+            service: PowerMenuService,
             isOpen: () => PowerMenuService.visible,
             close: () => PowerMenuService.closeMenu(),
-            host: () => controller.sessionHost,
+            host: () => controller.hostedOn(PowerMenuService.hostMonitorName),
+            modal: true,
             large: false,
             size: () => PowerMenuService.compact
                 ? Qt.size(Theme.optionConfirmWidth, Theme.optionConfirmHeight)
                 : Qt.size(Theme.sessionWidth, Theme.sessionHeight)
         },
         powerProfiles: {
+            service: PowerProfileMenuService,
             isOpen: () => PowerProfileMenuService.visible,
             close: () => PowerProfileMenuService.closeMenu(),
-            host: () => controller.powerProfileHost,
+            host: () => controller.hostedOn(PowerProfileMenuService.hostMonitorName),
+            modal: true,
             large: false,
             size: () => PowerProfileMenuService.compact
                 ? Qt.size(Theme.optionConfirmWidth, Theme.optionConfirmHeight)
                 : Qt.size(Theme.powerProfileWidth, Theme.powerProfileHeight)
         },
         launcher: {
+            service: AppLauncherService,
             isOpen: () => AppLauncherService.visible,
             close: () => AppLauncherService.close(),
-            host: () => controller.launcherHost,
+            host: () => controller.hostedOn(AppLauncherService.hostMonitorName),
+            modal: true,
             large: true,
+            radius: Theme.launcherRadius,
             size: () => Qt.size(Theme.launcherWidth, controller.launcherTargetHeight)
         },
         clipboard: {
+            service: ClipboardService,
             isOpen: () => ClipboardService.visible,
             close: () => ClipboardService.close(),
-            host: () => controller.clipboardHost,
+            host: () => controller.hostedOn(ClipboardService.hostMonitorName),
+            modal: true,
             large: true,
+            radius: Theme.launcherRadius,
             size: () => Qt.size(Theme.launcherWidth, controller.clipboardTargetHeight)
         },
         media: {
+            service: MediaService,
             isOpen: () => MediaService.visible,
             close: () => MediaService.close(),
-            host: () => controller.mediaHost,
+            host: () => controller.hostedOn(MediaService.hostMonitorName),
+            modal: false,
             large: true,
+            radius: Theme.mediaRadius,
             size: () => Qt.size(Theme.mediaWidth, Theme.mediaHeight)
         },
         wallpaper: {
+            service: WallpaperService,
             isOpen: () => WallpaperService.visible,
             close: () => WallpaperService.close(),
-            host: () => controller.wallpaperHost,
+            host: () => controller.hostedOn(WallpaperService.hostMonitorName),
+            modal: false,
             large: true,
+            radius: Theme.wallpaperRadius,
             size: () => Qt.size(Theme.wallpaperWidth, Theme.wallpaperHeight)
         }
     })
 
-    // Overlays whose services report visibility through a `visible` property.
-    readonly property var serviceOverlays: [
-        { name: "session", service: PowerMenuService },
-        { name: "powerProfiles", service: PowerProfileMenuService },
-        { name: "launcher", service: AppLauncherService },
-        { name: "clipboard", service: ClipboardService },
-        { name: "media", service: MediaService },
-        { name: "wallpaper", service: WallpaperService }
-    ]
+    readonly property var overlayNames: Object.keys(overlays)
 
-    // Per-overlay views of the shared state, consumed by IslandSurface and Island.
-    readonly property bool authenticationActive: activeOverlay === "authentication"
-    readonly property bool sessionActive: activeOverlay === "session"
-    readonly property bool powerProfileActive: activeOverlay === "powerProfiles"
-    readonly property bool launcherActive: activeOverlay === "launcher"
-    readonly property bool clipboardActive: activeOverlay === "clipboard"
-    readonly property bool mediaActive: activeOverlay === "media"
-    readonly property bool wallpaperActive: activeOverlay === "wallpaper"
-    readonly property bool authenticationEngaged: authenticationActive
-    readonly property bool authenticationContentVisible:
-        authenticationActive && overlayContentVisible
-    readonly property bool sessionContentVisible: sessionActive && overlayContentVisible
-    readonly property bool powerProfileContentVisible:
-        powerProfileActive && overlayContentVisible
-    readonly property bool launcherContentVisible: launcherActive && overlayContentVisible
-    readonly property bool clipboardContentVisible: clipboardActive && overlayContentVisible
-    readonly property bool mediaContentVisible: mediaActive && overlayContentVisible
-    readonly property bool wallpaperContentVisible: wallpaperActive && overlayContentVisible
+    // A modal overlay is open somewhere. The scrim and layer follow this on
+    // every monitor, not only on the host.
+    readonly property bool modalOpen:
+        overlayNames.some(name => overlays[name].modal && overlays[name].isOpen())
+    // The non-modal overlay open on this monitor, closed by a click outside.
+    readonly property string dismissibleOverlay:
+        overlayNames.find(name => !overlays[name].modal
+            && overlays[name].isOpen() && overlays[name].host()) ?? ""
 
     readonly property bool inputActive: activeOverlay !== ""
     readonly property bool largePanelActive: overlays[activeOverlay]?.large ?? false
+    readonly property real overlayRadius: overlays[activeOverlay]?.radius ?? 0
     readonly property bool transientOverlayActive:
         currentView === "volume"
             || currentView === "brightness"
@@ -171,6 +174,14 @@ Item {
         Math.min(unconstrainedTargetSize.width, maximumSurfaceWidth),
         Math.min(unconstrainedTargetSize.height, maximumSurfaceHeight)
     )
+
+    function hostedOn(monitorName: string): bool {
+        return monitorName.length > 0 ? monitorName === screenName : primaryScreen
+    }
+
+    function isHost(name: string): bool {
+        return overlays[name].host()
+    }
 
     // Asks every other overlay's service to close. Authentication is never
     // closed here: it ends only when PolicyKit finishes.
@@ -274,14 +285,14 @@ Item {
     }
 
     Instantiator {
-        model: controller.serviceOverlays
+        model: controller.overlayNames.filter(name => controller.overlays[name].service)
 
         delegate: Connections {
-            required property var modelData
-            target: modelData.service
+            required property string modelData
+            target: controller.overlays[modelData].service
 
             function onVisibleChanged() {
-                controller.handleServiceOverlay(modelData.name, modelData.service.visible)
+                controller.handleServiceOverlay(modelData, controller.overlays[modelData].isOpen())
             }
         }
     }
@@ -290,12 +301,13 @@ Item {
         target: PolkitService
 
         function onAuthenticationStarted() {
-            if (controller.authenticationHost)
+            const host = controller.isHost("authentication")
+            if (host)
                 FocusService.capture()
 
             controller.closeOtherServices("authentication")
 
-            if (!controller.authenticationHost)
+            if (!host)
                 return
 
             FocusService.hold()
@@ -303,7 +315,7 @@ Item {
         }
 
         function onAuthenticationEnded() {
-            if (!controller.authenticationActive)
+            if (controller.activeOverlay !== "authentication")
                 return
 
             FocusService.restoreDelayed()

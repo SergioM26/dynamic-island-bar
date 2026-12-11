@@ -19,8 +19,8 @@ shell.qml
 - `Island.qml` creates one panel window per screen, owns the modal background,
   and connects services to the correct monitor.
 - `IslandSurface.qml` renders the island and loads the active content.
-- `Controllers/IslandController.qml` owns view priority, target dimensions,
-  transient timers, and transition sequencing.
+- `Controllers/IslandController.qml` owns the overlay registry, view priority,
+  target dimensions, transient timers, and transition sequencing.
 - `Config/Theme.qml` centralizes geometry, semantic surface and interaction
   colors, typography roles, view-aware shadows, and motion durations.
 - `Config/Settings.qml` contains user-facing behavioral preferences such as
@@ -52,7 +52,30 @@ power profiles are modal. Modal states acquire keyboard focus, dim every
 screen, and take priority over transient feedback. The media player and
 wallpaper switcher are manual interactive overlays: they acquire keyboard
 focus and appear above fullscreen windows, but deliberately do not dim the
-desktop.
+desktop. A click outside the island closes them.
+
+## Overlay registry
+
+Every interactive view is an entry in the controller's `overlays` registry.
+Each entry declares its service, whether it is open, how to close it, which
+monitor hosts it, whether it is modal, whether it is a large panel, its radius,
+and its target size. The controller keeps a single state for all of them:
+
+- `activeOverlay`: the engaged overlay, from its request until its exit ends.
+- `shapedOverlay`: the overlay whose shape the island currently has.
+- `overlayContentVisible`: whether that overlay's content is revealed.
+
+Only one overlay can be engaged at a time. When a service opens, the controller
+asks every other service to close, then starts the shared transition. PolicyKit
+takes priority: other overlays refuse to open while authentication is active.
+
+Adding a view means adding its registry entry and its `Component` to
+`overlayComponents` in `Island.qml`. The surface, scrim, input mask, and layer
+are derived from the registry, so they need no per-view changes.
+
+`currentView` uses strings (`"idle"`, `"volume"`, `"brightness"`,
+`"workspace"`, `"overlay"`) rather than a QML enum, because Quickshell's hot
+reload does not register new enum values.
 
 ## Morphing sequence
 
@@ -67,12 +90,15 @@ The empty island morphs
 New content fades in
 ```
 
-Closing performs the same sequence in reverse. The controller owns the timers;
-views only expose their content and interactions.
+Closing performs the same sequence in reverse. If an overlay closes before the
+island has morphed, it returns to idle immediately. One controller timer steps
+through these phases for every overlay; views only expose their content and
+interactions.
 
 ## Surface and loaders
 
-`IslandSurface.qml` keeps one loader for every view. Opacity determines which
+`IslandSurface.qml` keeps one loader for every view; overlay loaders are created
+by a `Repeater` over the registry. Opacity determines which
 content is visible, while `IslandController.targetSize` drives the animated
 width and height. Keeping shape state in the controller prevents individual
 views from controlling the panel geometry independently.

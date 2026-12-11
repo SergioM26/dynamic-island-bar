@@ -12,13 +12,8 @@ Item {
     required property Component volumeComponent
     required property Component brightnessComponent
     required property Component workspaceComponent
-    required property Component authenticationComponent
-    required property Component sessionComponent
-    required property Component powerProfileComponent
-    required property Component appLauncherComponent
-    required property Component clipboardComponent
-    required property Component mediaComponent
-    required property Component wallpaperComponent
+    // Overlay name → Component, matching the controller's registry.
+    required property var overlayComponents
 
     width: controller.targetSize.width
     height: controller.targetSize.height
@@ -58,16 +53,7 @@ Item {
         // Follow the animated height directly. Animating radius separately made
         // the island briefly look rectangular during the idle hover morph.
         cornerRadius: surface.controller.largePanelActive
-            ? Math.min(
-                surface.controller.mediaActive
-                    ? Theme.mediaRadius
-                    : surface.controller.wallpaperActive
-                    ? Theme.wallpaperRadius
-                    : surface.controller.launcherActive || surface.controller.clipboardActive
-                    ? Theme.launcherRadius
-                    : Theme.authenticationRadius,
-                height / 2
-            )
+            ? Math.min(surface.controller.overlayRadius, height / 2)
             : height / 2
     }
 
@@ -140,94 +126,23 @@ Item {
         }
     }
 
-    Loader {
-        id: authenticationLoader
-        anchors.fill: parent
-        clip: true
-        sourceComponent: surface.authenticationComponent
-        visible: opacity > 0
-        opacity: surface.controller.authenticationContentVisible ? 1 : 0
+    // One loader per overlay; only the active overlay's content is revealed.
+    Repeater {
+        model: surface.controller.overlayNames
 
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.contentTransitionDuration }
-        }
-    }
+        Loader {
+            required property string modelData
 
-    Loader {
-        id: sessionLoader
-        anchors.fill: parent
-        clip: true
-        sourceComponent: surface.sessionComponent
-        visible: opacity > 0
-        opacity: surface.controller.sessionContentVisible ? 1 : 0
+            anchors.fill: parent
+            clip: true
+            sourceComponent: surface.overlayComponents[modelData]
+            visible: opacity > 0
+            opacity: surface.controller.activeOverlay === modelData
+                && surface.controller.overlayContentVisible ? 1 : 0
 
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.contentTransitionDuration }
-        }
-    }
-
-    Loader {
-        id: powerProfileLoader
-        anchors.fill: parent
-        clip: true
-        sourceComponent: surface.powerProfileComponent
-        visible: opacity > 0
-        opacity: surface.controller.powerProfileContentVisible ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.contentTransitionDuration }
-        }
-    }
-
-    Loader {
-        id: appLauncherLoader
-        anchors.fill: parent
-        clip: true
-        sourceComponent: surface.appLauncherComponent
-        visible: opacity > 0
-        opacity: surface.controller.launcherContentVisible ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.contentTransitionDuration }
-        }
-    }
-
-    Loader {
-        id: clipboardLoader
-        anchors.fill: parent
-        clip: true
-        sourceComponent: surface.clipboardComponent
-        visible: opacity > 0
-        opacity: surface.controller.clipboardContentVisible ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.contentTransitionDuration }
-        }
-    }
-
-    Loader {
-        id: mediaLoader
-        anchors.fill: parent
-        clip: true
-        sourceComponent: surface.mediaComponent
-        visible: opacity > 0
-        opacity: surface.controller.mediaContentVisible ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.contentTransitionDuration }
-        }
-    }
-
-    Loader {
-        id: wallpaperLoader
-        anchors.fill: parent
-        clip: true
-        sourceComponent: surface.wallpaperComponent
-        visible: opacity > 0
-        opacity: surface.controller.wallpaperContentVisible ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.contentTransitionDuration }
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.contentTransitionDuration }
+            }
         }
     }
 

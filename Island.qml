@@ -28,11 +28,8 @@ Variants {
             WlrLayershell.layer: FocusService.resettingSurface
                 && modelData.name === FocusService.hostMonitorName
                 ? WlrLayer.Bottom
-                : PolkitService.active || PowerMenuService.visible
-                || PowerProfileMenuService.visible || AppLauncherService.visible
-                || ClipboardService.visible || WallpaperService.visible
+                : controller.modalOpen || controller.inputActive
                 || controller.transientOverlayActive
-                || controller.mediaActive
                 ? WlrLayer.Overlay
                 : WlrLayer.Top
             WlrLayershell.keyboardFocus: controller.inputActive
@@ -40,22 +37,19 @@ Variants {
                 : WlrKeyboardFocus.None
 
             mask: Region {
-                item: PolkitService.active || PowerMenuService.visible
-                    || PowerProfileMenuService.visible || AppLauncherService.visible
-                    || ClipboardService.visible
+                item: controller.modalOpen
                     ? modalScrim
-                    : MediaService.visible && controller.mediaHost
-                        ? mediaDismissArea
-                    : WallpaperService.visible && controller.wallpaperHost
-                        ? wallpaperDismissArea
-                    : surface
+                    : controller.dismissibleOverlay !== ""
+                        ? dismissArea
+                        : surface
             }
 
+            // Non-modal overlays close on a click outside the island.
             MouseArea {
-                id: wallpaperDismissArea
+                id: dismissArea
                 anchors.fill: parent
                 z: 0
-                enabled: WallpaperService.visible && controller.wallpaperHost
+                enabled: controller.dismissibleOverlay !== ""
                 visible: enabled
 
                 onPressed: mouse => {
@@ -64,24 +58,7 @@ Variants {
                         || point.x > surface.width || point.y > surface.height
 
                     if (outside)
-                        WallpaperService.close()
-                }
-            }
-
-            MouseArea {
-                id: mediaDismissArea
-                anchors.fill: parent
-                z: 0
-                enabled: MediaService.visible && controller.mediaHost
-                visible: enabled
-
-                onPressed: mouse => {
-                    const point = mapToItem(surface, mouse.x, mouse.y)
-                    const outside = point.x < 0 || point.y < 0
-                        || point.x > surface.width || point.y > surface.height
-
-                    if (outside)
-                        MediaService.close()
+                        controller.overlays[controller.dismissibleOverlay].close()
                 }
             }
 
@@ -91,9 +68,7 @@ Variants {
                 z: 0
                 color: Theme.modalScrimColor
                 visible: opacity > 0
-                opacity: PolkitService.active || PowerMenuService.visible
-                    || PowerProfileMenuService.visible || AppLauncherService.visible
-                    || ClipboardService.visible ? 1 : 0
+                opacity: controller.modalOpen ? 1 : 0
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -107,29 +82,8 @@ Variants {
                 id: controller
                 screenWidth: modelData.width
                 screenHeight: modelData.height
-                authenticationHost: PolkitService.hostMonitorName.length > 0
-                    ? modelData.name === PolkitService.hostMonitorName
-                    : modelData === Quickshell.screens[0]
-                sessionHost: PowerMenuService.hostMonitorName.length > 0
-                    ? modelData.name === PowerMenuService.hostMonitorName
-                    : modelData === Quickshell.screens[0]
-                brightnessHost: modelData.name === BrightnessService.activeMonitorName
-                workspaceHost: modelData.name === WorkspaceService.monitorName
-                powerProfileHost: PowerProfileMenuService.hostMonitorName.length > 0
-                    ? modelData.name === PowerProfileMenuService.hostMonitorName
-                    : modelData === Quickshell.screens[0]
-                launcherHost: AppLauncherService.hostMonitorName.length > 0
-                    ? modelData.name === AppLauncherService.hostMonitorName
-                    : modelData === Quickshell.screens[0]
-                clipboardHost: ClipboardService.hostMonitorName.length > 0
-                    ? modelData.name === ClipboardService.hostMonitorName
-                    : modelData === Quickshell.screens[0]
-                mediaHost: MediaService.hostMonitorName.length > 0
-                    ? modelData.name === MediaService.hostMonitorName
-                    : modelData === Quickshell.screens[0]
-                wallpaperHost: WallpaperService.hostMonitorName.length > 0
-                    ? modelData.name === WallpaperService.hostMonitorName
-                    : modelData === Quickshell.screens[0]
+                screenName: modelData.name
+                primaryScreen: modelData === Quickshell.screens[0]
             }
 
             Component {
@@ -169,22 +123,22 @@ Variants {
 
             Component {
                 id: appLauncherView
-                AppLauncherView { host: controller.launcherHost }
+                AppLauncherView { host: controller.isHost("launcher") }
             }
 
             Component {
                 id: clipboardView
-                ClipboardView { host: controller.clipboardHost }
+                ClipboardView { host: controller.isHost("clipboard") }
             }
 
             Component {
                 id: mediaView
-                MediaView { host: controller.mediaHost }
+                MediaView { host: controller.isHost("media") }
             }
 
             Component {
                 id: wallpaperView
-                WallpaperView { host: controller.wallpaperHost }
+                WallpaperView { host: controller.isHost("wallpaper") }
             }
 
             IslandSurface {
@@ -195,13 +149,16 @@ Variants {
                 volumeComponent: volumeView
                 brightnessComponent: brightnessView
                 workspaceComponent: workspaceView
-                authenticationComponent: authenticationView
-                sessionComponent: sessionView
-                powerProfileComponent: powerProfileView
-                appLauncherComponent: appLauncherView
-                clipboardComponent: clipboardView
-                mediaComponent: mediaView
-                wallpaperComponent: wallpaperView
+                // Keyed by the controller's overlay registry names.
+                overlayComponents: ({
+                    authentication: authenticationView,
+                    session: sessionView,
+                    powerProfiles: powerProfileView,
+                    launcher: appLauncherView,
+                    clipboard: clipboardView,
+                    media: mediaView,
+                    wallpaper: wallpaperView
+                })
             }
         }
     }
