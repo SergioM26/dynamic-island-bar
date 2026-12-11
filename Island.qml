@@ -132,8 +132,8 @@ Variants {
             }
 
             Component {
-                id: mediaView
-                MediaView { host: controller.isHost("media") }
+                id: tabsView
+                TabsView { host: controller.isHost("tabs") }
             }
 
             Component {
@@ -156,7 +156,7 @@ Variants {
                     powerProfiles: powerProfileView,
                     launcher: appLauncherView,
                     clipboard: clipboardView,
-                    media: mediaView,
+                    tabs: tabsView,
                     wallpaper: wallpaperView
                 })
             }

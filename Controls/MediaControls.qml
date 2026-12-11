@@ -34,11 +34,21 @@ FocusScope {
             event.accepted = true
         }
     }
+    // Ctrl+Tab is left to the tabbed views.
     Keys.onTabPressed: event => {
+        // Specific key handlers accept by default; pass Ctrl+Tab on.
+        if (event.modifiers & Qt.ControlModifier) {
+            event.accepted = false
+            return
+        }
         MediaService.selectOffset(1)
         event.accepted = true
     }
     Keys.onBacktabPressed: event => {
+        if (event.modifiers & Qt.ControlModifier) {
+            event.accepted = false
+            return
+        }
         MediaService.selectOffset(-1)
         event.accepted = true
     }

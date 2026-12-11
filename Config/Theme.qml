@@ -32,6 +32,15 @@ QtObject {
     readonly property real mediaWidth: 390 * uiScale
     readonly property real mediaHeight: 96 * uiScale
     readonly property real mediaRadius: 38 * uiScale
+    readonly property real tabsWidth: mediaWidth
+    readonly property real tabsRadius: 30 * uiScale
+    readonly property real tabsHeaderHeight: 44 * uiScale
+    readonly property real tabsHorizontalPadding: 18 * uiScale
+    readonly property real tabButtonSize: 28 * uiScale
+    readonly property real tabButtonSpacing: 2 * uiScale
+    readonly property real tabIconSize: 15 * uiScale
+    readonly property real tabTitleFontSize: 13 * uiScale
+    readonly property real tabPlaceholderHeight: 72 * uiScale
     readonly property real wallpaperWidth: 480 * uiScale
     readonly property real wallpaperHeight: 118 * uiScale
     readonly property real wallpaperRadius: 28 * uiScale

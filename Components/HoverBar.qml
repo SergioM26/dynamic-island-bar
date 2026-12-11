@@ -111,6 +111,29 @@ Item {
             }
         }
 
+        // The clock and date open the calendar.
+        MouseArea {
+            id: centerArea
+            x: center.x - Theme.barButtonPadding
+            width: center.width + Theme.barButtonPadding * 2
+            height: Theme.barButtonHeight
+            anchors.verticalCenter: parent.verticalCenter
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: TabsService.show("calendar")
+
+            Rectangle {
+                anchors.fill: parent
+                radius: Theme.barButtonRadius
+                color: Theme.barButtonHoverColor
+                opacity: centerArea.containsMouse ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.pressDuration }
+                }
+            }
+        }
+
         Row {
             id: center
             x: Theme.barPadding + workspaces.implicitWidth + Theme.barGroupGap
@@ -144,25 +167,27 @@ Item {
                 visible: StatusService.activity === "media"
                 icon: bar.iconPath("music")
                 color: Theme.accentColor
-                onClicked: MediaService.show()
+                onActivated: MediaService.show()
             }
 
             BarButton {
                 icon: bar.iconPath(VolumeService.muted ? "volume-x" : "volume-2")
                 color: VolumeService.muted ? Theme.accentColor : Theme.statusIconColor
+                onActivated: TabsService.show("sound")
                 onRightClicked: VolumeService.toggleMuted()
-                onClicked: VolumeService.toggleMuted()
             }
 
             BarButton {
                 icon: bar.iconPath(bar.networkIcon)
                 color: StatusService.networkKind === "none"
                     ? Theme.disabledIconColor : Theme.statusIconColor
+                onActivated: TabsService.show("connections")
             }
 
             BarButton {
                 visible: StatusService.bluetoothDevice !== null
                 icon: bar.iconPath("bluetooth-connected")
+                onActivated: TabsService.show("connections")
             }
 
             BarButton {
@@ -171,7 +196,7 @@ Item {
                 text: StatusService.batteryPercent + "%"
                 color: StatusService.batteryLow ? Theme.alertColor : Theme.statusIconColor
                 secondaryIcon: bar.profileIcon !== "" ? bar.iconPath(bar.profileIcon) : ""
-                onClicked: PowerProfileMenuService.showMenu()
+                onActivated: TabsService.show("battery")
             }
 
             Rectangle {
@@ -183,7 +208,7 @@ Item {
 
             BarButton {
                 icon: bar.iconPath("power")
-                onClicked: PowerMenuService.showMenu()
+                onActivated: PowerMenuService.showMenu()
             }
         }
     }

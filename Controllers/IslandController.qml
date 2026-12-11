@@ -108,15 +108,16 @@ Item {
             radius: Theme.launcherRadius,
             size: () => Qt.size(Theme.launcherWidth, controller.clipboardTargetHeight)
         },
-        media: {
-            service: MediaService,
-            isOpen: () => MediaService.visible,
-            close: () => MediaService.close(),
-            host: () => controller.hostedOn(MediaService.hostMonitorName),
+        tabs: {
+            service: TabsService,
+            isOpen: () => TabsService.visible,
+            close: () => TabsService.close(),
+            host: () => controller.hostedOn(TabsService.hostMonitorName),
             modal: false,
             large: true,
-            radius: Theme.mediaRadius,
-            size: () => Qt.size(Theme.mediaWidth, Theme.mediaHeight)
+            radius: Theme.tabsRadius,
+            size: () => Qt.size(Theme.tabsWidth,
+                Theme.tabsHeaderHeight + controller.tabContentHeight)
         },
         wallpaper: {
             service: WallpaperService,
@@ -129,6 +130,11 @@ Item {
             size: () => Qt.size(Theme.wallpaperWidth, Theme.wallpaperHeight)
         }
     })
+
+    // Height of the current tab's content, below the tab row.
+    readonly property real tabContentHeight: TabsService.currentTab === "media"
+        ? Theme.mediaHeight - Theme.mediaVerticalPadding / 2
+        : Theme.tabPlaceholderHeight
 
     readonly property var overlayNames: Object.keys(overlays)
 

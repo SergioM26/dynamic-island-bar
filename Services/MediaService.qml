@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import "../Config"
@@ -10,8 +9,9 @@ import "../Config"
 Singleton {
     id: root
 
-    property bool visible: false
-    property string hostMonitorName: ""
+    // Media is a tab of the tabbed views; it is visible while that tab shows.
+    readonly property bool visible: TabsService.visible && TabsService.currentTab === "media"
+    readonly property string hostMonitorName: TabsService.hostMonitorName
     property int selectedIndex: 0
     readonly property var players: Mpris.players.values
     readonly property int playerCount: players.length
@@ -39,16 +39,13 @@ Singleton {
         if (!Settings.enableMediaPlayer)
             return
 
-        FocusService.capture()
-        root.hostMonitorName = Hyprland.focusedMonitor?.name ?? ""
         root.selectPreferredPlayer()
-        root.visible = true
-        FocusService.hold()
+        TabsService.show("media")
     }
 
     function close(): void {
-        root.visible = false
-        FocusService.restoreDelayed()
+        if (root.visible)
+            TabsService.close()
     }
 
     function toggle(): void {

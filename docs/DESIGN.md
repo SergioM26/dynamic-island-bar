@@ -153,6 +153,11 @@ Details:
   using Quickshell's idle inhibitor. It also gets an IPC target so it can be
   bound to a key.
 
+The panel is a non-modal overlay owned by `TabsService`; a click outside closes
+it. Over IPC, `qs ipc call tabs open <tab>` opens a tab, `tabs last` toggles the
+panel on the last tab used (bind it to a key), and the existing `media` target
+opens the Media tab. Tabs not built yet show a placeholder.
+
 ### Session
 
 Opened from ⏻ in the hover bar. It is not a tab. It shows Lock, Suspend,
@@ -231,6 +236,7 @@ Each step is tested on the running shell and committed on its own.
 4. [x] Hover bar.
 5. [ ] Tabbed views, starting with those that already have services (Media,
    Sound, Battery), then Calendar and Connections.
+   - [x] Tab frame, keyboard, and hover-bar clicks; Media moved into it.
 6. [ ] Timer, then the game controller bridge.
 
 The interactive prototype these decisions came from is kept outside the

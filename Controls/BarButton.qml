@@ -12,6 +12,8 @@ MouseArea {
     property url secondaryIcon: ""
     property color secondaryColor: Theme.statusIconColor
 
+    // Left click.
+    signal activated()
     signal rightClicked()
 
     implicitWidth: content.implicitWidth + Theme.barButtonPadding * 2
@@ -20,9 +22,11 @@ MouseArea {
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
-    onPressed: mouse => {
+    onClicked: mouse => {
         if (mouse.button === Qt.RightButton)
             button.rightClicked()
+        else
+            button.activated()
     }
 
     Rectangle {
