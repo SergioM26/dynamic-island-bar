@@ -77,7 +77,7 @@ Item {
         sourceComponent: surface.idleComponent
         visible: opacity > 0
         opacity: surface.controller.baseContentVisible
-            && surface.controller.currentView === IslandController.Idle ? 1 : 0
+            && surface.controller.currentView === "idle" ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }
@@ -105,7 +105,7 @@ Item {
         sourceComponent: surface.volumeComponent
         visible: opacity > 0
         opacity: surface.controller.baseContentVisible
-            && surface.controller.currentView === IslandController.Volume ? 1 : 0
+            && surface.controller.currentView === "volume" ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }
@@ -119,7 +119,7 @@ Item {
         sourceComponent: surface.brightnessComponent
         visible: opacity > 0
         opacity: surface.controller.baseContentVisible
-            && surface.controller.currentView === IslandController.Brightness ? 1 : 0
+            && surface.controller.currentView === "brightness" ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }
@@ -133,7 +133,7 @@ Item {
         sourceComponent: surface.workspaceComponent
         visible: opacity > 0
         opacity: surface.controller.baseContentVisible
-            && surface.controller.currentView === IslandController.Workspace ? 1 : 0
+            && surface.controller.currentView === "workspace" ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }
@@ -232,7 +232,7 @@ Item {
     }
 
     HoverHandler {
-        enabled: surface.controller.currentView === IslandController.Idle
+        enabled: surface.controller.currentView === "idle"
             && !surface.controller.inputActive
         cursorShape: Qt.PointingHandCursor
         onHoveredChanged: surface.controller.expanded = hovered
@@ -242,7 +242,7 @@ Item {
         target: surface.controller
 
         function onCurrentViewChanged() {
-            if (surface.controller.currentView !== IslandController.Idle)
+            if (surface.controller.currentView !== "idle")
                 surface.controller.expanded = false
         }
     }
