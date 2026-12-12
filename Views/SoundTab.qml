@@ -172,6 +172,7 @@ FocusScope {
                         value: soundRow.modelData.value()
                         muted: soundRow.modelData.muted()
                         boostStart: soundRow.modelData.boost ?? 1
+                        wheelStep: soundRow.modelData.step ?? 0.05
                         iconInteractive: soundRow.modelData.toggleMute !== null
                         iconSource: soundRow.modelData.icon()
                         mutedIconSource: soundRow.modelData.mutedIcon

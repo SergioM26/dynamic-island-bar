@@ -33,7 +33,10 @@ FocusScope {
             list.push({
                 day: day.getDate(),
                 inMonth: day.getMonth() === shownMonth,
-                isToday: day.getFullYear() === today.getFullYear()
+                // Only within the shown month: neighbor-month days are blank,
+                // so today must not mark one of them.
+                isToday: day.getMonth() === shownMonth
+                    && day.getFullYear() === today.getFullYear()
                     && day.getMonth() === today.getMonth()
                     && day.getDate() === today.getDate()
             })
@@ -261,11 +264,10 @@ FocusScope {
             }
         }
 
-        WheelHandler {
-            onWheel: event => {
-                if (event.angleDelta.y !== 0)
-                    root.monthOffset += event.angleDelta.y > 0 ? -1 : 1
-            }
+        // Wheel or touchpad: one month per notch or swipe.
+        WheelArea {
+            anchors.fill: parent
+            onStepped: direction => root.monthOffset -= direction
         }
     }
 }

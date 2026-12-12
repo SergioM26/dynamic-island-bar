@@ -14,6 +14,8 @@ Item {
     // (volume up to Settings.maximumVolume). Past this point the fill turns
     // red and a tick marks the limit. 1 disables both.
     property real boostStart: 1
+    // Change per wheel notch, in the same 0..1 units as value.
+    property real wheelStep: 0.05
 
     signal valueModified(real value)
     signal muteToggled()
@@ -153,5 +155,14 @@ Item {
                     updateValue(mouse.x)
             }
         }
+    }
+
+    // Wheel or touchpad over the slider changes the value; touchpads move it
+    // smoothly.
+    WheelArea {
+        anchors.fill: parent
+        continuous: true
+        onScrolled: notches => slider.valueModified(
+            Math.max(0, Math.min(1, slider.value + notches * slider.wheelStep)))
     }
 }

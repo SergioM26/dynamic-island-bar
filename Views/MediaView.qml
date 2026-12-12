@@ -267,12 +267,11 @@ FocusScope {
         onCancelRequested: MediaService.close()
     }
 
-    WheelHandler {
+    // Wheel or touchpad: switch players, one per notch or swipe.
+    WheelArea {
+        anchors.fill: parent
         enabled: MediaService.playerCount > 1
-        onWheel: event => {
-            MediaService.selectOffset(event.angleDelta.y > 0 ? -1 : 1)
-            event.accepted = true
-        }
+        onStepped: direction => MediaService.selectOffset(-direction)
     }
 
     SequentialAnimation {

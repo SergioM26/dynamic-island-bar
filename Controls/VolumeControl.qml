@@ -18,6 +18,7 @@ Item {
 
         value: VolumeService.volume / VolumeService.maximumVolume
         boostStart: 1 / VolumeService.maximumVolume
+        wheelStep: Settings.volumeStep / VolumeService.maximumVolume
         muted: VolumeService.muted
         iconInteractive: true
         iconSource: VolumeService.volume <= 0

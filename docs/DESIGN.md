@@ -203,6 +203,14 @@ Covered in [Hover bar](#hover-bar): hover to reveal, click a part to open it,
 right click the volume icon to mute, scroll to change the volume, click outside
 to close.
 
+Inside the views, the wheel works on anything that steps or slides: sliders
+(by the same step as their keys; a touchpad moves them smoothly), the month in
+Calendar, the power profile, the media player, and the wallpaper carousel. A
+mouse wheel moves one step per notch; a touchpad swipe moves one step, and its
+momentum is ignored. All of them use `Components/WheelArea.qml`, a MouseArea
+over the control that passes clicks through, since `WheelHandler` does not get
+the wheel inside some views.
+
 ### Keyboard
 
 - One shortcut (for example `Super+Z`) opens the tabbed views on the last tab

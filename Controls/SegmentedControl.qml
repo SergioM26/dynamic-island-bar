@@ -90,4 +90,15 @@ Item {
             }
         }
     }
+
+    // Wheel or touchpad: the previous (up) or next (down) option.
+    WheelArea {
+        anchors.fill: parent
+        onStepped: direction => {
+            const next = Math.max(0, Math.min(root.options.length - 1,
+                root.currentIndex - direction))
+            if (next !== root.currentIndex)
+                root.selected(next)
+        }
+    }
 }
