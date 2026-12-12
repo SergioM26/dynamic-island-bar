@@ -9,6 +9,11 @@ FocusScope {
     property int selectedIndex: 0
     property int activeIndex: -1
     property bool confirming: false
+    // Options marked destructive (restart, power off) ask twice: the first
+    // press arms them (red, "Press again"), the second runs them. Waiting,
+    // moving, or Esc disarms.
+    property int armedIndex: -1
+    readonly property bool armed: armedIndex >= 0
     signal activated(int index)
     signal confirmationStarted()
     signal cancelRequested()
@@ -22,6 +27,15 @@ FocusScope {
         if (confirming)
             return
 
+        if (options[index]?.destructive && armedIndex !== index) {
+            selectedIndex = index
+            armedIndex = index
+            disarmTimer.restart()
+            return
+        }
+
+        armedIndex = -1
+        disarmTimer.stop()
         selectedIndex = index
         confirmationStarted()
         confirmationTimer.restart()
@@ -51,8 +65,36 @@ FocusScope {
     Keys.onEnterPressed: event => { requestActivation(selectedIndex); event.accepted = true }
     Keys.onSpacePressed: event => { requestActivation(selectedIndex); event.accepted = true }
     Keys.onEscapePressed: event => {
-        if (!confirming) cancelRequested()
+        if (armed)
+            armedIndex = -1
+        else if (!confirming)
+            cancelRequested()
         event.accepted = true
+    }
+    // Vim keys: h/l move, q closes.
+    Keys.onPressed: event => {
+        if (confirming || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier)))
+            return
+        switch (event.key) {
+        case Qt.Key_H:
+            selectOffset(-1)
+            break
+        case Qt.Key_L:
+            selectOffset(1)
+            break
+        case Qt.Key_Q:
+            cancelRequested()
+            break
+        default:
+            return
+        }
+        event.accepted = true
+    }
+
+    Timer {
+        id: disarmTimer
+        interval: 3000
+        onTriggered: root.armedIndex = -1
     }
 
     readonly property real iconTop: Theme.optionStripTopPadding
@@ -80,8 +122,12 @@ FocusScope {
         width: Theme.sessionButtonSize
         height: Theme.sessionButtonSize
         radius: width / 2
-        color: Theme.sessionSelectionColor
+        color: root.armed ? Theme.alertColor : Theme.accentColor
         opacity: root.confirming ? 0 : 1
+
+        Behavior on color {
+            ColorAnimation { duration: Theme.contentTransitionDuration }
+        }
 
         transform: Scale {
             id: selectionScale
@@ -212,7 +258,8 @@ FocusScope {
         width: (root.options[root.selectedIndex]?.iconSize ?? 0) * Theme.uiScale
         height: width
         source: root.options[root.selectedIndex]?.icon ?? ""
-        color: Theme.sessionIconColor
+        color: root.options[root.selectedIndex]?.destructive
+            ? Theme.alertColor : Theme.sessionIconColor
         visible: opacity > 0
         opacity: root.confirming ? 1 : 0
 
@@ -244,8 +291,10 @@ FocusScope {
             ? root.options[root.selectedIndex]?.confirmationLabel
                 ?? root.options[root.selectedIndex]?.name
                 ?? ""
-            : root.options[root.selectedIndex]?.name ?? ""
-        color: Theme.primaryTextColor
+            : root.armed
+                ? root.options[root.armedIndex]?.armedLabel ?? "Press again"
+                : root.options[root.selectedIndex]?.name ?? ""
+        color: root.armed ? Theme.alertColor : Theme.primaryTextColor
         font.family: Theme.displayFontFamily
         font.weight: Font.Medium
         font.pixelSize: Theme.optionLabelFontSize
@@ -258,6 +307,8 @@ FocusScope {
     }
 
     onSelectedIndexChanged: {
+        if (armedIndex !== selectedIndex)
+            armedIndex = -1
         if (!confirming && !Settings.reduceMotion)
             rollFeedback.restart()
     }

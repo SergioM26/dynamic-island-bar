@@ -11,8 +11,10 @@ AnimatedOptionStrip {
         { name: "Suspend", confirmationLabel: "Suspending…", action: "suspend", iconSize: 26,
           icon: Qt.resolvedUrl("../Assets/Icons/lucide/circle-pause.svg") },
         { name: "Restart", confirmationLabel: "Restarting…", action: "reboot", iconSize: 28,
+          destructive: true, armedLabel: "Press again to restart",
           icon: Qt.resolvedUrl("../Assets/Icons/lucide/rotate-ccw.svg") },
         { name: "Power off", confirmationLabel: "Shutting down…", action: "poweroff", iconSize: 27,
+          destructive: true, armedLabel: "Press again to power off",
           icon: Qt.resolvedUrl("../Assets/Icons/lucide/power.svg") }
     ]
 
@@ -26,6 +28,7 @@ AnimatedOptionStrip {
             return
 
         root.selectedIndex = 0
+        root.armedIndex = -1
         Qt.callLater(root.forceActiveFocus)
     }
 
