@@ -27,9 +27,19 @@ FocusScope {
             WallpaperService.select(selectedWallpaper.path)
     }
 
+    // At most one step per moveInterval, so a held key or a fast wheel
+    // moves evenly instead of retargeting the slide halfway.
+    readonly property int moveInterval: 150
+    property double lastMoveTime: 0
+
     function move(offset: int): void {
         if (wallpapers.length === 0)
             return
+
+        const now = Date.now()
+        if (now - root.lastMoveTime < root.moveInterval)
+            return
+        root.lastMoveTime = now
 
         carousel.currentIndex = (carousel.currentIndex + offset
             + wallpapers.length) % wallpapers.length
@@ -54,6 +64,27 @@ FocusScope {
     }
     Keys.onDownPressed: event => {
         root.move(1)
+        event.accepted = true
+    }
+    // Vim keys, like the tabbed views: h/k back, l/j forward, q closes.
+    Keys.onPressed: event => {
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier))
+            return
+        switch (event.key) {
+        case Qt.Key_H:
+        case Qt.Key_K:
+            root.move(-1)
+            break
+        case Qt.Key_L:
+        case Qt.Key_J:
+            root.move(1)
+            break
+        case Qt.Key_Q:
+            WallpaperService.close()
+            break
+        default:
+            return
+        }
         event.accepted = true
     }
     Keys.onReturnPressed: event => {
@@ -85,7 +116,7 @@ FocusScope {
         preferredHighlightBegin: 0.5
         preferredHighlightEnd: 0.5
         highlightRangeMode: PathView.StrictlyEnforceRange
-        highlightMoveDuration: Theme.morphDuration
+        highlightMoveDuration: Math.round(Theme.morphDuration * 0.6)
         snapMode: PathView.SnapToItem
         dragMargin: Theme.wallpaperItemWidth / 2
         clip: true
@@ -198,6 +229,18 @@ FocusScope {
                 }
             }
 
+            // The wallpaper you have now, apart from the one you are looking at.
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: thumbnail.bottom
+                anchors.topMargin: 5 * Theme.uiScale
+                width: 5 * Theme.uiScale
+                height: width
+                radius: width / 2
+                color: Theme.accentColor
+                visible: card.modelData.path === WallpaperService.currentWallpaperPath
+            }
+
             HoverHandler {
                 id: cardHover
                 cursorShape: Qt.PointingHandCursor
@@ -227,10 +270,55 @@ FocusScope {
 
     }
 
-    WheelHandler {
-        onWheel: event => {
-            root.move(event.angleDelta.y > 0 ? -1 : 1)
-            event.accepted = true
+    // Mouse wheel: one wallpaper per notch (120 units).
+    // Touchpad: one wallpaper per swipe. Its deltas are small and keep
+    // coming as momentum after the fingers lift, so after a step the rest of
+    // the swipe is ignored until the touchpad has been still for a moment.
+    // A layer over the carousel takes the wheel, since the PathView keeps it
+    // from handlers below; clicks and hover pass through to the cards.
+    property real wheelRemainder: 0
+    property bool swipeUsed: false
+
+    Timer {
+        id: swipeEnd
+        interval: 180
+        onTriggered: {
+            root.swipeUsed = false
+            root.wheelRemainder = 0
+        }
+    }
+
+    MouseArea {
+        anchors.fill: carousel
+        z: 10
+        acceptedButtons: Qt.NoButton
+        onWheel: wheel => {
+            wheel.accepted = true
+            const vertical = Math.abs(wheel.angleDelta.y) >= Math.abs(wheel.angleDelta.x)
+            const delta = vertical ? wheel.angleDelta.y : -wheel.angleDelta.x
+            if (delta === 0)
+                return
+
+            const touchpad = wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0
+                || Math.abs(delta) % 120 !== 0
+            if (!touchpad) {
+                root.move(delta > 0 ? -1 : 1)
+                return
+            }
+
+            swipeEnd.restart()
+            if (root.swipeUsed)
+                return
+            // A change of direction starts over.
+            if (root.wheelRemainder !== 0 && Math.sign(delta) !== Math.sign(root.wheelRemainder))
+                root.wheelRemainder = 0
+            root.wheelRemainder += delta
+            if (Math.abs(root.wheelRemainder) >= 60) {
+                root.lastMoveTime = 0
+                root.move(root.wheelRemainder > 0 ? -1 : 1)
+                root.swipeUsed = true
+                root.wheelRemainder = 0
+            }
         }
     }
 

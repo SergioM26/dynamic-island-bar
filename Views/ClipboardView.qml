@@ -170,6 +170,8 @@ FocusScope {
                 anchors.rightMargin: 6 * Theme.uiScale
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.modelData.display
+                // Entries copied from web pages are HTML; show it as text.
+                textFormat: Text.PlainText
                 color: row.modelData.binary
                     ? Theme.secondaryTextColor
                     : Theme.primaryTextColor
@@ -243,7 +245,7 @@ FocusScope {
                 if (row.modelData.binary) {
                     thumbnailProcess.exec([
                         "sh", "-c",
-                        "mkdir -p \"$1\" && if [ ! -f \"$2\" ]; then cliphist decode \"$3\" > \"$2\"; fi",
+                        root.decodeImageScript,
                         "cliphist-thumbnail", row.thumbnailDirectory,
                         row.thumbnailPath, row.modelData.id
                     ])
@@ -298,6 +300,13 @@ FocusScope {
     readonly property var selectedEntry: results.length > 0
         ? results[Math.min(selectedIndex, results.length - 1)] : null
     readonly property string cacheDirectory: Quickshell.cacheDir + "/clipboard-thumbnails"
+    // Decodes an image entry into the cache. It is written to a temporary
+    // file and renamed, so the row thumbnail and the preview, which may
+    // decode the same entry at once, never read a half-written file.
+    readonly property string decodeImageScript:
+        "mkdir -p \"$1\" && if [ ! -s \"$2\" ]; then "
+        + "tmp=$(mktemp \"$2.XXXXXX\") && cliphist decode \"$3\" > \"$tmp\" "
+        + "&& mv -f \"$tmp\" \"$2\" || { rm -f \"$tmp\"; exit 1; }; fi"
     // What the pane shows. Swapped in one step once the new entry is
     // decoded, so the pane never flashes a half-loaded entry.
     property var shownEntry: null
@@ -340,6 +349,18 @@ FocusScope {
         Math.round(Theme.launcherWidth * 2), Math.round(Theme.clipboardExpandedHeight * 2))
     property bool contentShown: false
 
+    function preloadImage(entry: var, url: string): void {
+        imagePreloader.entry = entry
+        // Already loaded (back on an entry seen a moment ago): the source does
+        // not change, so no status change would come; show it now.
+        if (imagePreloader.source.toString() === url
+                && imagePreloader.status === Image.Ready) {
+            root.showPreview(entry, "", url)
+            return
+        }
+        imagePreloader.source = url
+    }
+
     Image {
         id: imagePreloader
         property var entry: null
@@ -348,8 +369,12 @@ FocusScope {
         cache: true
         sourceSize: root.previewDecodeSize
         onStatusChanged: {
-            if (status === Image.Ready && entry && entry.id === root.previewId)
+            if (!entry || entry.id !== root.previewId)
+                return
+            if (status === Image.Ready)
                 root.showPreview(entry, "", source.toString())
+            else if (status === Image.Error)
+                root.showPreview(entry, "", "")
         }
     }
 
@@ -374,7 +399,7 @@ FocusScope {
             imageProcess.entry = entry
             imageProcess.exec([
                 "sh", "-c",
-                "mkdir -p \"$1\" && if [ ! -s \"$2\" ]; then cliphist decode \"$3\" > \"$2\"; fi",
+                root.decodeImageScript,
                 "cliphist-preview", root.cacheDirectory, path, entry.id
             ])
         } else {
@@ -404,11 +429,14 @@ FocusScope {
         property string entryId: ""
         property var entry: null
         onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0 && imageProcess.entryId === root.previewId) {
-                imagePreloader.entry = imageProcess.entry
-                imagePreloader.source = "file://" + root.cacheDirectory + "/"
-                    + imageProcess.entryId + ".png?preview=" + imageProcess.entryId
+            if (imageProcess.entryId !== root.previewId)
+                return
+            if (exitCode !== 0) {
+                root.showPreview(imageProcess.entry, "", "")
+                return
             }
+            root.preloadImage(imageProcess.entry, "file://" + root.cacheDirectory + "/"
+                + imageProcess.entryId + ".png?preview=" + imageProcess.entryId)
         }
     }
 
@@ -564,6 +592,16 @@ FocusScope {
                     cache: true
                     smooth: true
                     mipmap: true
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    visible: root.shownEntry !== null && root.shownEntry.binary
+                        && root.previewImage.length === 0
+                    text: "Couldn't load this image"
+                    color: Theme.secondaryTextColor
+                    font.family: Theme.displayFontFamily
+                    font.pixelSize: Theme.launcherRowFontSize
                 }
             }
         }
