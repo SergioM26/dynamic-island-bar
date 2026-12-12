@@ -10,6 +10,10 @@ Item {
     property url iconSource
     property url mutedIconSource: iconSource
     property color iconColor: Theme.primaryTextColor
+    // Where 100% sits on the track, for values that can be boosted past it
+    // (volume up to Settings.maximumVolume). Past this point the fill turns
+    // red and a tick marks the limit. 1 disables both.
+    property real boostStart: 1
 
     signal valueModified(real value)
     signal muteToggled()
@@ -67,6 +71,36 @@ Item {
                 radius: track.radius
                 color: Theme.controlProgressColor
             }
+
+            // The boosted part, past 100%.
+            Rectangle {
+                visible: slider.boostStart < 1
+                x: track.width * slider.boostStart
+                width: track.width - x
+                height: track.height
+                color: Theme.alertColor
+
+                // Square left edge, rounded right end like the track.
+                Rectangle {
+                    anchors.right: parent.right
+                    width: track.radius * 2
+                    height: parent.height
+                    radius: track.radius
+                    color: Theme.alertColor
+                }
+            }
+        }
+
+        // 100% tick, drawn over the track.
+        Rectangle {
+            visible: slider.boostStart < 1
+            x: track.width * slider.boostStart - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            width: Theme.sliderLimitTickWidth
+            height: track.height + Theme.sliderLimitTickOverhang * 2
+            radius: width / 2
+            color: slider.normalizedValue > slider.boostStart
+                ? Theme.surfaceColor : Theme.secondaryTextColor
         }
 
         Rectangle {

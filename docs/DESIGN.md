@@ -97,7 +97,7 @@ opens its own view:
 | Workspace dots | Switch to that workspace | |
 | Clock and date | Open Calendar | |
 | Media icon | Open Media | |
-| Volume icon | Open Sound | Right click toggles mute |
+| Volume icon | Open Sound & Display | Shows the level (muted, none, low, high); right click toggles mute |
 | Network icons | Open Connections | Wi-Fi (or Ethernet) shows signal or disconnected; Bluetooth is always shown as off, on, or connected, like Wi-Fi, so its tab is one click away |
 | Battery icon | Open Battery | Shows the percentage, the profile icon when not Balanced, and a keep-awake icon when idle is disabled |
 | ⏻ | Open Session | |
@@ -144,6 +144,8 @@ Details:
 
 - **Sound:** clicking the speaker or microphone icon next to its slider mutes
   it; the slider dims while muted. There is no separate mute button.
+  Volume can go past 100% (`Settings.maximumVolume`): a tick marks 100%, and
+  the boosted part fills red, in the tab and in the volume notice.
 - **Wi-Fi and Bluetooth** are separate tabs, each opened by its hover-bar
   icon. The connected network or device is the hero with the radio switch;
   the list sits below.

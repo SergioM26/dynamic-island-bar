@@ -285,6 +285,8 @@ QtObject {
     readonly property real sliderIconHitSize: 36 * uiScale
     readonly property real sliderWidth: sliderIconSize + sliderSpacing + sliderTrackWidth
     readonly property real mutedSliderOpacity: 0.35
+    readonly property real sliderLimitTickWidth: 2 * uiScale
+    readonly property real sliderLimitTickOverhang: 3 * uiScale
     readonly property real sliderValueSpacing: 4 * uiScale
     readonly property real sliderValueWidth: 36 * uiScale
     readonly property real sliderValueFontSize: 14 * uiScale

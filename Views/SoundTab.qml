@@ -23,6 +23,7 @@ FocusScope {
         const list = [
             {
                 value: () => VolumeService.volume / VolumeService.maximumVolume,
+                boost: 1 / VolumeService.maximumVolume,
                 percent: () => VolumeService.volume,
                 muted: () => VolumeService.muted,
                 set: value => {
@@ -170,6 +171,7 @@ FocusScope {
                         anchors.verticalCenter: parent.verticalCenter
                         value: soundRow.modelData.value()
                         muted: soundRow.modelData.muted()
+                        boostStart: soundRow.modelData.boost ?? 1
                         iconInteractive: soundRow.modelData.toggleMute !== null
                         iconSource: soundRow.modelData.icon()
                         mutedIconSource: soundRow.modelData.mutedIcon

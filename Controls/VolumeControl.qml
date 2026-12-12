@@ -17,6 +17,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
 
         value: VolumeService.volume / VolumeService.maximumVolume
+        boostStart: 1 / VolumeService.maximumVolume
         muted: VolumeService.muted
         iconInteractive: true
         iconSource: VolumeService.volume <= 0

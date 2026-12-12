@@ -171,7 +171,10 @@ Item {
             }
 
             BarButton {
-                icon: bar.iconPath(VolumeService.muted ? "volume-x" : "volume-2")
+                // The speaker shows the level, like Wi-Fi shows the signal.
+                icon: bar.iconPath(VolumeService.muted ? "volume-x"
+                    : VolumeService.volume <= 0 ? "volume"
+                    : VolumeService.volume < 0.5 ? "volume-1" : "volume-2")
                 color: VolumeService.muted ? Theme.accentColor : Theme.statusIconColor
                 onActivated: TabsService.show("sound")
                 onRightClicked: VolumeService.toggleMuted()
