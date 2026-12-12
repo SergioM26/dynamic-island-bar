@@ -16,6 +16,8 @@ Singleton {
     readonly property bool active: root.agent?.isActive ?? false
     readonly property var flow: root.agent?.flow ?? null
     property string hostMonitorName: ""
+    // Height the view needs for the current message; the island sizes to it.
+    property real contentHeight: Theme.authenticationHeight
 
     function submit(response: string): void {
         if (root.flow?.isResponseRequired)

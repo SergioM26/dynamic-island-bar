@@ -65,7 +65,7 @@ Item {
             modal: true,
             large: true,
             radius: Theme.authenticationRadius,
-            size: () => Qt.size(Theme.authenticationWidth, Theme.authenticationHeight)
+            size: () => Qt.size(Theme.authenticationWidth, PolkitService.contentHeight)
         },
         session: {
             service: PowerMenuService,

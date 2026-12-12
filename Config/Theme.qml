@@ -15,9 +15,9 @@ QtObject {
     // Feedback keeps the resting height and only grows sideways.
     readonly property real controlHeight: idleHeight
     readonly property real workspaceSize: (compactHeight + 4) * uiScale
-    readonly property real authenticationWidth: 440 * uiScale
+    readonly property real authenticationWidth: tabsWidth
     readonly property real authenticationHeight: 230 * uiScale
-    readonly property real authenticationRadius: 24 * uiScale
+    readonly property real authenticationRadius: tabsRadius
     readonly property real sessionWidth: 300 * uiScale
     readonly property real sessionHeight: 92 * uiScale
     readonly property real powerProfileWidth: 238 * uiScale
@@ -210,11 +210,12 @@ QtObject {
     readonly property real authenticationElementSpacing: 12 * uiScale
     readonly property real authenticationTextSpacing: 6 * uiScale
     readonly property real authenticationSectionSpacing: 18 * uiScale
-    readonly property real authenticationInputHeight: 44 * uiScale
+    readonly property real authenticationInputHeight: 40 * uiScale
     readonly property real authenticationInputPadding: 14 * uiScale
     readonly property real authenticationPasswordSpacing: 3 * uiScale
     readonly property real authenticationLockSize: 18 * uiScale
-    readonly property real authenticationButtonHeight: 38 * uiScale
+    readonly property real authenticationButtonHeight: 32 * uiScale
+    readonly property real authenticationBadgeSize: 30 * uiScale
     readonly property real authenticationErrorHeight: 16 * uiScale
 
     // Session menu

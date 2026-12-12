@@ -12,12 +12,15 @@ Rectangle {
     implicitHeight: Theme.buttonHeight
     activeFocusOnTab: true
     radius: Theme.buttonRadius
-    color: primary
-        ? (buttonTap.pressed ? Theme.primaryPressedColor : Theme.primaryFillColor)
+    color: primary && !enabled
+        ? Theme.segmentTrackColor
+        : primary
+        ? (buttonTap.pressed ? Qt.darker(Theme.accentColor, 1.15)
+            : hovered.hovered ? Qt.lighter(Theme.accentColor, 1.08) : Theme.accentColor)
         : buttonTap.pressed
-            ? Theme.interactivePressedColor
-            : hovered.hovered ? Theme.interactiveHoverColor
-                : Theme.interactiveSurfaceColor
+            ? Theme.segmentSelectionColor
+            : hovered.hovered ? Theme.barButtonHoverColor
+                : Theme.segmentTrackColor
     border.width: activeFocus ? Math.max(1, Theme.uiScale) : 0
     border.color: primary ? Theme.surfaceColor : Theme.focusRingColor
     scale: buttonTap.pressed ? 0.98 : 1
@@ -37,9 +40,10 @@ Rectangle {
         id: labelText
         anchors.centerIn: parent
         text: button.label
-        color: button.primary ? Theme.surfaceColor : Theme.primaryTextColor
-        font.family: Theme.bodyFontFamily
-        font.weight: button.primary ? Font.Medium : Font.Normal
+        color: !button.enabled ? Theme.disabledIconColor
+            : button.primary ? Theme.surfaceColor : Theme.primaryTextColor
+        font.family: Theme.displayFontFamily
+        font.weight: Font.DemiBold
         font.pixelSize: Theme.buttonFontSize
     }
 

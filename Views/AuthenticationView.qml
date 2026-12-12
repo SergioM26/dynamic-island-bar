@@ -4,11 +4,19 @@ import "../Controls"
 import "../Services"
 import "../Config"
 
+// Password prompt for polkit, styled like the tabbed views: a header with a
+// lock badge and the title, the app's message, a rounded field with a
+// reveal button, and the actions on the right. The island sizes to it.
 FocusScope {
     id: root
 
     readonly property var flow: PolkitService.flow
     property string fallbackError: ""
+    property bool revealed: false
+    readonly property string errorText: root.flow?.supplementaryIsError
+        ? (root.flow?.supplementaryMessage ?? "") : root.fallbackError
+    readonly property string infoText: root.flow?.supplementaryIsError
+        ? "" : (root.flow?.supplementaryMessage ?? "")
 
     function focusInput(): void {
         if (flow?.isResponseRequired)
@@ -20,7 +28,7 @@ FocusScope {
     }
 
     function submit(): void {
-        if (!flow?.isResponseRequired)
+        if (!flow?.isResponseRequired || responseInput.text.length === 0)
             return
 
         root.fallbackError = ""
@@ -39,140 +47,213 @@ FocusScope {
         event.accepted = true
     }
 
-    Column {
-        anchors.centerIn: parent
-        width: Math.min(
-            Theme.authenticationContentWidth,
-            Math.max(1, parent.width - Theme.authenticationInputPadding * 2)
-        )
-        spacing: Theme.authenticationSectionSpacing
+    Binding {
+        target: PolkitService
+        property: "contentHeight"
+        value: Math.ceil(content.implicitHeight + Theme.tabsHorizontalPadding * 2)
+    }
 
-        Column {
-            width: parent.width
-            spacing: Theme.authenticationTextSpacing
+    Column {
+        id: content
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: Theme.tabsHorizontalPadding
+        spacing: Theme.authenticationElementSpacing
+
+        // Lock badge and title
+        Row {
+            spacing: 10 * Theme.uiScale
+
+            Rectangle {
+                width: Theme.authenticationBadgeSize
+                height: width
+                radius: width / 2
+                color: Qt.alpha(Theme.accentColor, 0.16)
+
+                ColorizedIcon {
+                    anchors.centerIn: parent
+                    width: Theme.barIconSize
+                    height: width
+                    source: Qt.resolvedUrl("../Assets/Icons/status/lock.svg")
+                    color: Theme.accentColor
+                }
+            }
 
             Text {
-                width: parent.width
+                anchors.verticalCenter: parent.verticalCenter
                 text: "Authentication required"
                 color: Theme.primaryTextColor
                 font.family: Theme.displayFontFamily
-                font.pixelSize: Theme.authenticationTitleFontSize
+                font.pixelSize: Theme.tabTitleFontSize
                 font.weight: Font.DemiBold
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            Text {
-                width: parent.width
-                text: root.flow?.message ?? "An application requires authorization."
-                color: Theme.secondaryTextColor
-                font.family: Theme.bodyFontFamily
-                font.pixelSize: Theme.authenticationDetailFontSize
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                maximumLineCount: 3
-                elide: Text.ElideRight
             }
         }
 
-        Column {
+        Text {
             width: parent.width
-            spacing: Theme.authenticationElementSpacing
+            text: root.flow?.message ?? "An application requires authorization."
+            color: Theme.secondaryTextColor
+            font.family: Theme.displayFontFamily
+            font.pixelSize: Theme.launcherRowFontSize
+            lineHeight: 1.15
+            wrapMode: Text.Wrap
+            maximumLineCount: 3
+            elide: Text.ElideRight
+        }
 
-            Rectangle {
-                width: parent.width
-                height: Theme.authenticationInputHeight
-                radius: height / 2
-                color: responseInput.activeFocus
-                    ? Theme.interactiveHoverColor
-                    : Theme.interactiveSurfaceColor
-                border.width: responseInput.activeFocus
-                    ? Math.max(1, Theme.uiScale) : 0
-                border.color: Theme.focusRingColor
-                visible: root.flow?.isResponseRequired ?? false
+        // Password field; red and shaking after a wrong password.
+        Rectangle {
+            id: field
+            width: parent.width
+            height: Theme.authenticationInputHeight
+            radius: Theme.segmentRadius
+            color: Theme.segmentTrackColor
+            border.width: root.errorText.length > 0 || responseInput.activeFocus
+                ? Math.max(1, Theme.uiScale) : 0
+            border.color: root.errorText.length > 0 ? Theme.alertColor : Theme.segmentSelectionColor
+            visible: root.flow?.isResponseRequired ?? false
 
-                ColorizedIcon {
-                    id: lockIcon
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theme.authenticationInputPadding
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.authenticationLockSize
-                    height: Theme.authenticationLockSize
-                    source: "../Assets/Icons/lucide/lock.svg"
-                    color: Theme.primaryTextColor
+            transform: Translate { id: shakeOffset }
+
+            SequentialAnimation {
+                id: shake
+                NumberAnimation { target: shakeOffset; property: "x"; to: -8 * Theme.uiScale; duration: 45 }
+                NumberAnimation { target: shakeOffset; property: "x"; to: 7 * Theme.uiScale; duration: 70 }
+                NumberAnimation { target: shakeOffset; property: "x"; to: -4 * Theme.uiScale; duration: 60 }
+                NumberAnimation { target: shakeOffset; property: "x"; to: 2 * Theme.uiScale; duration: 50 }
+                NumberAnimation { target: shakeOffset; property: "x"; to: 0; duration: 40 }
+            }
+
+            ColorizedIcon {
+                id: lockIcon
+                anchors.left: parent.left
+                anchors.leftMargin: 12 * Theme.uiScale
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.barIconSize
+                height: width
+                source: Qt.resolvedUrl("../Assets/Icons/status/lock.svg")
+                color: Theme.statusIconColor
+            }
+
+            Text {
+                anchors.left: responseInput.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: (root.flow?.inputPrompt ?? "Password").replace(/:\s*$/, "")
+                color: Theme.disabledIconColor
+                font.family: Theme.displayFontFamily
+                font.pixelSize: Theme.searchFieldFontSize
+                visible: responseInput.text.length === 0
+            }
+
+            TextInput {
+                id: responseInput
+                anchors.left: lockIcon.right
+                anchors.leftMargin: 10 * Theme.uiScale
+                anchors.right: revealButton.left
+                anchors.rightMargin: 6 * Theme.uiScale
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                color: Theme.primaryTextColor
+                selectionColor: Theme.textSelectionColor
+                selectedTextColor: Theme.surfaceColor
+                font.family: Theme.displayFontFamily
+                font.pixelSize: Theme.searchFieldFontSize
+                font.letterSpacing: echoMode === TextInput.Password
+                    ? Theme.authenticationPasswordSpacing : 0
+                verticalAlignment: TextInput.AlignVCenter
+                echoMode: root.revealed || root.flow?.responseVisible
+                    ? TextInput.Normal : TextInput.Password
+                passwordCharacter: "•"
+                enabled: root.flow?.isResponseRequired ?? false
+                clip: true
+
+                onTextChanged: {
+                    if (text.length > 0)
+                        root.fallbackError = ""
                 }
 
-                Text {
-                    anchors.left: lockIcon.right
-                    anchors.leftMargin: Theme.authenticationElementSpacing
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.flow?.inputPrompt ?? "Password"
-                    color: Theme.secondaryTextColor
-                    font.family: Theme.bodyFontFamily
-                    font.pixelSize: Theme.authenticationInputFontSize
-                    visible: responseInput.text.length === 0
+                Keys.onReturnPressed: event => {
+                    root.submit()
+                    event.accepted = true
                 }
-
-                TextInput {
-                    id: responseInput
-                    anchors.left: lockIcon.right
-                    anchors.leftMargin: Theme.authenticationElementSpacing
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.authenticationInputPadding
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    color: Theme.primaryTextColor
-                    selectionColor: Theme.textSelectionColor
-                    selectedTextColor: Theme.surfaceColor
-                    font.family: Theme.bodyFontFamily
-                    font.pixelSize: Theme.authenticationInputFontSize
-                    font.letterSpacing: echoMode === TextInput.Password
-                        ? Theme.authenticationPasswordSpacing
-                        : 0
-                    verticalAlignment: TextInput.AlignVCenter
-                    echoMode: root.flow?.responseVisible ? TextInput.Normal : TextInput.Password
-                    enabled: root.flow?.isResponseRequired ?? false
-                    clip: true
-
-                    Keys.onReturnPressed: event => {
-                        root.submit()
+                Keys.onEnterPressed: event => {
+                    root.submit()
+                    event.accepted = true
+                }
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_H && (event.modifiers & Qt.ControlModifier)) {
+                        root.revealed = !root.revealed
                         event.accepted = true
                     }
                 }
             }
 
-            Text {
-                width: parent.width
-                height: Theme.authenticationErrorHeight
-                text: root.flow?.supplementaryMessage || root.fallbackError
-                color: (root.flow?.supplementaryIsError || root.fallbackError.length > 0)
-                    ? Theme.errorColor
-                    : Theme.secondaryTextColor
-                font.family: Theme.bodyFontFamily
-                font.pixelSize: Theme.authenticationDetailFontSize
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                visible: text.length > 0
+            // Show or hide the password (Ctrl+H).
+            MouseArea {
+                id: revealButton
+                anchors.right: parent.right
+                anchors.rightMargin: 5 * Theme.uiScale
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.tabButtonSize - 2 * Theme.uiScale
+                height: width
+                visible: !(root.flow?.responseVisible ?? false)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.revealed = !root.revealed
+                    responseInput.forceActiveFocus()
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.barButtonRadius
+                    color: Theme.barButtonHoverColor
+                    opacity: revealButton.containsMouse ? 1 : 0
+                }
+
+                ColorizedIcon {
+                    anchors.centerIn: parent
+                    width: Theme.barIconSize
+                    height: width
+                    source: Qt.resolvedUrl("../Assets/Icons/status/"
+                        + (root.revealed ? "eye-off" : "eye") + ".svg")
+                    color: revealButton.containsMouse ? Theme.primaryTextColor : Theme.statusIconColor
+                }
             }
+        }
+
+        // Wrong password, or a note from polkit.
+        Text {
+            width: parent.width
+            visible: text.length > 0
+            text: root.errorText.length > 0 ? root.errorText : root.infoText
+            color: root.errorText.length > 0 ? Theme.alertColor : Theme.secondaryTextColor
+            font.family: Theme.displayFontFamily
+            font.pixelSize: Theme.tabCaptionFontSize
+            font.weight: Font.Medium
+            wrapMode: Text.Wrap
+        }
+
+        Item {
+            width: parent.width
+            height: Theme.authenticationButtonHeight
 
             Row {
-                width: parent.width
-                spacing: Theme.authenticationElementSpacing
+                anchors.right: parent.right
+                spacing: 8 * Theme.uiScale
 
                 ActionButton {
-                    width: (parent.width - parent.spacing) / 2
                     height: Theme.authenticationButtonHeight
                     label: "Cancel"
                     onClicked: root.cancel()
                 }
 
                 ActionButton {
-                    width: (parent.width - parent.spacing) / 2
                     height: Theme.authenticationButtonHeight
                     label: "Authenticate"
                     primary: true
-                    enabled: root.flow?.isResponseRequired ?? false
-                    opacity: enabled ? 1 : 0.5
+                    enabled: (root.flow?.isResponseRequired ?? false) && responseInput.text.length > 0
                     onClicked: root.submit()
                 }
             }
@@ -181,6 +262,7 @@ FocusScope {
 
     function opened(): void {
         root.fallbackError = ""
+        root.revealed = false
         root.clearInput()
         Qt.callLater(root.focusInput)
     }
@@ -200,6 +282,7 @@ FocusScope {
 
         function onAuthenticationEnded() {
             root.fallbackError = ""
+            root.revealed = false
             root.clearInput()
         }
     }
@@ -213,8 +296,9 @@ FocusScope {
         }
 
         function onAuthenticationFailed() {
-            root.fallbackError = "Authentication failed. Please try again."
+            root.fallbackError = "Wrong password. Try again."
             root.clearInput()
+            shake.restart()
             Qt.callLater(root.focusInput)
         }
     }
