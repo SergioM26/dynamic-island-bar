@@ -78,17 +78,6 @@ Item {
                 ? Qt.size(Theme.optionConfirmWidth, Theme.optionConfirmHeight)
                 : Qt.size(Theme.sessionWidth, Theme.sessionHeight)
         },
-        powerProfiles: {
-            service: PowerProfileMenuService,
-            isOpen: () => PowerProfileMenuService.visible,
-            close: () => PowerProfileMenuService.closeMenu(),
-            host: () => controller.hostedOn(PowerProfileMenuService.hostMonitorName),
-            modal: true,
-            large: false,
-            size: () => PowerProfileMenuService.compact
-                ? Qt.size(Theme.optionConfirmWidth, Theme.optionConfirmHeight)
-                : Qt.size(Theme.powerProfileWidth, Theme.powerProfileHeight)
-        },
         launcher: {
             service: AppLauncherService,
             isOpen: () => AppLauncherService.visible,
@@ -180,7 +169,10 @@ Item {
         currentView === "overlay" && shapedOverlay !== ""
             ? overlays[shapedOverlay].size()
             : currentView === "workspace"
-                ? Qt.size(Theme.workspaceSize, Theme.idleHeight)
+                ? Qt.size(Theme.workspaceNoticePadding * 2
+                    + Math.max(1, WorkspaceService.monitorWorkspaceCount) * Theme.workspaceDotHitWidth
+                    + Theme.workspaceActiveDotWidth - Theme.workspaceDotSize,
+                    Theme.idleHeight)
             : currentView === "volume" || currentView === "brightness"
                 ? Qt.size(Theme.controlWidth, Theme.controlHeight)
                 : expanded

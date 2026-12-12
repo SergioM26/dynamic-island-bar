@@ -25,11 +25,6 @@ Item {
         + workspaces.implicitWidth + center.implicitWidth + status.implicitWidth
         + Theme.barGroupGap * 2
 
-    readonly property var monitorWorkspaces: Hyprland.workspaces.values
-        .filter(workspace => workspace.id > 0
-            && (workspace.monitor?.name ?? "") === bar.screenName)
-        .sort((a, b) => a.id - b.id)
-
     function iconPath(name: string): url {
         return Qt.resolvedUrl("../Assets/Icons/status/" + name + ".svg")
     }
@@ -79,49 +74,9 @@ Item {
                 height: 1
             }
 
-            Repeater {
-                model: bar.monitorWorkspaces
-
-                MouseArea {
-                    id: workspaceButton
-                    required property var modelData
-                    readonly property bool current: modelData.active
-
-                    width: Theme.workspaceDotHitWidth
-                        + (current ? Theme.workspaceActiveDotWidth - Theme.workspaceDotSize : 0)
-                    height: Theme.barButtonHeight
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: WorkspaceService.focus(workspaceButton.modelData.id)
-
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: Theme.detailTransitionDuration
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: workspaceButton.current
-                            ? Theme.workspaceActiveDotWidth : Theme.workspaceDotSize
-                        height: Theme.workspaceDotSize
-                        radius: height / 2
-                        color: workspaceButton.current ? Theme.accentColor
-                            : workspaceButton.containsMouse ? Theme.primaryTextColor
-                            : Theme.statusIconColor
-
-                        Behavior on width {
-                            NumberAnimation {
-                                duration: Theme.detailTransitionDuration
-                                easing.type: Easing.OutCubic
-                            }
-                        }
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.detailTransitionDuration }
-                        }
-                    }
-                }
+            WorkspaceDots {
+                anchors.verticalCenter: parent.verticalCenter
+                screenName: bar.screenName
             }
         }
 

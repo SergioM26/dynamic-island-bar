@@ -13,7 +13,7 @@ AnimatedOptionStrip {
         { name: "Restart", confirmationLabel: "Restarting…", action: "reboot", iconSize: 28,
           destructive: true, armedLabel: "Press again to restart",
           icon: Qt.resolvedUrl("../Assets/Icons/lucide/rotate-ccw.svg") },
-        { name: "Power off", confirmationLabel: "Shutting down…", action: "poweroff", iconSize: 27,
+        { name: "Power off", confirmationLabel: "Powering off…", action: "poweroff", iconSize: 27,
           destructive: true, armedLabel: "Press again to power off",
           icon: Qt.resolvedUrl("../Assets/Icons/lucide/power.svg") }
     ]

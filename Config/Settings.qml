@@ -31,7 +31,7 @@ QtObject {
     // Transient island feedback
     readonly property bool enableVolumeFeedback: true
     readonly property bool enableBrightnessFeedback: true
-    readonly property bool enableWorkspaceFeedback: false
+    readonly property bool enableWorkspaceFeedback: true
 
     // Application launcher
     readonly property var terminalCommand: ["ghostty", "-e"]

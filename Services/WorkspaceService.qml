@@ -14,6 +14,11 @@ Scope {
 
     signal workspaceActivated()
 
+    // Workspaces on the focused workspace's monitor, for the notice's width.
+    readonly property int monitorWorkspaceCount: Hyprland.workspaces.values
+        .filter(workspace => workspace.id > 0
+            && (workspace.monitor?.name ?? "") === root.monitorName).length
+
     function updateWorkspace(notify: bool): void {
         const workspace = Hyprland.focusedWorkspace
         if (!workspace)

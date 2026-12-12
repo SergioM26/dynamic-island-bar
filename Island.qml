@@ -123,11 +123,6 @@ Variants {
             }
 
             Component {
-                id: powerProfileView
-                PowerProfileView {}
-            }
-
-            Component {
                 id: appLauncherView
                 AppLauncherView { host: controller.isHost("launcher") }
             }
@@ -159,7 +154,6 @@ Variants {
                 overlayComponents: ({
                     authentication: authenticationView,
                     session: sessionView,
-                    powerProfiles: powerProfileView,
                     launcher: appLauncherView,
                     clipboard: clipboardView,
                     tabs: tabsView,

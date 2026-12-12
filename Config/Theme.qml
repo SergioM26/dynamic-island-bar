@@ -14,14 +14,11 @@ QtObject {
     readonly property real controlWidth: 240 * uiScale
     // Feedback keeps the resting height and only grows sideways.
     readonly property real controlHeight: idleHeight
-    readonly property real workspaceSize: (compactHeight + 4) * uiScale
     readonly property real authenticationWidth: tabsWidth
     readonly property real authenticationHeight: 230 * uiScale
     readonly property real authenticationRadius: tabsRadius
     readonly property real sessionWidth: 300 * uiScale
     readonly property real sessionHeight: 92 * uiScale
-    readonly property real powerProfileWidth: 238 * uiScale
-    readonly property real powerProfileHeight: 92 * uiScale
     readonly property real launcherWidth: wallpaperWidth
     readonly property real launcherHeaderHeight: tabsHeaderHeight + searchFieldHeight + searchFieldBottomMargin
     readonly property real launcherBottomPadding: 10 * uiScale
@@ -102,6 +99,10 @@ QtObject {
     readonly property real workspaceDotSize: 6 * uiScale
     readonly property real workspaceActiveDotWidth: 16 * uiScale
     readonly property real workspaceDotHitWidth: 16 * uiScale
+    // Workspace notice: side padding, and how long it shows the previous
+    // workspace before the pill slides to the new one.
+    readonly property real workspaceNoticePadding: 14 * uiScale
+    readonly property int workspaceSlideDelay: 160
     readonly property int hoverOpenDelay: 90
     readonly property int hoverCloseDelay: 260
     readonly property real islandTopMargin: Settings.attachedIsland ? 0 : 5 * uiScale
@@ -181,7 +182,6 @@ QtObject {
     readonly property int clockFontWeight: Font.Medium
     // Slightly tight tracking, as Apple's status-bar clock uses.
     readonly property real clockLetterSpacing: -0.2 * uiScale
-    readonly property real workspaceFontSize: 18 * uiScale
     readonly property real authenticationTitleFontSize: 18 * uiScale
     readonly property real authenticationDetailFontSize: 11 * uiScale
     readonly property real authenticationInputFontSize: 14 * uiScale
