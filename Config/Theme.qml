@@ -29,10 +29,7 @@ QtObject {
     readonly property real launcherRowHeight: 44 * uiScale
     readonly property int launcherMaximumRows: 6
     readonly property real launcherRadius: 28 * uiScale
-    readonly property real mediaWidth: 390 * uiScale
-    readonly property real mediaHeight: 96 * uiScale
-    readonly property real mediaRadius: 38 * uiScale
-    readonly property real tabsWidth: mediaWidth
+    readonly property real tabsWidth: 390 * uiScale
     readonly property real tabsRadius: 30 * uiScale
     readonly property real tabsHeaderHeight: 44 * uiScale
     readonly property real tabsHorizontalPadding: 18 * uiScale
@@ -222,23 +219,28 @@ QtObject {
     readonly property real thumbnailBorderWidth: Math.max(1, uiScale)
 
     // Media player
-    readonly property real mediaHorizontalPadding: 18 * uiScale
-    readonly property real mediaVerticalPadding: 16 * uiScale
-    readonly property real mediaArtworkSize: 56 * uiScale
-    readonly property real mediaArtworkRadius: 8 * uiScale
+    readonly property real mediaArtworkSize: 76 * uiScale
+    readonly property real mediaArtworkRadius: 12 * uiScale
     readonly property real mediaFallbackIconSize: 22 * uiScale
     readonly property real mediaPlayerBadgeHeight: 14 * uiScale
     readonly property real mediaPlayerBadgeFontSize: 8 * uiScale
     readonly property real mediaContentSpacing: 12 * uiScale
     readonly property real mediaTitleFontSize: 15 * uiScale
-    readonly property real mediaArtistFontSize: 10 * uiScale
+    readonly property real mediaArtistFontSize: 12 * uiScale
     readonly property real mediaArtistTopMargin: 2 * uiScale
-    readonly property real mediaButtonSize: 24 * uiScale
-    readonly property real mediaPrimaryButtonSize: 30 * uiScale
-    readonly property real mediaControlHitSize: 38 * uiScale
-    readonly property real mediaButtonIconSize: 14 * uiScale
-    readonly property real mediaPrimaryIconSize: 16 * uiScale
-    readonly property real mediaButtonSpacing: 5 * uiScale
+    readonly property real mediaButtonSize: 30 * uiScale
+    readonly property real mediaPrimaryButtonSize: 36 * uiScale
+    readonly property real mediaControlHitSize: 40 * uiScale
+    readonly property real mediaButtonIconSize: 20 * uiScale
+    readonly property real mediaPrimaryIconSize: 18 * uiScale
+    readonly property real mediaButtonSpacing: 14 * uiScale
+    readonly property real mediaProgressTopMargin: 6 * uiScale
+    readonly property real mediaProgressHeight: 4 * uiScale
+    readonly property real mediaProgressHitHeight: 14 * uiScale
+    readonly property real mediaTimeFontSize: 10 * uiScale
+    readonly property real mediaControlsTopMargin: 6 * uiScale
+    readonly property real mediaTabHeight: mediaArtworkSize + mediaControlsTopMargin
+        + mediaControlHitSize + tabBottomPadding
     readonly property real mediaDisabledOpacity: 0.3
 
     // Wallpaper switcher

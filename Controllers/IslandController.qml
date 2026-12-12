@@ -134,7 +134,7 @@ Item {
     // Height of the current tab's content, below the tab row.
     readonly property real tabContentHeight: {
         switch (TabsService.currentTab) {
-        case "media": return Theme.mediaHeight - Theme.mediaVerticalPadding / 2
+        case "media": return Theme.mediaTabHeight
         case "battery": return Theme.batteryTabHeight
         case "sound": {
             const rows = BrightnessService.externalAvailable ? 4 : 3

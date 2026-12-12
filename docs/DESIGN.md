@@ -245,6 +245,7 @@ Each step is tested on the running shell and committed on its own.
      (`qs ipc call keepAwake toggle`), shown in the hover bar while active.
    - [x] Sound: volume, microphone, and brightness per monitor; sliders fill
      with the accent, also in the feedback notices.
+   - [x] Media: larger artwork, accent progress bar with seek, filled controls.
 6. [ ] Timer, then the game controller bridge.
 
 The interactive prototype these decisions came from is kept outside the

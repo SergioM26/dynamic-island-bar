@@ -146,8 +146,7 @@ FocusScope {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: -Theme.mediaVerticalPadding / 2
-            height: Theme.mediaHeight
+            height: Theme.mediaTabHeight
             host: root.host
             visible: opacity > 0
             opacity: TabsService.currentTab === "media" ? 1 : 0

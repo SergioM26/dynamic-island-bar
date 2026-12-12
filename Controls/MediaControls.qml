@@ -83,17 +83,17 @@ FocusScope {
         Repeater {
             model: [
                 {
-                    icon: Qt.resolvedUrl("../Assets/Icons/lucide/skip-back.svg"),
+                    icon: Qt.resolvedUrl("../Assets/Icons/media/backward.svg"),
                     enabled: root.hasPlayer && root.player.canGoPrevious
                 },
                 {
                     icon: root.hasPlayer && root.player.isPlaying
-                        ? Qt.resolvedUrl("../Assets/Icons/lucide/pause.svg")
-                        : Qt.resolvedUrl("../Assets/Icons/lucide/play.svg"),
+                        ? Qt.resolvedUrl("../Assets/Icons/media/pause-fill.svg")
+                        : Qt.resolvedUrl("../Assets/Icons/media/play.svg"),
                     enabled: root.hasPlayer && root.player.canTogglePlaying
                 },
                 {
-                    icon: Qt.resolvedUrl("../Assets/Icons/lucide/skip-forward.svg"),
+                    icon: Qt.resolvedUrl("../Assets/Icons/media/forward.svg"),
                     enabled: root.hasPlayer && root.player.canGoNext
                 }
             ]

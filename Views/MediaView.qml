@@ -33,14 +33,34 @@ FocusScope {
             mediaControls.forceActiveFocus()
     }
 
+    function formatTime(seconds: real): string {
+        const total = Math.max(0, Math.floor(seconds))
+        const minutes = Math.floor(total / 60)
+        const rest = total % 60
+        return minutes + ":" + (rest < 10 ? "0" : "") + rest
+    }
+
+    readonly property bool hasProgress: hasPlayer
+        && player.positionSupported && player.lengthSupported && player.length > 0
+    readonly property real progress: hasProgress
+        ? Math.max(0, Math.min(1, player.position / player.length)) : 0
+
+    // MPRIS does not stream the position; ask for it while it is shown.
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.host && MediaService.visible && root.hasPlayer
+            && root.player.isPlaying
+        onTriggered: root.player.positionChanged()
+    }
+
     Item {
         id: contentRow
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.leftMargin: Theme.mediaHorizontalPadding
-        anchors.rightMargin: Theme.mediaHorizontalPadding
-        anchors.topMargin: Theme.mediaVerticalPadding
+        anchors.leftMargin: Theme.tabsHorizontalPadding
+        anchors.rightMargin: Theme.tabsHorizontalPadding
         height: Theme.mediaArtworkSize
 
         Item {
@@ -100,14 +120,7 @@ FocusScope {
                 height: Theme.mediaPlayerBadgeHeight
                 radius: height / 2
                 color: "#cc000000"
-                opacity: artworkHover.hovered
-                    && MediaService.playerCount > 1 ? 1 : 0
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: Theme.contentTransitionDuration
-                    }
-                }
+                opacity: MediaService.playerCount > 1 ? 1 : 0
 
                 Text {
                     id: playerBadgeLabel
@@ -115,13 +128,14 @@ FocusScope {
                     text: (MediaService.selectedIndex + 1)
                         + "/" + MediaService.playerCount
                     color: Theme.primaryTextColor
-                    font.family: Theme.dataFontFamily
+                    font.family: Theme.displayFontFamily
                     font.pixelSize: Theme.mediaPlayerBadgeFontSize
+                    font.weight: Font.Medium
+                    font.features: { "tnum": 1 }
                 }
             }
 
             HoverHandler {
-                id: artworkHover
                 enabled: MediaService.playerCount > 1
                 cursorShape: Qt.PointingHandCursor
             }
@@ -132,25 +146,13 @@ FocusScope {
             }
         }
 
-        MediaControls {
-            id: mediaControls
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            width: implicitWidth
-            height: implicitHeight
-            player: root.player
-            onCancelRequested: MediaService.close()
-        }
-
         Item {
             id: details
             anchors.left: artworkFrame.right
             anchors.leftMargin: Theme.mediaContentSpacing
-            anchors.right: mediaControls.left
-            anchors.rightMargin: Theme.mediaContentSpacing
+            anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            height: title.implicitHeight + subtitleText.implicitHeight
-                + Theme.mediaArtistTopMargin
+            height: childrenRect.height
 
             MarqueeText {
                 id: title
@@ -176,12 +178,93 @@ FocusScope {
                 anchors.topMargin: Theme.mediaArtistTopMargin
                 text: root.subtitle
                 color: Theme.secondaryTextColor
-                fontFamily: Theme.bodyFontFamily
+                fontFamily: Theme.displayFontFamily
                 fontPixelSize: Theme.mediaArtistFontSize
                 animationEnabled: root.host && MediaService.visible
                 synchronizedProgress: root.marqueeProgress
             }
+
+            // Progress: click to seek when the player allows it.
+            Item {
+                id: progressBar
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: subtitleText.bottom
+                anchors.topMargin: Theme.mediaProgressTopMargin
+                height: Theme.mediaProgressHitHeight
+                opacity: root.hasProgress ? 1 : 0.4
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Theme.mediaProgressHeight
+                    radius: height / 2
+                    color: Theme.controlTrackColor
+
+                    Rectangle {
+                        width: parent.width * root.progress
+                        height: parent.height
+                        radius: parent.radius
+                        color: Theme.accentColor
+
+                        Behavior on width {
+                            enabled: !seekArea.pressed
+                            NumberAnimation { duration: 950 }
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: seekArea
+                    anchors.fill: parent
+                    enabled: root.hasProgress && root.player.canSeek
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: mouse => {
+                        root.player.position = root.player.length
+                            * Math.max(0, Math.min(1, mouse.x / width))
+                    }
+                }
+            }
+
+            Item {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: progressBar.bottom
+                height: elapsed.implicitHeight
+                visible: root.hasProgress
+
+                Text {
+                    id: elapsed
+                    anchors.left: parent.left
+                    text: root.formatTime(root.player?.position ?? 0)
+                    color: Theme.secondaryTextColor
+                    font.family: Theme.displayFontFamily
+                    font.pixelSize: Theme.mediaTimeFontSize
+                    font.features: { "tnum": 1 }
+                }
+
+                Text {
+                    anchors.right: parent.right
+                    text: root.formatTime(root.player?.length ?? 0)
+                    color: Theme.secondaryTextColor
+                    font.family: Theme.displayFontFamily
+                    font.pixelSize: Theme.mediaTimeFontSize
+                    font.features: { "tnum": 1 }
+                }
+            }
         }
+    }
+
+    MediaControls {
+        id: mediaControls
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: contentRow.bottom
+        anchors.topMargin: Theme.mediaControlsTopMargin
+        width: implicitWidth
+        height: implicitHeight
+        player: root.player
+        onCancelRequested: MediaService.close()
     }
 
     WheelHandler {
