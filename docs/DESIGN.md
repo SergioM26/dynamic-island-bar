@@ -266,7 +266,7 @@ Each step is tested on the running shell and committed on its own.
      devices, and new devices found while the tab is shown (pair, trust, and
      connect in one click). Devices that need a PIN or code confirmation
      must be paired once outside DIBAR, since it has no pairing agent.
-6. [ ] Mouse access to the launcher, clipboard, and wallpapers: a search
+6. [x] Mouse access to the launcher, clipboard, and wallpapers: a search
    icon in the hover bar opening the launcher, with Apps / Clipboard /
    Wallpapers inside it; the media bars stay in the hover bar (replacing the
    music icon) and open Media; `/` and `p` from the tabs.
@@ -281,7 +281,9 @@ Each step is tested on the running shell and committed on its own.
      shown.
    - [x] Media bars in the hover bar, in place of the music icon: amber and
      moving while playing, still and gray while paused, hidden with no player.
-   - [ ] `/` and `p` from the tabs.
+   - Dropped: `/` and `p` from the tabs. The global shortcuts (Super+R,
+     Super+Shift+V) already work with the tabs open, and the mouse path is
+     covered, so two tab-only keys would add little.
 7. [ ] Timer.
 8. [ ] Game controller bridge (later). Map it onto the keyboard model; avoid
    the Guide button, which Steam uses. A dedicated controller view is an
