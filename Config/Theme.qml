@@ -91,6 +91,12 @@ QtObject {
     readonly property real rowFocusInset: 6 * uiScale
     readonly property real soundRowSpacing: 2 * uiScale
     readonly property real soundRowHeight: sliderIconHitSize
+    // Sound & Display hero (current output) and output chooser.
+    readonly property real soundHeroHeight: 40 * uiScale
+    readonly property real soundBadgeSize: 36 * uiScale
+    readonly property real soundHeroFontSize: 26 * uiScale
+    readonly property real soundOutputHeight: 30 * uiScale
+    readonly property real soundSectionSpacing: 10 * uiScale
     readonly property real batteryTabHeight: batteryChargeHeight + segmentHeight
         + settingRowHeight + tabSectionSpacing * 2 + tabBottomPadding
     readonly property real wallpaperWidth: 480 * uiScale

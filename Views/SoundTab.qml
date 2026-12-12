@@ -5,10 +5,13 @@ import "../Components"
 import "../Config"
 import "../Services"
 
-// Sound tab: output volume, microphone, and brightness for each monitor.
+// Sound & Display tab: the current audio output as the hero (name, kind,
+// volume), a choice of outputs when there are several, then the sliders for
+// output volume, microphone, and brightness for each monitor.
 // Clicking a speaker or microphone icon mutes it. Keyboard: Up/Down, Tab, or
 // j/k move between rows, Left/Right or h/l adjust, Space or M mutes the
-// focused row, which is highlighted once the keyboard is used.
+// focused row, which is highlighted once the keyboard is used; o switches to
+// the next audio output.
 FocusScope {
     id: root
 
@@ -116,6 +119,9 @@ FocusScope {
             if (row.toggleMute)
                 row.toggleMute()
             break
+        case Qt.Key_O:
+            VolumeService.selectOutputOffset(1)
+            break
         default:
             handled = false
         }
@@ -126,8 +132,155 @@ FocusScope {
         }
     }
 
+    readonly property var output: VolumeService.defaultSink
+    readonly property bool chooserShown: VolumeService.outputIds.length > 1
+
+    // The current output: icon badge, name and kind, and the volume.
+    Item {
+        id: hero
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Theme.tabsHorizontalPadding
+        anchors.rightMargin: Theme.tabsHorizontalPadding
+        anchors.top: parent.top
+        height: Theme.soundHeroHeight
+
+        Rectangle {
+            id: badge
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: Theme.soundBadgeSize
+            height: width
+            radius: width / 2
+            color: Qt.alpha(Theme.accentColor, 0.16)
+
+            ColorizedIcon {
+                anchors.centerIn: parent
+                width: Theme.barIconSize + 2 * Theme.uiScale
+                height: width
+                source: Qt.resolvedUrl("../Assets/Icons/status/"
+                    + VolumeService.outputIcon(root.output) + ".svg")
+                color: Theme.accentColor
+            }
+        }
+
+        Column {
+            anchors.left: badge.right
+            anchors.leftMargin: 12 * Theme.uiScale
+            anchors.right: volumeText.left
+            anchors.rightMargin: 12 * Theme.uiScale
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 1 * Theme.uiScale
+
+            Text {
+                width: parent.width
+                text: VolumeService.outputName(root.output) || "No output"
+                color: Theme.primaryTextColor
+                font.family: Theme.displayFontFamily
+                font.pixelSize: Theme.tabTitleFontSize
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+            }
+
+            Text {
+                width: parent.width
+                text: root.output ? VolumeService.outputDetail(root.output) : ""
+                color: Theme.secondaryTextColor
+                font.family: Theme.displayFontFamily
+                font.pixelSize: Theme.tabCaptionFontSize
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+        }
+
+        Text {
+            id: volumeText
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            text: VolumeService.muted ? "Muted" : Math.round(VolumeService.volume * 100) + "%"
+            color: VolumeService.muted ? Theme.secondaryTextColor
+                : VolumeService.volume > 1 ? Theme.alertColor : Theme.primaryTextColor
+            font.family: Theme.displayFontFamily
+            font.pixelSize: VolumeService.muted ? Theme.tabTitleFontSize : Theme.soundHeroFontSize
+            font.weight: Font.DemiBold
+            font.features: { "tnum": 1 }
+        }
+    }
+
+    // One button per output; the current one in the accent color.
+    Row {
+        id: chooser
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Theme.tabsHorizontalPadding
+        anchors.rightMargin: Theme.tabsHorizontalPadding
+        anchors.top: hero.bottom
+        anchors.topMargin: Theme.soundSectionSpacing
+        height: root.chooserShown ? Theme.soundOutputHeight : 0
+        visible: root.chooserShown
+        spacing: Theme.timerChipSpacing
+
+        Repeater {
+            model: VolumeService.outputIds
+
+            MouseArea {
+                id: outputButton
+                required property int modelData
+                readonly property var node: VolumeService.outputFor(outputButton.modelData)
+                readonly property bool current: (root.output?.id ?? -1) === outputButton.modelData
+
+                width: (chooser.width - chooser.spacing * (VolumeService.outputIds.length - 1))
+                    / VolumeService.outputIds.length
+                height: Theme.soundOutputHeight
+                hoverEnabled: true
+                cursorShape: outputButton.current ? Qt.ArrowCursor : Qt.PointingHandCursor
+                onClicked: VolumeService.setOutput(outputButton.modelData)
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: outputButton.current ? Theme.segmentSelectionColor
+                        : outputButton.containsMouse ? Theme.barButtonHoverColor
+                        : Theme.segmentTrackColor
+                }
+
+                Row {
+                    anchors.centerIn: parent
+                    width: Math.min(implicitWidth, parent.width - 16 * Theme.uiScale)
+                    spacing: 6 * Theme.uiScale
+
+                    ColorizedIcon {
+                        id: outputIcon
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Theme.barIconSize - 1 * Theme.uiScale
+                        height: width
+                        source: Qt.resolvedUrl("../Assets/Icons/status/"
+                            + VolumeService.outputIcon(outputButton.node) + ".svg")
+                        color: outputButton.current ? Theme.accentColor : Theme.statusIconColor
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth,
+                            outputButton.width - 16 * Theme.uiScale - outputIcon.width - 6 * Theme.uiScale)
+                        text: VolumeService.outputName(outputButton.node)
+                        color: outputButton.current ? Theme.primaryTextColor : Theme.secondaryTextColor
+                        font.family: Theme.displayFontFamily
+                        font.pixelSize: Theme.tabCaptionFontSize
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+    }
+
     Column {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: chooser.bottom
+        // The chooser's own top margin already separates it when hidden.
+        anchors.topMargin: root.chooserShown ? Theme.soundSectionSpacing : 0
         anchors.leftMargin: Theme.tabsHorizontalPadding
         anchors.rightMargin: Theme.tabsHorizontalPadding
         spacing: Theme.soundRowSpacing

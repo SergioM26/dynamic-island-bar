@@ -141,7 +141,7 @@ Seven views share a tab row in their header. Each tab has a number:
 | --- | --- | --- |
 | 1 | Media | Artwork, title, artist, progress, controls |
 | 2 | Calendar | Month grid, today in the accent color |
-| 3 | Sound & Display | Output volume, microphone, brightness per monitor; its tab icon is a set of sliders, while the hover bar keeps the volume icon (it shows mute) as the way in |
+| 3 | Sound & Display | The current audio output as the hero (name, kind, volume) with a chooser to switch outputs, then output volume, microphone, brightness per monitor; its tab icon is a set of sliders, while the hover bar keeps the volume icon (it shows mute) as the way in |
 | 4 | Wi-Fi | Connected network, radio switch, network list with password entry |
 | 5 | Bluetooth | Connected device, radio switch, paired device list |
 | 6 | Battery | Charge, time remaining, power profile selector, keep awake |
@@ -149,6 +149,10 @@ Seven views share a tab row in their header. Each tab has a number:
 
 Details:
 
+- **Audio output:** outputs get short names (Built-in audio, the monitor's
+  name for HDMI, the device name for Bluetooth and USB) and an icon. The
+  chooser shows only with more than one output; `o` switches to the next.
+  The list holds node ids, since Bluetooth outputs disappear on disconnect.
 - **Sound:** clicking the speaker or microphone icon next to its slider mutes
   it; the slider dims while muted. There is no separate mute button.
   Volume can go past 100% (`Settings.maximumVolume`): a tick marks 100%, and

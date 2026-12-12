@@ -141,7 +141,10 @@ Item {
         case "bluetooth": return Theme.connectionTabHeight
         case "sound": {
             const rows = BrightnessService.externalAvailable ? 4 : 3
-            return rows * Theme.soundRowHeight
+            return Theme.soundHeroHeight + Theme.soundSectionSpacing
+                + (VolumeService.outputIds.length > 1
+                    ? Theme.soundOutputHeight + Theme.soundSectionSpacing : 0)
+                + rows * Theme.soundRowHeight
                 + (rows - 1) * Theme.soundRowSpacing + Theme.tabBottomPadding
         }
         default: return Theme.connectionTabHeight
