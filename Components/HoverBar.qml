@@ -184,9 +184,13 @@ Item {
                 onActivated: TabsService.show("wifi")
             }
 
+            // Always shown, like Wi-Fi: off, on, or connected.
             BarButton {
-                visible: StatusService.bluetoothDevice !== null
-                icon: bar.iconPath("bluetooth-connected")
+                visible: StatusService.bluetoothAvailable
+                icon: bar.iconPath(!StatusService.bluetoothEnabled ? "bluetooth-off"
+                    : StatusService.bluetoothDevice ? "bluetooth-connected" : "bluetooth")
+                color: StatusService.bluetoothEnabled
+                    ? Theme.statusIconColor : Theme.disabledIconColor
                 onActivated: TabsService.show("bluetooth")
             }
 

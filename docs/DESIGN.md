@@ -98,7 +98,7 @@ opens its own view:
 | Clock and date | Open Calendar | |
 | Media icon | Open Media | |
 | Volume icon | Open Sound | Right click toggles mute |
-| Network icons | Open Connections | Wi-Fi (or Ethernet) shows signal or disconnected; a Bluetooth icon appears only while a device is connected |
+| Network icons | Open Connections | Wi-Fi (or Ethernet) shows signal or disconnected; Bluetooth is always shown as off, on, or connected, like Wi-Fi, so its tab is one click away |
 | Battery icon | Open Battery | Shows the percentage, the profile icon when not Balanced, and a keep-awake icon when idle is disabled |
 | ⏻ | Open Session | |
 
@@ -135,7 +135,7 @@ Six views share a tab row in their header. Each tab has a number:
 | --- | --- | --- |
 | 1 | Media | Artwork, title, artist, progress, controls |
 | 2 | Calendar | Month grid, today in the accent color |
-| 3 | Sound and brightness | Output volume, microphone, brightness per monitor |
+| 3 | Sound & Display | Output volume, microphone, brightness per monitor; its tab icon is a set of sliders, while the hover bar keeps the volume icon (it shows mute) as the way in |
 | 4 | Wi-Fi | Connected network, radio switch, network list with password entry |
 | 5 | Bluetooth | Connected device, radio switch, paired device list |
 | 6 | Battery | Charge, time remaining, power profile selector, keep awake |

@@ -15,7 +15,7 @@ Singleton {
     readonly property var tabs: [
         { id: "media", title: "Media", icon: "music" },
         { id: "calendar", title: "Calendar", icon: "calendar" },
-        { id: "sound", title: "Sound", icon: "volume-2" },
+        { id: "sound", title: "Sound & Display", icon: "sliders" },
         { id: "wifi", title: "Wi-Fi", icon: "wifi" },
         { id: "bluetooth", title: "Bluetooth", icon: "bluetooth" },
         { id: "battery", title: "Battery", icon: "battery-full" }

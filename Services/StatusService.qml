@@ -64,4 +64,6 @@ Singleton {
 
     readonly property var bluetoothDevice: Bluetooth.devices.values.find(
         device => device.connected) ?? null
+    readonly property bool bluetoothAvailable: Bluetooth.defaultAdapter !== null
+    readonly property bool bluetoothEnabled: Bluetooth.defaultAdapter?.enabled ?? false
 }
