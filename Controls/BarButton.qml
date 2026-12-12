@@ -11,6 +11,9 @@ MouseArea {
     property color color: Theme.statusIconColor
     property url secondaryIcon: ""
     property color secondaryColor: Theme.statusIconColor
+    // Shows the moving media bars in place of the icon.
+    property bool mediaBars: false
+    property bool barsMoving: true
 
     // Left click.
     signal activated()
@@ -47,9 +50,17 @@ MouseArea {
 
         ColorizedIcon {
             anchors.verticalCenter: parent.verticalCenter
+            visible: !button.mediaBars
             width: Theme.barIconSize
             height: Theme.barIconSize
             source: button.icon
+            color: button.color
+        }
+
+        MediaBars {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: button.mediaBars
+            running: visible && button.barsMoving
             color: button.color
         }
 

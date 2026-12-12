@@ -178,9 +178,13 @@ Item {
             spacing: 0
 
             BarButton {
-                visible: StatusService.activity === "media"
-                icon: bar.iconPath("music")
-                color: Theme.accentColor
+                // The same moving bars as the resting island, so music
+                // playing reads the same in both. Paused, they stay still
+                // and gray, so Media is still one click away.
+                visible: Settings.enableMediaPlayer && MediaService.playerCount > 0
+                mediaBars: true
+                barsMoving: StatusService.mediaPlaying
+                color: StatusService.mediaPlaying ? Theme.accentColor : Theme.statusIconColor
                 onActivated: MediaService.show()
             }
 

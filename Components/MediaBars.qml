@@ -15,11 +15,12 @@ Row {
     height: maximumHeight
 
     Repeater {
-        model: [0, 280, 140]
+        // Start delay of each bar, and its height when still (paused).
+        model: [{ delay: 0, still: 0.55 }, { delay: 280, still: 1 }, { delay: 140, still: 0.4 }]
 
         Rectangle {
             id: bar
-            required property int modelData
+            required property var modelData
 
             anchors.verticalCenter: parent.verticalCenter
             width: bars.barWidth
@@ -27,12 +28,20 @@ Row {
             radius: width / 2
             color: bars.color
 
+            // Still bars keep a fixed shape instead of freezing mid-motion.
+            Binding on height {
+                when: !bars.running
+                value: bars.minimumHeight
+                    + (bars.maximumHeight - bars.minimumHeight) * bar.modelData.still
+                restoreMode: Binding.RestoreNone
+            }
+
             SequentialAnimation on height {
                 running: bars.running && !Settings.reduceMotion
                 loops: Animation.Infinite
                 alwaysRunToEnd: false
 
-                PauseAnimation { duration: bar.modelData }
+                PauseAnimation { duration: bar.modelData.delay }
                 NumberAnimation {
                     to: bars.maximumHeight
                     duration: 420

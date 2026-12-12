@@ -279,7 +279,8 @@ Each step is tested on the running shell and committed on its own.
      entries, Enter copies, Esc / h / Space go back. The selected entry is
      loaded ahead, and images are decoded off the UI thread at the size
      shown.
-   - [ ] Media bars in the hover bar.
+   - [x] Media bars in the hover bar, in place of the music icon: amber and
+     moving while playing, still and gray while paused, hidden with no player.
    - [ ] `/` and `p` from the tabs.
 7. [ ] Timer.
 8. [ ] Game controller bridge (later). Map it onto the keyboard model; avoid
