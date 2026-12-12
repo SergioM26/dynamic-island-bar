@@ -148,7 +148,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 1 * Theme.uiScale
-                text: TimeService.now.toLocaleDateString(Qt.locale(), "ddd d MMM")
+                text: TimeService.now.toLocaleDateString(TimeService.locale, "ddd d MMM")
                 color: Theme.secondaryTextColor
                 font.family: Theme.displayFontFamily
                 font.pixelSize: Theme.barTextFontSize

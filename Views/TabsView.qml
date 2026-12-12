@@ -27,6 +27,8 @@ FocusScope {
             batteryTab.takeFocus()
         else if (TabsService.currentTab === "sound")
             soundTab.takeFocus()
+        else if (TabsService.currentTab === "calendar")
+            calendarTab.takeFocus()
         else
             keySink.forceActiveFocus()
     }
@@ -167,6 +169,17 @@ FocusScope {
             }
         }
 
+        CalendarTab {
+            id: calendarTab
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: TabsService.currentTab === "calendar" ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.contentTransitionDuration }
+            }
+        }
+
         SoundTab {
             id: soundTab
             anchors.fill: parent
@@ -182,7 +195,7 @@ FocusScope {
         Text {
             anchors.centerIn: parent
             visible: opacity > 0
-            opacity: ["calendar", "connections"].includes(TabsService.currentTab) ? 1 : 0
+            opacity: TabsService.currentTab === "connections" ? 1 : 0
             text: "Coming soon"
             color: Theme.secondaryTextColor
             font.family: Theme.displayFontFamily

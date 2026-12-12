@@ -50,6 +50,21 @@ QtObject {
     readonly property real switchWidth: 38 * uiScale
     readonly property real switchHeight: 22 * uiScale
     readonly property real focusRingWidth: 1.5 * uiScale
+    readonly property real calendarHeroWidth: 112 * uiScale
+    readonly property real calendarHeroTopMargin: 2 * uiScale
+    readonly property real calendarHeroFontSize: 46 * uiScale
+    readonly property real calendarHeaderHeight: 26 * uiScale
+    readonly property real calendarNavSize: 24 * uiScale
+    readonly property real calendarNavIconSize: 13 * uiScale
+    readonly property real calendarNavInset: 6 * uiScale
+    readonly property real calendarWeekdayHeight: 20 * uiScale
+    readonly property real calendarCellWidth:
+        (tabsWidth - tabsHorizontalPadding * 2 - calendarHeroWidth + calendarNavInset) / 7
+    readonly property real calendarCellHeight: 26 * uiScale
+    readonly property real calendarTodaySize: 22 * uiScale
+    readonly property real calendarDayFontSize: 12 * uiScale
+    readonly property real calendarTabHeight: calendarHeaderHeight + calendarWeekdayHeight
+        + calendarCellHeight * 6 + tabBottomPadding / 2
     readonly property real rowFocusInset: 6 * uiScale
     readonly property real soundRowSpacing: 2 * uiScale
     readonly property real soundRowHeight: sliderIconHitSize

@@ -246,6 +246,8 @@ Each step is tested on the running shell and committed on its own.
    - [x] Sound: volume, microphone, and brightness per monitor; sliders fill
      with the accent, also in the feedback notices.
    - [x] Media: larger artwork, accent progress bar with seek, filled controls.
+   - [x] Calendar: today as the hero (weekday, large day, ISO week) beside the
+     month grid. Dates are in English whatever the system locale.
 6. [ ] Timer, then the game controller bridge.
 
 The interactive prototype these decisions came from is kept outside the

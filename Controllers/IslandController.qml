@@ -136,6 +136,7 @@ Item {
         switch (TabsService.currentTab) {
         case "media": return Theme.mediaTabHeight
         case "battery": return Theme.batteryTabHeight
+        case "calendar": return Theme.calendarTabHeight
         case "sound": {
             const rows = BrightnessService.externalAvailable ? 4 : 3
             return rows * Theme.soundRowHeight
