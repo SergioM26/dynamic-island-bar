@@ -31,6 +31,8 @@ FocusScope {
             calendarTab.takeFocus()
         else if (TabsService.currentTab === "wifi")
             wifiTab.takeFocus()
+        else if (TabsService.currentTab === "bluetooth")
+            bluetoothTab.takeFocus()
         else
             keySink.forceActiveFocus()
     }
@@ -183,6 +185,18 @@ FocusScope {
             }
         }
 
+        BluetoothTab {
+            id: bluetoothTab
+            anchors.fill: parent
+            active: root.host && TabsService.visible && TabsService.currentTab === "bluetooth"
+            visible: opacity > 0
+            opacity: TabsService.currentTab === "bluetooth" ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.contentTransitionDuration }
+            }
+        }
+
         CalendarTab {
             id: calendarTab
             anchors.fill: parent
@@ -205,20 +219,6 @@ FocusScope {
             }
         }
 
-        // Tabs not built yet.
-        Text {
-            anchors.centerIn: parent
-            visible: opacity > 0
-            opacity: TabsService.currentTab === "bluetooth" ? 1 : 0
-            text: "Coming soon"
-            color: Theme.secondaryTextColor
-            font.family: Theme.displayFontFamily
-            font.pixelSize: Theme.barTextFontSize
-
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.contentTransitionDuration }
-            }
-        }
     }
 
     // Views are created on first use, after their open signal; catch up here.

@@ -154,6 +154,10 @@ Details:
   a sign-in page. Scanning runs only while the tab is shown, and the list is
   a snapshot refreshed every few seconds and frozen while typing a password,
   so rows do not move under the pointer. Hidden networks are not supported.
+- **Lists of networks and devices** hold names or addresses, never the
+  objects: networks and unpaired devices are deleted when scanning stops, and
+  a list model holding a deleted object crashes Quickshell. Rows look their
+  object up and disappear if it is gone.
 - **Battery:** the power profile is a three-way segmented control (Power Saver,
   Balanced, Performance), one click to change. Below it, a **Keep awake**
   toggle disables idle (screen dimming, lock, and suspend) until turned off,
@@ -245,7 +249,7 @@ Each step is tested on the running shell and committed on its own.
 3. [x] Accent token and the rest presentation with one state and one activity
    slot.
 4. [x] Hover bar.
-5. [ ] Tabbed views, starting with those that already have services (Media,
+5. [x] Tabbed views, starting with those that already have services (Media,
    Sound, Battery), then Calendar and Connections.
    - [x] Tab frame, keyboard, and hover-bar clicks; Media moved into it.
    - [x] Battery: charge and time left, profile segmented control, keep awake
@@ -256,7 +260,18 @@ Each step is tested on the running shell and committed on its own.
    - [x] Calendar: today as the hero (weekday, large day, ISO week) beside the
      month grid. Dates are in English whatever the system locale.
    - [x] Wi-Fi as its own tab (Connections split into Wi-Fi and Bluetooth).
-6. [ ] Timer, then the game controller bridge.
+   - [x] Bluetooth: connected device as the hero with its battery, paired
+     devices, and new devices found while the tab is shown (pair, trust, and
+     connect in one click). Devices that need a PIN or code confirmation
+     must be paired once outside DIBAR, since it has no pairing agent.
+6. [ ] Mouse access to the launcher, clipboard, and wallpapers: a search
+   icon in the hover bar opening the launcher, with Apps / Clipboard /
+   Wallpapers inside it; the media bars stay in the hover bar (replacing the
+   music icon) and open Media; `/` and `p` from the tabs.
+7. [ ] Timer.
+8. [ ] Game controller bridge (later). Map it onto the keyboard model; avoid
+   the Guide button, which Steam uses. A dedicated controller view is an
+   open idea if the mapping feels limited.
 
 The interactive prototype these decisions came from is kept outside the
 repository.

@@ -37,7 +37,6 @@ QtObject {
     readonly property real tabButtonSpacing: 2 * uiScale
     readonly property real tabIconSize: 15 * uiScale
     readonly property real tabTitleFontSize: 13 * uiScale
-    readonly property real tabPlaceholderHeight: 72 * uiScale
     readonly property real tabSectionSpacing: 14 * uiScale
     readonly property real tabCaptionFontSize: 11 * uiScale
     readonly property real tabBottomPadding: 18 * uiScale
@@ -72,6 +71,7 @@ QtObject {
     readonly property real connectionRowHeight: 34 * uiScale
     readonly property real connectionPasswordHeight: 40 * uiScale
     readonly property int connectionVisibleRows: 5
+    readonly property real connectionSectionHeight: 26 * uiScale
     readonly property real connectionTabHeight: connectionHeroHeight + connectionListTopMargin
         + connectionRowHeight * connectionVisibleRows + tabBottomPadding / 2
     readonly property real rowFocusInset: 6 * uiScale

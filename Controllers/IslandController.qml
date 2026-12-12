@@ -137,13 +137,14 @@ Item {
         case "media": return Theme.mediaTabHeight
         case "battery": return Theme.batteryTabHeight
         case "calendar": return Theme.calendarTabHeight
-        case "wifi": return Theme.connectionTabHeight
+        case "wifi":
+        case "bluetooth": return Theme.connectionTabHeight
         case "sound": {
             const rows = BrightnessService.externalAvailable ? 4 : 3
             return rows * Theme.soundRowHeight
                 + (rows - 1) * Theme.soundRowSpacing + Theme.tabBottomPadding
         }
-        default: return Theme.tabPlaceholderHeight
+        default: return Theme.connectionTabHeight
         }
     }
 

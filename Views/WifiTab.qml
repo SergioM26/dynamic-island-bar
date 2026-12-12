@@ -26,7 +26,8 @@ FocusScope {
     property int focusIndex: 0
     property bool keyboardUsed: false
     // The network asking for a password, if any.
-    property var passwordNetwork: null
+    // Name of the network asking for a password, if any.
+    property string passwordName: ""
     // Network name to error message, cleared on the next attempt.
     property var errors: ({})
     // The network last given a new password; forgotten again if it fails.
@@ -48,26 +49,35 @@ FocusScope {
     // signal change: rebuilding it recreates the rows, which would move them
     // under the pointer and clear a password being typed. It is frozen while
     // a password is asked. Signal icons in the rows still update live.
-    property var networks: []
+    // The list holds network names, not networks: networks are deleted when
+    // they drop out of a scan, and a list model holding a deleted object
+    // crashes Quickshell when it creates a row. Each row looks its network up.
+    property var networkKeys: []
+    readonly property var networks: networkKeys.map(key => root.networkFor(key))
+
+    function networkFor(name: string): var {
+        return root.device?.networks.values.find(network => network?.name === name) ?? null
+    }
 
     function refreshNetworks(): void {
-        if (root.passwordNetwork !== null)
+        if (root.passwordName !== "")
             return
 
         const focusedName = root.focusIndex > 0
-            ? root.networks[root.focusIndex - 1]?.name ?? "" : ""
+            ? root.networkKeys[root.focusIndex - 1] ?? "" : ""
         const next = !root.device || !root.enabled ? [] : root.device.networks.values
-            .filter(network => !network.connected && network.name.length > 0)
+            .filter(network => network && !network.connected && network.name.length > 0)
             .sort((a, b) => (b.known - a.known) || (b.signalStrength - a.signalStrength))
+            .map(network => network.name)
 
-        const same = next.length === root.networks.length
-            && next.every((network, index) => network === root.networks[index])
+        const same = next.length === root.networkKeys.length
+            && next.every((key, index) => key === root.networkKeys[index])
         if (same)
             return
 
-        root.networks = next
+        root.networkKeys = next
         if (focusedName.length > 0) {
-            const index = next.findIndex(network => network.name === focusedName)
+            const index = next.indexOf(focusedName)
             root.focusIndex = index >= 0 ? index + 1 : Math.min(root.focusIndex, next.length)
         }
     }
@@ -82,7 +92,7 @@ FocusScope {
 
     onEnabledChanged: refreshNetworks()
     onCurrentChanged: refreshNetworks()
-    onPasswordNetworkChanged: refreshNetworks()
+    onPasswordNameChanged: refreshNetworks()
 
     function iconPath(name: string): url {
         return Qt.resolvedUrl("../Assets/Icons/status/" + name + ".svg")
@@ -107,20 +117,22 @@ FocusScope {
     }
 
     function activate(network: var): void {
+        if (!network)
+            return
         root.setError(network.name, "")
         if (network.known || !root.secured(network)) {
-            root.passwordNetwork = null
+            root.passwordName = ""
             network.connect()
         } else {
             root.revealPassword = false
-            root.passwordNetwork = network
+            root.passwordName = network.name
         }
     }
 
     function connectWithPassword(network: var, password: string): void {
-        root.passwordNetwork = null
+        root.passwordName = ""
         root.forceActiveFocus()
-        if (password.length === 0)
+        if (!network || password.length === 0)
             return
 
         root.setError(network.name, "")
@@ -140,7 +152,7 @@ FocusScope {
             network.forget()
             root.setError(network.name, "Wrong password")
             root.revealPassword = false
-            root.passwordNetwork = network
+            root.passwordName = network.name
             return
         }
 
@@ -201,7 +213,7 @@ FocusScope {
 
     function takeFocus(): void {
         root.keyboardUsed = false
-        root.passwordNetwork = null
+        root.passwordName = ""
         root.focusIndex = 0
         list.positionViewAtBeginning()
         root.forceActiveFocus()
@@ -228,7 +240,7 @@ FocusScope {
         case Qt.Key_Down:
         case Qt.Key_J:
         case Qt.Key_Tab:
-            root.focusIndex = Math.min(root.networks.length, root.focusIndex + 1)
+            root.focusIndex = Math.min(root.networkKeys.length, root.focusIndex + 1)
             break
         case Qt.Key_Space:
             Networking.wifiEnabled = !root.enabled
@@ -381,7 +393,7 @@ FocusScope {
         clip: true
         spacing: 0
         boundsBehavior: Flickable.StopAtBounds
-        model: root.networks
+        model: root.networkKeys
 
         Text {
             anchors.centerIn: parent
@@ -395,13 +407,14 @@ FocusScope {
 
         delegate: Item {
             id: networkRow
-            required property var modelData
+            required property string modelData
             required property int index
-            readonly property bool asking: root.passwordNetwork === modelData
+            readonly property var network: root.networkFor(modelData)
+            readonly property bool asking: root.passwordName === modelData
             readonly property bool focused: root.keyboardUsed && root.activeFocus
                 && root.focusIndex === index + 1
-            readonly property bool connecting: modelData.state === ConnectionState.Connecting
-            readonly property string error: root.errors[modelData.name] ?? ""
+            readonly property bool connecting: network?.state === ConnectionState.Connecting
+            readonly property string error: root.errors[modelData] ?? ""
 
             width: list.width
             height: Theme.connectionRowHeight + (asking ? Theme.connectionPasswordHeight : 0)
@@ -430,7 +443,7 @@ FocusScope {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     root.focusIndex = networkRow.index + 1
-                    root.activate(networkRow.modelData)
+                    root.activate(networkRow.network)
                 }
             }
 
@@ -440,7 +453,7 @@ FocusScope {
                 y: (Theme.connectionRowHeight - height) / 2
                 width: Theme.barIconSize
                 height: width
-                source: root.iconPath(root.signalIcon(networkRow.modelData.signalStrength))
+                source: root.iconPath(root.signalIcon((networkRow.network?.signalStrength ?? 0)))
                 color: Theme.statusIconColor
             }
 
@@ -451,7 +464,7 @@ FocusScope {
                 anchors.rightMargin: 8 * Theme.uiScale
                 y: (Theme.connectionRowHeight - height) / 2
                 elide: Text.ElideRight
-                text: networkRow.modelData.name
+                text: networkRow.modelData
                 color: Theme.primaryTextColor
                 font.family: Theme.displayFontFamily
                 font.pixelSize: Theme.barTextFontSize + 1 * Theme.uiScale
@@ -469,10 +482,10 @@ FocusScope {
                 Text {
                     id: forgetAction
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: networkRow.modelData.known && !networkRow.connecting
+                    visible: (networkRow.network?.known ?? false) && !networkRow.connecting
                         && (rowArea.containsMouse || forgetArea.containsMouse
-                            || root.forgetArmed === networkRow.modelData.name)
-                    text: root.forgetArmed === networkRow.modelData.name ? "Forget?" : "Forget"
+                            || root.forgetArmed === networkRow.modelData)
+                    text: root.forgetArmed === networkRow.modelData ? "Forget?" : "Forget"
                     color: forgetArea.containsMouse ? Theme.primaryTextColor : Theme.accentColor
                     font.family: Theme.displayFontFamily
                     font.pixelSize: Theme.tabCaptionFontSize
@@ -484,7 +497,7 @@ FocusScope {
                         anchors.margins: -4 * Theme.uiScale
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.forget(networkRow.modelData)
+                        onClicked: root.forget(networkRow.network)
                     }
                 }
 
@@ -493,7 +506,7 @@ FocusScope {
                     visible: text.length > 0 && !forgetAction.visible
                     text: networkRow.connecting ? "Connecting…"
                         : networkRow.error.length > 0 ? networkRow.error
-                        : networkRow.modelData.known ? "Saved" : ""
+                        : (networkRow.network?.known ?? false) ? "Saved" : ""
                     color: networkRow.connecting ? Theme.accentColor
                         : networkRow.error.length > 0 ? Theme.alertColor
                         : Theme.secondaryTextColor
@@ -504,7 +517,7 @@ FocusScope {
 
                 ColorizedIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: root.secured(networkRow.modelData) && !networkRow.modelData.known
+                    visible: (networkRow.network !== null && root.secured(networkRow.network)) && !(networkRow.network?.known ?? false)
                     width: Theme.tabCaptionFontSize + 1 * Theme.uiScale
                     height: width
                     source: root.iconPath("lock")
@@ -570,11 +583,11 @@ FocusScope {
                     clip: true
 
                     Keys.onReturnPressed: event => {
-                        root.connectWithPassword(networkRow.modelData, passwordInput.text)
+                        root.connectWithPassword(networkRow.network, passwordInput.text)
                         event.accepted = true
                     }
                     Keys.onEnterPressed: event => {
-                        root.connectWithPassword(networkRow.modelData, passwordInput.text)
+                        root.connectWithPassword(networkRow.network, passwordInput.text)
                         event.accepted = true
                     }
                     Keys.onPressed: event => {
@@ -584,7 +597,7 @@ FocusScope {
                         }
                     }
                     Keys.onEscapePressed: event => {
-                        root.passwordNetwork = null
+                        root.passwordName = ""
                         root.forceActiveFocus()
                         event.accepted = true
                     }
@@ -593,7 +606,7 @@ FocusScope {
                         visible: passwordInput.text.length === 0
                         text: networkRow.error.length > 0
                             ? networkRow.error + ", try again"
-                            : "Password for " + networkRow.modelData.name
+                            : "Password for " + networkRow.modelData
                         color: Theme.disabledIconColor
                         font: passwordInput.font
                     }
