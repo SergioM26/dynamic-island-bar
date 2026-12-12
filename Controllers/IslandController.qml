@@ -141,11 +141,16 @@ Item {
         case "bluetooth": return Theme.connectionTabHeight
         case "sound": {
             const rows = BrightnessService.externalAvailable ? 4 : 3
-            return Theme.soundHeroHeight + Theme.soundSectionSpacing
+            // Sound card: padding, hero, chooser, volume and microphone.
+            const card = Theme.soundCardPadding * 2 + Theme.soundHeroHeight
+                + Theme.soundSectionSpacing
                 + (VolumeService.outputIds.length > 1
                     ? Theme.soundOutputHeight + Theme.soundSectionSpacing : 0)
-                + rows * Theme.soundRowHeight
-                + (rows - 1) * Theme.soundRowSpacing + Theme.tabBottomPadding
+                + 2 * Theme.soundRowHeight + Theme.soundRowSpacing
+            // Display: its title and one row per screen.
+            const display = Theme.soundSectionSpacing + Theme.soundCaptionHeight
+                + (rows - 2) * Theme.soundRowHeight + (rows - 3) * Theme.soundRowSpacing
+            return card + display + Theme.tabBottomPadding
         }
         default: return Theme.connectionTabHeight
         }

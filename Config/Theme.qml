@@ -97,6 +97,12 @@ QtObject {
     readonly property real soundHeroFontSize: 26 * uiScale
     readonly property real soundOutputHeight: 30 * uiScale
     readonly property real soundSectionSpacing: 10 * uiScale
+    // The sound block: a faint card holding the output, chooser, volume, and
+    // microphone, apart from the display section below.
+    readonly property real soundCardPadding: 10 * uiScale
+    readonly property real soundCardRadius: 18 * uiScale
+    readonly property color soundCardColor: Qt.rgba(1, 1, 1, 0.045)
+    readonly property real soundCaptionHeight: 22 * uiScale
     readonly property real batteryTabHeight: batteryChargeHeight + segmentHeight
         + settingRowHeight + tabSectionSpacing * 2 + tabBottomPadding
     readonly property real wallpaperWidth: 480 * uiScale

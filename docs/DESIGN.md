@@ -151,7 +151,11 @@ Details:
 
 - **Audio output:** outputs get short names (Built-in audio, the monitor's
   name for HDMI, the device name for Bluetooth and USB) and an icon. The
-  chooser shows only with more than one output; `o` switches to the next.
+  chooser shows only with more than one output. From the keyboard it is the
+  row above the volume, where `h` / `l` switch the output; `o` switches to the
+  next one from any row. The sound controls (output, chooser, volume,
+  microphone) sit in one card, and Display (brightness) below it, so choosing
+  an output reads as a sound setting only.
   The list holds node ids, since Bluetooth outputs disappear on disconnect.
 - **Sound:** clicking the speaker or microphone icon next to its slider mutes
   it; the slider dims while muted. There is no separate mute button.

@@ -10,8 +10,9 @@ import "../Services"
 // output volume, microphone, and brightness for each monitor.
 // Clicking a speaker or microphone icon mutes it. Keyboard: Up/Down, Tab, or
 // j/k move between rows, Left/Right or h/l adjust, Space or M mutes the
-// focused row, which is highlighted once the keyboard is used; o switches to
-// the next audio output.
+// focused row, which is highlighted once the keyboard is used. The output
+// chooser is the row above the volume (focusIndex -1): h/l there switch the
+// output; o switches to the next output from any row.
 FocusScope {
     id: root
 
@@ -84,7 +85,7 @@ FocusScope {
 
     function takeFocus(): void {
         root.keyboardUsed = false
-        root.focusIndex = Math.min(root.focusIndex, root.rows.length - 1)
+        root.focusIndex = Math.max(root.firstIndex, Math.min(root.focusIndex, root.rows.length - 1))
         BrightnessService.refreshAll()
         root.forceActiveFocus()
     }
@@ -93,21 +94,28 @@ FocusScope {
         if (event.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))
             return
 
-        const row = root.rows[root.focusIndex]
+        const onChooser = root.focusIndex < 0
+        const row = onChooser ? null : root.rows[root.focusIndex]
         let handled = true
         switch (event.key) {
         case Qt.Key_Left:
         case Qt.Key_H:
-            row.set(Math.max(0, row.value() - row.step))
+            if (onChooser)
+                VolumeService.selectOutputOffset(-1)
+            else
+                row.set(Math.max(0, row.value() - row.step))
             break
         case Qt.Key_Right:
         case Qt.Key_L:
-            row.set(Math.min(1, row.value() + row.step))
+            if (onChooser)
+                VolumeService.selectOutputOffset(1)
+            else
+                row.set(Math.min(1, row.value() + row.step))
             break
         case Qt.Key_Up:
         case Qt.Key_K:
         case Qt.Key_Backtab:
-            root.focusIndex = Math.max(0, root.focusIndex - 1)
+            root.focusIndex = Math.max(root.firstIndex, root.focusIndex - 1)
             break
         case Qt.Key_Down:
         case Qt.Key_J:
@@ -116,7 +124,7 @@ FocusScope {
             break
         case Qt.Key_Space:
         case Qt.Key_M:
-            if (row.toggleMute)
+            if (row?.toggleMute)
                 row.toggleMute()
             break
         case Qt.Key_O:
@@ -134,6 +142,11 @@ FocusScope {
 
     readonly property var output: VolumeService.defaultSink
     readonly property bool chooserShown: VolumeService.outputIds.length > 1
+    // The chooser takes index -1 while it is shown.
+    readonly property int firstIndex: chooserShown ? -1 : 0
+    readonly property bool chooserFocused: root.keyboardUsed && root.activeFocus
+        && root.focusIndex < 0
+    onFirstIndexChanged: root.focusIndex = Math.max(root.firstIndex, root.focusIndex)
 
     // The current output: icon badge, name and kind, and the volume.
     Item {
@@ -143,6 +156,7 @@ FocusScope {
         anchors.leftMargin: Theme.tabsHorizontalPadding
         anchors.rightMargin: Theme.tabsHorizontalPadding
         anchors.top: parent.top
+        anchors.topMargin: Theme.soundCardPadding
         height: Theme.soundHeroHeight
 
         Rectangle {
@@ -199,7 +213,9 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             text: VolumeService.muted ? "Muted" : Math.round(VolumeService.volume * 100) + "%"
             color: VolumeService.muted ? Theme.secondaryTextColor
-                : VolumeService.volume > 1 ? Theme.alertColor : Theme.primaryTextColor
+                // Red only past 100% as shown: the volume can sit a hair above 1.
+                : Math.round(VolumeService.volume * 100) > 100 ? Theme.alertColor
+                : Theme.primaryTextColor
             font.family: Theme.displayFontFamily
             font.pixelSize: VolumeService.muted ? Theme.tabTitleFontSize : Theme.soundHeroFontSize
             font.weight: Font.DemiBold
@@ -219,6 +235,24 @@ FocusScope {
         height: root.chooserShown ? Theme.soundOutputHeight : 0
         visible: root.chooserShown
         spacing: Theme.timerChipSpacing
+
+        // Keyboard focus: a highlight around the whole chooser.
+        Rectangle {
+            parent: chooser.parent
+            x: chooser.x - Theme.rowFocusInset / 2
+            y: chooser.y - Theme.rowFocusInset / 2
+            z: -0.5
+            width: chooser.width + Theme.rowFocusInset
+            height: chooser.height + Theme.rowFocusInset
+            radius: height / 2
+            color: Theme.barButtonHoverColor
+            visible: root.chooserShown
+            opacity: root.chooserFocused ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.pressDuration }
+            }
+        }
 
         Repeater {
             model: VolumeService.outputIds
@@ -275,7 +309,24 @@ FocusScope {
         }
     }
 
+    // Sound: the output, its chooser, volume and microphone, in one block,
+    // so choosing an output reads as a sound setting only.
+    Rectangle {
+        id: soundCard
+        z: -1
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Theme.tabsHorizontalPadding - Theme.soundCardPadding
+        anchors.rightMargin: Theme.tabsHorizontalPadding - Theme.soundCardPadding
+        anchors.top: parent.top
+        height: soundRows.y + soundRows.height + Theme.soundCardPadding
+        radius: Theme.soundCardRadius
+        color: Theme.soundCardColor
+    }
+
     Column {
+        id: soundRows
+        property int indexOffset: 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: chooser.bottom
@@ -286,72 +337,110 @@ FocusScope {
         spacing: Theme.soundRowSpacing
 
         Repeater {
-            model: root.rows
+            model: root.rows.slice(0, 2)
+            delegate: rowDelegate
+        }
+    }
 
-            Column {
-                id: soundRow
-                required property var modelData
-                required property int index
+    // Display: brightness for each screen.
+    Text {
+        id: displayTitle
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.tabsHorizontalPadding
+        anchors.top: soundCard.bottom
+        anchors.topMargin: Theme.soundSectionSpacing
+        height: Theme.soundCaptionHeight
+        verticalAlignment: Text.AlignVCenter
+        text: "Display"
+        color: Theme.secondaryTextColor
+        font.family: Theme.displayFontFamily
+        font.pixelSize: Theme.tabCaptionFontSize
+        font.weight: Font.DemiBold
+    }
 
+    Column {
+        property int indexOffset: 2
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: displayTitle.bottom
+        anchors.leftMargin: Theme.tabsHorizontalPadding
+        anchors.rightMargin: Theme.tabsHorizontalPadding
+        spacing: Theme.soundRowSpacing
+
+        Repeater {
+            model: root.rows.slice(2)
+            delegate: rowDelegate
+        }
+    }
+
+    Component {
+        id: rowDelegate
+
+        Column {
+            id: soundRow
+            required property var modelData
+            required property int index
+            // Index in root.rows: the section's offset plus the position.
+            readonly property int rowIndex: index + (parent?.indexOffset ?? 0)
+
+            width: parent.width
+            spacing: 0
+
+            Item {
+                id: rowItem
+                readonly property bool focused: root.keyboardUsed && root.activeFocus
+                    && root.focusIndex === soundRow.rowIndex
                 width: parent.width
-                spacing: 0
+                height: Theme.sliderIconHitSize
 
-                Item {
-                    id: rowItem
-                    readonly property bool focused: root.keyboardUsed && root.activeFocus
-                        && root.focusIndex === soundRow.index
-                    width: parent.width
-                    height: Theme.sliderIconHitSize
+                // Keyboard focus: the whole row is highlighted.
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.leftMargin: -Theme.rowFocusInset
+                    anchors.rightMargin: -Theme.rowFocusInset
+                    radius: Theme.barButtonRadius
+                    color: Theme.barButtonHoverColor
+                    opacity: rowItem.focused ? 1 : 0
 
-                    // Keyboard focus: the whole row is highlighted.
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.leftMargin: -Theme.rowFocusInset
-                        anchors.rightMargin: -Theme.rowFocusInset
-                        radius: Theme.barButtonRadius
-                        color: Theme.barButtonHoverColor
-                        opacity: rowItem.focused ? 1 : 0
-
-                        Behavior on opacity {
-                            NumberAnimation { duration: Theme.pressDuration }
-                        }
+                    Behavior on opacity {
+                        NumberAnimation { duration: Theme.pressDuration }
                     }
+                }
 
-                    SystemSlider {
-                        anchors.left: parent.left
-                        anchors.right: valueText.left
-                        anchors.rightMargin: Theme.sliderValueSpacing * 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        value: soundRow.modelData.value()
-                        muted: soundRow.modelData.muted()
-                        boostStart: soundRow.modelData.boost ?? 1
-                        wheelStep: soundRow.modelData.step ?? 0.05
-                        iconInteractive: soundRow.modelData.toggleMute !== null
-                        iconSource: soundRow.modelData.icon()
-                        mutedIconSource: soundRow.modelData.mutedIcon
-                        iconColor: rowItem.focused ? Theme.primaryTextColor
-                            : Theme.statusIconColor
-                        onValueModified: value => {
-                            root.focusIndex = soundRow.index
-                            soundRow.modelData.set(value)
-                        }
-                        onMuteToggled: soundRow.modelData.toggleMute()
+                SystemSlider {
+                    anchors.left: parent.left
+                    anchors.right: valueText.left
+                    anchors.rightMargin: Theme.sliderValueSpacing * 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    value: soundRow.modelData.value()
+                    muted: soundRow.modelData.muted()
+                    boostStart: soundRow.modelData.boost ?? 1
+                    wheelStep: soundRow.modelData.step ?? 0.05
+                    iconInteractive: soundRow.modelData.toggleMute !== null
+                    iconSource: soundRow.modelData.icon()
+                    mutedIconSource: soundRow.modelData.mutedIcon
+                    iconColor: rowItem.focused ? Theme.primaryTextColor
+                        : Theme.statusIconColor
+                    onValueModified: value => {
+                        root.focusIndex = soundRow.rowIndex
+                        soundRow.modelData.set(value)
                     }
+                    onMuteToggled: soundRow.modelData.toggleMute()
+                }
 
-                    Text {
-                        id: valueText
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Theme.sliderValueWidth
-                        horizontalAlignment: Text.AlignRight
-                        text: Math.round(soundRow.modelData.percent() * 100) + "%"
-                        color: soundRow.modelData.muted()
-                            ? Theme.secondaryTextColor : Theme.primaryTextColor
-                        font.family: Theme.displayFontFamily
-                        font.pixelSize: Theme.barTextFontSize
-                        font.weight: Font.Medium
-                        font.features: { "tnum": 1 }
-                    }
+                Text {
+                    id: valueText
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.sliderValueWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: Math.round(soundRow.modelData.percent() * 100) + "%"
+                    color: soundRow.modelData.muted()
+                        ? Theme.secondaryTextColor : Theme.primaryTextColor
+                    font.family: Theme.displayFontFamily
+                    font.pixelSize: Theme.barTextFontSize
+                    font.weight: Font.Medium
+                    font.features: { "tnum": 1 }
                 }
             }
         }
