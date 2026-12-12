@@ -23,7 +23,7 @@ that morphs between them.
   <a href="#documentation">Documentation</a>
 </p>
 
-<img src="./Screenshots/sound.png" alt="DIBAR Sound &amp; Display tab" width="820">
+<img src="./Screenshots/demo.gif" alt="DIBAR moving between its tabs, the launcher, clipboard, wallpapers, and the hover bar" width="720">
 
 <sub>Inspired by <strong>@saneAspect</strong> and <strong>@Gakuseei</strong>.</sub>
 
@@ -431,7 +431,6 @@ profiles, players, and the wallpaper carousel.
 ## Roadmap
 
 - Game controller support through a small IPC bridge.
-- Animated preview in this README.
 
 ## Credits
 
