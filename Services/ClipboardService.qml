@@ -15,6 +15,8 @@ Singleton {
     property var entries: []
     property int resultCount: 0
     property string pendingId: ""
+    // One entry shown in full in place of the list.
+    property bool expanded: false
 
     function show(): void {
         if (!Settings.enableClipboard)
@@ -22,6 +24,7 @@ Singleton {
 
         FocusService.capture()
         root.hostMonitorName = Hyprland.focusedMonitor?.name ?? ""
+        root.expanded = false
         root.visible = true
         FocusService.hold()
         root.refresh()

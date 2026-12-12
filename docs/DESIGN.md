@@ -270,6 +270,17 @@ Each step is tested on the running shell and committed on its own.
    icon in the hover bar opening the launcher, with Apps / Clipboard /
    Wallpapers inside it; the media bars stay in the hover bar (replacing the
    music icon) and open Media; `/` and `p` from the tabs.
+   - [x] Search icon, and the three views restyled like the tabs: a title
+     and mode icons as the header, a rounded search field, rounded rows,
+     all 480 wide so switching changes only the height.
+   - [x] Clipboard entries expand to show one entry in full (all the text,
+     or the image as large as fits): the row's expand button, Space with
+     an empty field, or Ctrl+P. Inside: j/k scroll, Up/Down move between
+     entries, Enter copies, Esc / h / Space go back. The selected entry is
+     loaded ahead, and images are decoded off the UI thread at the size
+     shown.
+   - [ ] Media bars in the hover bar.
+   - [ ] `/` and `p` from the tabs.
 7. [ ] Timer.
 8. [ ] Game controller bridge (later). Map it onto the keyboard model; avoid
    the Guide button, which Steam uses. A dedicated controller view is an

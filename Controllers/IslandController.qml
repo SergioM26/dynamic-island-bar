@@ -40,8 +40,9 @@ Item {
             * Theme.launcherRowHeight
         + Theme.launcherListTopPadding
         + Theme.launcherBottomPadding
-    readonly property real clipboardTargetHeight:
-        Theme.launcherHeaderHeight
+    readonly property real clipboardTargetHeight: ClipboardService.expanded
+        ? Theme.tabsHeaderHeight + Theme.clipboardExpandedHeight + Theme.launcherBottomPadding
+        : Theme.launcherHeaderHeight
         + Math.max(1, Math.min(ClipboardService.resultCount, Theme.launcherMaximumRows))
             * Theme.launcherRowHeight
         + Theme.launcherListTopPadding

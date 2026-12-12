@@ -22,11 +22,11 @@ QtObject {
     readonly property real sessionHeight: 92 * uiScale
     readonly property real powerProfileWidth: 238 * uiScale
     readonly property real powerProfileHeight: 92 * uiScale
-    readonly property real launcherWidth: 540 * uiScale
-    readonly property real launcherHeaderHeight: 66 * uiScale
-    readonly property real launcherBottomPadding: 12 * uiScale
-    readonly property real launcherListTopPadding: 8 * uiScale
-    readonly property real launcherRowHeight: 44 * uiScale
+    readonly property real launcherWidth: wallpaperWidth
+    readonly property real launcherHeaderHeight: tabsHeaderHeight + searchFieldHeight + searchFieldBottomMargin
+    readonly property real launcherBottomPadding: 10 * uiScale
+    readonly property real launcherListTopPadding: 0
+    readonly property real launcherRowHeight: 38 * uiScale
     readonly property int launcherMaximumRows: 6
     readonly property real launcherRadius: 28 * uiScale
     readonly property real tabsWidth: 390 * uiScale
@@ -74,13 +74,17 @@ QtObject {
     readonly property real connectionSectionHeight: 26 * uiScale
     readonly property real connectionTabHeight: connectionHeroHeight + connectionListTopMargin
         + connectionRowHeight * connectionVisibleRows + tabBottomPadding / 2
+    readonly property real searchFieldHeight: 36 * uiScale
+    readonly property real searchFieldBottomMargin: 8 * uiScale
+    readonly property real searchFieldFontSize: 14 * uiScale
+    readonly property real wallpaperHeaderHeight: tabsHeaderHeight
     readonly property real rowFocusInset: 6 * uiScale
     readonly property real soundRowSpacing: 2 * uiScale
     readonly property real soundRowHeight: sliderIconHitSize
     readonly property real batteryTabHeight: batteryChargeHeight + segmentHeight
         + settingRowHeight + tabSectionSpacing * 2 + tabBottomPadding
     readonly property real wallpaperWidth: 480 * uiScale
-    readonly property real wallpaperHeight: 118 * uiScale
+    readonly property real wallpaperHeight: 118 * uiScale + wallpaperHeaderHeight
     readonly property real wallpaperRadius: 28 * uiScale
     // Beside the clock at rest: one state icon on the left, one activity on
     // the right. Both slots share a width so the clock stays centered.
@@ -188,7 +192,7 @@ QtObject {
     readonly property real optionLabelFontSize: 14 * uiScale
     readonly property real launcherInputFontSize: 18 * uiScale
     readonly property real launcherCounterFontSize: 12 * uiScale
-    readonly property real launcherRowFontSize: 15 * uiScale
+    readonly property real launcherRowFontSize: 13 * uiScale
     readonly property real launcherDescriptionFontSize: 11 * uiScale
     readonly property real launcherFallbackIconFontSize: 15 * uiScale
 
@@ -228,17 +232,23 @@ QtObject {
     readonly property real launcherInputHeight: 34 * uiScale
     readonly property real launcherSearchIconSize: 20 * uiScale
     readonly property real launcherSearchSpacing: 12 * uiScale
-    readonly property real launcherAppIconSize: 26 * uiScale
+    readonly property real launcherAppIconSize: 22 * uiScale
     readonly property real launcherRowHorizontalPadding: 12 * uiScale
     readonly property real launcherRowContentSpacing: 12 * uiScale
     readonly property real launcherRowRadius: 9 * uiScale
     readonly property real launcherIconRadius: 6 * uiScale
     readonly property real launcherSeparatorHeight: Math.max(1, uiScale)
-    readonly property real launcherDescriptionWidth: 150 * uiScale
+    readonly property real launcherDescriptionWidth: 140 * uiScale
     readonly property real launcherScrollbarWidth: 4 * uiScale
     readonly property real launcherScrollbarSpacing: 10 * uiScale
     readonly property real launcherScrollbarMinHeight: 28 * uiScale
-    readonly property real clipboardPreviewSize: 30 * uiScale
+    readonly property real clipboardPreviewSize: 26 * uiScale
+    // Expanded clipboard entry: one entry in full in place of the list.
+    readonly property real clipboardExpandedHeight: 330 * uiScale
+    readonly property real clipboardToolbarHeight: 36 * uiScale
+    readonly property real clipboardPanePadding: 12 * uiScale
+    readonly property real clipboardPaneFontSize: 12 * uiScale
+    readonly property real rowActionSize: 28 * uiScale
     readonly property real clipboardBadgeFontSize: 9 * uiScale
     readonly property real thumbnailBorderWidth: Math.max(1, uiScale)
 
@@ -268,7 +278,7 @@ QtObject {
     readonly property real mediaDisabledOpacity: 0.3
 
     // Wallpaper switcher
-    readonly property real wallpaperCarouselHeight: wallpaperHeight
+    readonly property real wallpaperCarouselHeight: wallpaperHeight - wallpaperHeaderHeight
     readonly property real wallpaperItemWidth: 148 * uiScale
     readonly property real wallpaperItemHeight: 84 * uiScale
     readonly property real wallpaperThumbnailRadius: 9 * uiScale

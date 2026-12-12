@@ -9,7 +9,7 @@ FocusScope {
 
     required property bool host
     property int selectedIndex: 0
-    property string query: searchInput.text.trim().toLowerCase()
+    property string query: searchHeader.text.trim().toLowerCase()
     readonly property var applications: DesktopEntries.applications.values
     readonly property var results: {
         const needle = root.query
@@ -59,11 +59,11 @@ FocusScope {
     }
 
     function reset(): void {
-        searchInput.text = ""
+        searchHeader.clear()
         selectedIndex = 0
         updateResultCount()
         resultsList.positionViewAtBeginning()
-        Qt.callLater(searchInput.forceActiveFocus)
+        Qt.callLater(searchHeader.focusField)
     }
 
     function updateResultCount(): void {
@@ -71,87 +71,21 @@ FocusScope {
             AppLauncherService.resultCount = results.length
     }
 
-    Item {
+    SearchHeader {
         id: searchHeader
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: Theme.launcherHeaderHeight
-
-        ColorizedIcon {
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.launcherHorizontalPadding
-            anchors.verticalCenter: searchInput.verticalCenter
-            width: Theme.launcherSearchIconSize
-            height: Theme.launcherSearchIconSize
-            source: Qt.resolvedUrl("../Assets/Icons/lucide/search.svg")
-            color: Theme.primaryTextColor
-        }
-
-        TextInput {
-            id: searchInput
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.launcherHorizontalPadding
-                + Theme.launcherSearchIconSize + Theme.launcherSearchSpacing
-            anchors.right: counter.left
-            anchors.rightMargin: Theme.launcherSearchSpacing
-            y: Theme.launcherInputTop
-            height: Theme.launcherInputHeight
-            color: Theme.primaryTextColor
-            selectionColor: Theme.textSelectionColor
-            selectedTextColor: Theme.surfaceColor
-            font.family: Theme.bodyFontFamily
-            font.pixelSize: Theme.launcherInputFontSize
-            verticalAlignment: TextInput.AlignVCenter
-            clip: true
-
-            Keys.priority: Keys.BeforeItem
-            Keys.onEscapePressed: event => {
-                AppLauncherService.close()
-                event.accepted = true
-            }
-            Keys.onDownPressed: event => { root.selectOffset(1); event.accepted = true }
-            Keys.onUpPressed: event => { root.selectOffset(-1); event.accepted = true }
-            Keys.onTabPressed: event => { root.selectOffset(1); event.accepted = true }
-            Keys.onBacktabPressed: event => { root.selectOffset(-1); event.accepted = true }
-            Keys.onReturnPressed: event => { root.launchSelected(); event.accepted = true }
-            Keys.onEnterPressed: event => { root.launchSelected(); event.accepted = true }
-
-            Text {
-                anchors.fill: parent
-                text: "Search apps"
-                color: Theme.secondaryTextColor
-                font: searchInput.font
-                verticalAlignment: Text.AlignVCenter
-                visible: searchInput.text.length === 0
-            }
-
-            onTextChanged: {
-                root.selectedIndex = 0
-                Qt.callLater(root.updateResultCount)
-                Qt.callLater(() => resultsList.positionViewAtBeginning())
-            }
-        }
-
-        Text {
-            id: counter
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.launcherHorizontalPadding
-            anchors.verticalCenter: searchInput.verticalCenter
-            text: root.results.length + "/" + root.applications.length
-            color: Theme.secondaryTextColor
-            font.family: Theme.dataFontFamily
-            font.pixelSize: Theme.launcherCounterFontSize
-        }
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: Theme.launcherHorizontalPadding
-            anchors.rightMargin: Theme.launcherHorizontalPadding
-            anchors.bottom: parent.bottom
-            height: Theme.launcherSeparatorHeight
-            color: Theme.dividerColor
+        mode: "apps"
+        placeholder: "Search apps"
+        counter: root.query.length > 0 ? root.results.length + " of " + root.applications.length : ""
+        onEscapePressed: AppLauncherService.close()
+        onMovePressed: offset => root.selectOffset(offset)
+        onAcceptPressed: root.launchSelected()
+        onTextChanged: {
+            root.selectedIndex = 0
+            Qt.callLater(root.updateResultCount)
+            Qt.callLater(() => resultsList.positionViewAtBeginning())
         }
     }
 
@@ -161,8 +95,8 @@ FocusScope {
         anchors.right: parent.right
         anchors.top: searchHeader.bottom
         anchors.bottom: parent.bottom
-        anchors.leftMargin: Theme.launcherHorizontalPadding
-        anchors.rightMargin: Theme.launcherHorizontalPadding
+        anchors.leftMargin: Theme.tabsHorizontalPadding - Theme.rowFocusInset
+        anchors.rightMargin: Theme.tabsHorizontalPadding - Theme.rowFocusInset
         anchors.topMargin: Theme.launcherListTopPadding
         anchors.bottomMargin: Theme.launcherBottomPadding
         model: root.results
@@ -177,17 +111,17 @@ FocusScope {
 
             width: resultsList.width - (scrollbar.visible ? Theme.launcherScrollbarSpacing : 0)
             height: Theme.launcherRowHeight
-            radius: Theme.launcherRowRadius
+            radius: Theme.barButtonRadius
             color: rowTap.pressed
-                ? Theme.interactivePressedColor
+                ? Theme.segmentSelectionColor
                 : root.selectedIndex === index
-                    ? Theme.selectedSurfaceColor
+                    ? Theme.barButtonHoverColor
                     : "transparent"
 
             Image {
                 id: appIcon
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.launcherRowHorizontalPadding
+                anchors.leftMargin: Theme.rowFocusInset
                 anchors.verticalCenter: parent.verticalCenter
                 width: Theme.launcherAppIconSize
                 height: Theme.launcherAppIconSize
@@ -223,9 +157,8 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.modelData.name
                 color: Theme.primaryTextColor
-                font.family: Theme.bodyFontFamily
-                font.weight: root.selectedIndex === row.index
-                    ? Font.Medium : Font.Normal
+                font.family: Theme.displayFontFamily
+                font.weight: Font.Medium
                 font.pixelSize: Theme.launcherRowFontSize
                 elide: Text.ElideRight
             }
@@ -233,12 +166,12 @@ FocusScope {
             Text {
                 id: description
                 anchors.right: parent.right
-                anchors.rightMargin: Theme.launcherRowHorizontalPadding
+                anchors.rightMargin: Theme.rowFocusInset + 4 * Theme.uiScale
                 anchors.verticalCenter: parent.verticalCenter
                 width: Theme.launcherDescriptionWidth
                 text: row.modelData.genericName || row.modelData.comment
-                color: Theme.secondaryTextColor
-                font.family: Theme.bodyFontFamily
+                color: Theme.disabledIconColor
+                font.family: Theme.displayFontFamily
                 font.pixelSize: Theme.launcherDescriptionFontSize
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
@@ -269,7 +202,7 @@ FocusScope {
             anchors.centerIn: parent
             text: "No applications found"
             color: Theme.secondaryTextColor
-            font.family: Theme.bodyFontFamily
+            font.family: Theme.displayFontFamily
             font.pixelSize: Theme.launcherRowFontSize
             visible: root.results.length === 0
         }
@@ -296,7 +229,7 @@ FocusScope {
                     parent.height * parent.height / resultsList.contentHeight
                 )
                 radius: width / 2
-                color: Theme.secondaryTextColor
+                color: Theme.segmentSelectionColor
             }
         }
     }

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Widgets
+import "../Components"
 import "../Config"
 import "../Services"
 
@@ -64,11 +65,20 @@ FocusScope {
         event.accepted = true
     }
 
+    SearchHeader {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        mode: "wallpapers"
+        searchable: false
+    }
+
     PathView {
         id: carousel
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
+        anchors.topMargin: Theme.wallpaperHeaderHeight
         height: Theme.wallpaperCarouselHeight
         model: root.wallpapers
         pathItemCount: Math.min(5, root.wallpapers.length)
@@ -210,7 +220,7 @@ FocusScope {
                 ? "Loading wallpapers…"
                 : WallpaperService.errorMessage
             color: Theme.secondaryTextColor
-            font.family: Theme.bodyFontFamily
+            font.family: Theme.displayFontFamily
             font.pixelSize: Theme.wallpaperLabelFontSize
             visible: root.wallpapers.length === 0
         }

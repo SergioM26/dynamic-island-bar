@@ -65,6 +65,20 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
 
+            // Search: opens the launcher, which leads to the clipboard and
+            // wallpapers too.
+            BarButton {
+                visible: Settings.enableApplicationLauncher
+                anchors.verticalCenter: parent.verticalCenter
+                icon: bar.iconPath("search")
+                onActivated: AppLauncherService.show()
+            }
+
+            Item {
+                width: 4 * Theme.uiScale
+                height: 1
+            }
+
             Repeater {
                 model: bar.monitorWorkspaces
 
