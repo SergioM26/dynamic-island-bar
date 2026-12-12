@@ -187,7 +187,7 @@ in
 
       enableWorkspaceFeedback = mkOption {
         type = types.bool;
-        default = false;
+        default = true;
       };
 
       terminalCommand = mkOption {

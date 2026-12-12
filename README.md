@@ -4,8 +4,9 @@
 
 ### A dynamic island bar built with Quickshell for Hyprland
 
-DIBAR morphs between compact views for system controls, search,
-authentication, media, and desktop feedback.
+A clock at rest, a row of controls on hover, and seven tabs for media,
+calendar, sound, Wi-Fi, Bluetooth, battery, and a timer, all in one surface
+that morphs between them.
 
 <p>
   <img src="https://img.shields.io/badge/Quickshell-0.3%2B-111111?style=flat-square" alt="Quickshell 0.3+">
@@ -22,7 +23,7 @@ authentication, media, and desktop feedback.
   <a href="#documentation">Documentation</a>
 </p>
 
-<img src="./Screenshots/launcher.png" alt="DIBAR application launcher" width="900">
+<img src="./Screenshots/sound.png" alt="DIBAR Sound &amp; Display tab" width="820">
 
 <sub>Inspired by <strong>@saneAspect</strong> and <strong>@Gakuseei</strong>.</sub>
 
@@ -33,43 +34,58 @@ authentication, media, and desktop feedback.
 <table>
   <tr>
     <td width="50%">
-      <strong>System controls</strong><br>
-      PipeWire volume up to 150%, mute state, contextual laptop brightness,
-      and external DDC/CI display control.
+      <strong>At rest and on hover</strong><br>
+      A clock with one state icon (low battery, muted, power profile) and one
+      activity (a running timer, playing music). Hovering reveals workspaces,
+      media, volume, network, Bluetooth, and battery; each opens its tab.
+    </td>
+    <td width="50%">
+      <strong>Seven tabs</strong><br>
+      Media, Calendar, Sound &amp; Display, Wi-Fi, Bluetooth, Battery, and
+      Timer, opened with one shortcut and switched with <code>1</code>–<code>7</code>.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Sound and displays</strong><br>
+      Choose the audio output (speakers, HDMI, Bluetooth), volume up to 150%,
+      microphone, laptop brightness, and external monitors over DDC/CI.
+    </td>
+    <td width="50%">
+      <strong>Network and devices</strong><br>
+      Connect to Wi-Fi networks with an inline password field, and pair,
+      connect, and see the battery of Bluetooth devices.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Media and timer</strong><br>
+      MPRIS controls with artwork, seeking, and player switching. A timer with
+      presets, typed or scrolled times, and a "Time's up" alert with sound.
     </td>
     <td width="50%">
       <strong>Search and clipboard</strong><br>
-      Native desktop-entry search plus cliphist text history, image previews,
-      filtering, restoration, and deletion.
+      App launcher, cliphist history with full text and image previews, and a
+      wallpaper carousel, switched from one search header.
     </td>
   </tr>
   <tr>
     <td width="50%">
       <strong>Session and power</strong><br>
-      Lock, suspend, restart, power off, and reactive power-profile selection.
+      Lock, suspend, restart, and power off (asking twice for the last two),
+      power profiles, and keep awake.
     </td>
     <td width="50%">
       <strong>Desktop integration</strong><br>
-      PolicyKit authentication, workspace feedback, battery state, focus
-      restoration, and multi-monitor modal behavior.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <strong>Media playback</strong><br>
-      On-demand controls for MPRIS-compatible apps such as Spotify and web
-      browsers, with artwork, scrolling metadata, and player switching.
-    </td>
-    <td width="50%">
-      <strong>Adaptive interface</strong><br>
-      A shared island surface with compact layouts, wallpaper selection, and
-      sequential content → shape → content transitions between views.
+      A PolicyKit prompt, volume, brightness, and workspace notices, focus
+      restoration, and multi-monitor behavior.
     </td>
   </tr>
 </table>
 
-The media player opens only when requested and never interrupts playback
-automatically.
+Everything works from the keyboard, including vim keys (`h` `j` `k` `l`,
+`Shift+H` / `Shift+L` between tabs, `q` to close), and the mouse wheel adjusts
+any slider, month, profile, or carousel.
 
 ## Quick start
 
@@ -112,7 +128,7 @@ Then import and configure its module in your Home Manager configuration:
       enableMediaPlayer = true;
       enableWallpaperSwitcher = true;
       wallpaperDirectories = [ "~/Pictures/Wallpapers" ];
-      enableWorkspaceFeedback = false;
+      enableWorkspaceFeedback = true;
       maximumVolume = 1.5;
       terminalCommand = [ "ghostty" "-e" ];
       lockCommand = [ "hyprlock" ];
@@ -176,7 +192,11 @@ Quickshell automatically):
 
 Optional, depending on the enabled features:
 
-- PipeWire for volume control.
+- PipeWire for volume control and output switching; `pw-play` and the
+  freedesktop sound theme for the timer's alarm.
+- NetworkManager for Wi-Fi and BlueZ for Bluetooth.
+- The Papirus-Dark icon theme for application icons (other themes work as a
+  fallback).
 - `brightnessctl` for laptop brightness.
 - `ddcutil` for external-monitor brightness.
 - `power-profiles-daemon` for power modes.
@@ -203,23 +223,20 @@ The following examples use Hyprland's Lua configuration and the packaged
 `dibar` with `qs`; another source location must also pass its `-p` path.
 
 ```lua
+hl.bind(mainMod .. " + Z",
+    hl.dsp.exec_cmd("dibar ipc call tabs last"))
+
 hl.bind(mainMod .. " + R",
     hl.dsp.exec_cmd("dibar ipc call appLauncher toggle"))
 
 hl.bind(mainMod .. " + SHIFT + V",
     hl.dsp.exec_cmd("dibar ipc call clipboard toggle"))
 
-hl.bind(mainMod .. " + Escape",
-    hl.dsp.exec_cmd("dibar ipc call powerMenu toggle"))
-
-hl.bind(mainMod .. " + P",
-    hl.dsp.exec_cmd("dibar ipc call powerProfiles toggle"))
-
-hl.bind(mainMod .. " + M",
-    hl.dsp.exec_cmd("dibar ipc call media toggle"))
-
 hl.bind(mainMod .. " + W",
     hl.dsp.exec_cmd("dibar ipc call wallpaperSwitcher toggle"))
+
+hl.bind(mainMod .. " + Escape",
+    hl.dsp.exec_cmd("dibar ipc call powerMenu toggle"))
 
 hl.bind("XF86MonBrightnessUp",
     hl.dsp.exec_cmd("dibar ipc call brightness increase"),
@@ -234,23 +251,38 @@ hl.bind("XF86MonBrightnessDown",
 <summary><strong>Additional IPC actions</strong></summary>
 
 ```bash
-dibar ipc call appLauncher open
-dibar ipc call appLauncher close
-dibar ipc call clipboard open
-dibar ipc call clipboard close
-dibar ipc call powerMenu open
-dibar ipc call powerMenu close
-dibar ipc call powerProfiles open
-dibar ipc call powerProfiles close
-dibar ipc call media open
-dibar ipc call media close
+# Tabs: media, calendar, sound, wifi, bluetooth, battery, timer
+dibar ipc call tabs open calendar
+dibar ipc call tabs toggle media
+dibar ipc call tabs last
+dibar ipc call tabs close
+
+# Media
 dibar ipc call media playPause
 dibar ipc call media previous
 dibar ipc call media next
-dibar ipc call wallpaperSwitcher open
-dibar ipc call wallpaperSwitcher close
+
+# Timer: 5m, 90s, 1h30m, or a bare number of minutes
+dibar ipc call timer start 25m
+dibar ipc call timer toggle
+dibar ipc call timer cancel
+dibar ipc call timer remaining
+
+# Power profile: power-saver, balanced, performance
+dibar ipc call powerProfiles set performance
+dibar ipc call powerProfiles get
+
+# Keep awake
+dibar ipc call keepAwake toggle
+
+# Search views and session
+dibar ipc call appLauncher open
+dibar ipc call clipboard open
 dibar ipc call wallpaperSwitcher refresh
+dibar ipc call powerMenu open
 ```
+
+Every view with `open` also has `close` and `toggle`.
 
 </details>
 
@@ -258,66 +290,118 @@ dibar ipc call wallpaperSwitcher refresh
 
 | Key | Action |
 | :--- | :--- |
-| `Arrow keys` | Move through available options or results |
+| `1`–`7` | Jump to a tab |
+| `Ctrl+Tab` / `Shift+H` / `Shift+L` | Previous or next tab |
+| Arrows or `h` `j` `k` `l` | Move between rows; adjust sliders and choices |
 | `Tab` / `Shift+Tab` | Move forward or backward |
 | `Enter` / `Space` | Activate the selected option |
-| `Escape` | Close the active interactive view |
-| `Delete` | Remove the selected clipboard entry |
+| `Esc` / `q` | Close (`Esc` first leaves a text field) |
 
-In the media player, `Ctrl+Left`/`Ctrl+Right` change tracks,
-`Tab`/`Shift+Tab` switch players, and `Space` toggles playback.
+Per view:
 
-In the wallpaper switcher, the arrow keys move through the gallery and `Enter`
-applies the selected image to every display.
+- **Media:** `Space` plays or pauses, `h` / `l` change track, `j` / `k`
+  change player.
+- **Sound & Display:** `Space` or `m` mutes the row; on the output chooser
+  `h` / `l` switch the output, and `o` does it from any row.
+- **Timer:** `Enter` or a click types the time like a microwave (`1 2 0 0` is
+  12:00), `Space` starts or pauses, `j` / `k` change it by a minute, `x`
+  cancels.
+- **Clipboard:** `Delete` removes an entry; `Space` on an empty search or
+  `Ctrl+P` expands it to show all of it.
+- **Wallpapers:** move through the carousel and `Enter` applies the image to
+  every display.
+- **Power menu:** Restart and Power off ask to be pressed twice.
 
-Mouse hover and click are supported throughout the interactive views.
+The mouse works throughout: hover, click, and the wheel over sliders, months,
+profiles, players, and the wallpaper carousel.
 
 ## Gallery
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="./Screenshots/idle.png" alt="Idle clock"><br>
-      <sub><strong>Idle</strong> — clock</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="./Screenshots/idleHovered.png" alt="Expanded idle view"><br>
-      <sub><strong>Idle + hover</strong> — clock and date</sub>
+    <td colspan="2" align="center">
+      <img src="./Screenshots/hover.png" alt="Hover bar"><br>
+      <sub><strong>Hover</strong> — search, keep awake, clock and date, media, volume, network, Bluetooth, battery, power</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="./Screenshots/volume.png" alt="Volume control"><br>
-      <sub><strong>Volume</strong> — level, percentage, and mute</sub>
+      <img src="./Screenshots/idle.png" alt="Clock at rest with media bars"><br>
+      <sub><strong>At rest</strong> — clock and the music playing</sub>
     </td>
     <td width="50%" align="center">
-      <img src="./Screenshots/brightness.png" alt="Brightness control"><br>
-      <sub><strong>Brightness</strong> — contextual display control</sub>
+      <img src="./Screenshots/idle-timer.png" alt="Clock at rest with a timer ring"><br>
+      <sub><strong>At rest</strong> — a running timer</sub>
     </td>
   </tr>
   <tr>
+    <td width="50%" align="center">
+      <img src="./Screenshots/volume.png" alt="Volume notice"><br>
+      <sub><strong>Volume</strong> — notice while changing it</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./Screenshots/brightness.png" alt="Brightness notice"><br>
+      <sub><strong>Brightness</strong> — notice while changing it</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./Screenshots/media.png" alt="Media tab"><br>
+      <sub><strong>Media</strong> — artwork, seeking, and players</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./Screenshots/calendar.png" alt="Calendar tab"><br>
+      <sub><strong>Calendar</strong> — today and the month</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./Screenshots/sound.png" alt="Sound and Display tab"><br>
+      <sub><strong>Sound &amp; Display</strong> — output, volume, microphone, brightness</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./Screenshots/bluetooth.png" alt="Bluetooth tab"><br>
+      <sub><strong>Bluetooth</strong> — devices and their battery</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./Screenshots/battery.png" alt="Battery tab"><br>
+      <sub><strong>Battery</strong> — charge, power profile, keep awake</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./Screenshots/timer.png" alt="Timer tab"><br>
+      <sub><strong>Timer</strong> — presets, typed or scrolled times</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./Screenshots/launcher.png" alt="Application launcher"><br>
+      <sub><strong>Apps</strong> — search installed applications</sub>
+    </td>
     <td width="50%" align="center">
       <img src="./Screenshots/clipboard.png" alt="Clipboard history"><br>
-      <sub><strong>Clipboard</strong> — searchable text and images</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="./Screenshots/authentication.png" alt="PolicyKit authentication"><br>
-      <sub><strong>Authentication</strong> — integrated PolicyKit prompt</sub>
+      <sub><strong>Clipboard</strong> — text and image history</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="./Screenshots/session.png" alt="Session menu"><br>
-      <sub><strong>Session</strong> — lock, suspend, restart, and power off</sub>
+      <img src="./Screenshots/wallpapers.png" alt="Wallpaper carousel"><br>
+      <sub><strong>Wallpapers</strong> — pick and apply a wallpaper</sub>
     </td>
     <td width="50%" align="center">
-      <img src="./Screenshots/powerProfiles.png" alt="Power profiles"><br>
-      <sub><strong>Power profiles</strong> — saver, balanced, and performance</sub>
+      <img src="./Screenshots/power.png" alt="Power menu"><br>
+      <sub><strong>Power</strong> — lock, suspend, restart, power off</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./Screenshots/authentication.png" alt="PolicyKit prompt"><br>
+      <sub><strong>Authentication</strong> — the PolicyKit prompt</sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
-
-The application launcher is shown in the hero image at the top of this page.
 
 ## Documentation
 
@@ -346,10 +430,8 @@ The application launcher is shown in the hero image at the top of this page.
 
 ## Roadmap
 
-- Workspace selector in the expanded idle view.
-- Battery percentage and Wi-Fi status in the expanded idle view.
-- Calendar.
-- Animated preview.
+- Game controller support through a small IPC bridge.
+- Animated preview in this README.
 
 ## Credits
 
