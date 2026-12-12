@@ -57,6 +57,38 @@ Item {
         }
     }
 
+    // A running timer: a ring that empties, dimmed while paused, pulsing
+    // when it has ended.
+    TimerRing {
+        id: restRing
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: clockRow.right
+        anchors.leftMargin: Theme.sideSlotGap
+        progress: TimerService.ringing ? 1 : TimerService.progress
+        color: TimerService.paused ? Theme.statusIconColor : Theme.accentColor
+        visible: opacity > 0
+        opacity: idle.sidesVisible && StatusService.activity === "timer"
+            ? (TimerService.ringing ? pulse.value : 1) : 0
+
+        Behavior on opacity {
+            enabled: !TimerService.ringing
+            NumberAnimation { duration: Theme.contentTransitionDuration }
+        }
+    }
+
+    QtObject {
+        id: pulse
+        property real value: 1
+    }
+
+    SequentialAnimation {
+        running: TimerService.ringing && !Settings.reduceMotion
+        loops: Animation.Infinite
+        onStopped: pulse.value = 1
+        NumberAnimation { target: pulse; property: "value"; to: 0.25; duration: 500; easing.type: Easing.InOutSine }
+        NumberAnimation { target: pulse; property: "value"; to: 1; duration: 500; easing.type: Easing.InOutSine }
+    }
+
     MediaBars {
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: clockRow.right

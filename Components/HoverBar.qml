@@ -132,6 +132,16 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
 
+            // A running timer: its ring and the time left; opens the Timer
+            // tab.
+            BarButton {
+                visible: TimerService.active
+                ringProgress: TimerService.progress
+                text: TimerService.format(TimerService.remaining)
+                color: TimerService.paused ? Theme.statusIconColor : Theme.accentColor
+                onActivated: TabsService.show("timer")
+            }
+
             BarButton {
                 // The same moving bars as the resting island, so music
                 // playing reads the same in both. Paused, they stay still

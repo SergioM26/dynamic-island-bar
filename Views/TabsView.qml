@@ -33,6 +33,8 @@ FocusScope {
             wifiTab.takeFocus()
         else if (TabsService.currentTab === "bluetooth")
             bluetoothTab.takeFocus()
+        else if (TabsService.currentTab === "timer")
+            timerTab.takeFocus()
         else
             keySink.forceActiveFocus()
     }
@@ -46,7 +48,7 @@ FocusScope {
 
     // Keys the content does not use reach here.
     Keys.onPressed: event => {
-        if (event.key >= Qt.Key_1 && event.key <= Qt.Key_6
+        if (event.key >= Qt.Key_1 && event.key < Qt.Key_1 + TabsService.tabs.length
                 && !(event.modifiers & Qt.ControlModifier)) {
             TabsService.selectIndex(event.key - Qt.Key_1)
             event.accepted = true
@@ -202,6 +204,17 @@ FocusScope {
             anchors.fill: parent
             visible: opacity > 0
             opacity: TabsService.currentTab === "calendar" ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.contentTransitionDuration }
+            }
+        }
+
+        TimerTab {
+            id: timerTab
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: TabsService.currentTab === "timer" ? 1 : 0
 
             Behavior on opacity {
                 NumberAnimation { duration: Theme.contentTransitionDuration }

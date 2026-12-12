@@ -14,6 +14,8 @@ MouseArea {
     // Shows the moving media bars in place of the icon.
     property bool mediaBars: false
     property bool barsMoving: true
+    // Shows a timer ring (0..1) in place of the icon; -1 hides it.
+    property real ringProgress: -1
 
     // Left click.
     signal activated()
@@ -50,10 +52,19 @@ MouseArea {
 
         ColorizedIcon {
             anchors.verticalCenter: parent.verticalCenter
-            visible: !button.mediaBars
+            visible: !button.mediaBars && button.ringProgress < 0
             width: Theme.barIconSize
             height: Theme.barIconSize
             source: button.icon
+            color: button.color
+        }
+
+        TimerRing {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: button.ringProgress >= 0
+            width: Theme.barIconSize - 2 * Theme.uiScale
+            height: width
+            progress: Math.max(0, button.ringProgress)
             color: button.color
         }
 

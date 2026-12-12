@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import "../Config"
 
-// The tabbed views: Media, Calendar, Sound, Wi-Fi, Bluetooth, and Battery share one
+// The tabbed views: Media, Calendar, Sound, Wi-Fi, Bluetooth, Battery, and Timer share one
 // panel with a numbered tab row. See docs/DESIGN.md, "Tabbed views".
 Singleton {
     id: root
@@ -18,7 +18,8 @@ Singleton {
         { id: "sound", title: "Sound & Display", icon: "sliders" },
         { id: "wifi", title: "Wi-Fi", icon: "wifi" },
         { id: "bluetooth", title: "Bluetooth", icon: "bluetooth" },
-        { id: "battery", title: "Battery", icon: "battery-full" }
+        { id: "battery", title: "Battery", icon: "battery-full" },
+        { id: "timer", title: "Timer", icon: "timer" }
     ]
 
     property bool visible: false

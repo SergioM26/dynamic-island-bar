@@ -47,6 +47,19 @@ QtObject {
     readonly property real switchHeight: 22 * uiScale
     readonly property real focusRingWidth: 1.5 * uiScale
     readonly property real calendarHeroWidth: 112 * uiScale
+    // Timer tab: a large ring with the time inside, presets and the
+    // controls beside it.
+    readonly property real timerRingSize: 148 * uiScale
+    readonly property real timerRingWidth: 8 * uiScale
+    readonly property real timerTimeFontSize: 34 * uiScale
+    readonly property real timerChipHeight: 28 * uiScale
+    readonly property real timerChipSpacing: 6 * uiScale
+    readonly property real timerControlSize: 44 * uiScale
+    readonly property real timerTabHeight: timerRingSize + 6 * uiScale + tabBottomPadding
+    // "Time's up" alert.
+    readonly property real timerAlertWidth: 260 * uiScale
+    readonly property real timerAlertHeight: 64 * uiScale
+    readonly property real timerAlertRingSize: 30 * uiScale
     readonly property real calendarHeroTopMargin: 2 * uiScale
     readonly property real calendarHeroFontSize: 46 * uiScale
     readonly property real calendarHeaderHeight: 26 * uiScale

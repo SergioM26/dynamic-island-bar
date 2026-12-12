@@ -38,8 +38,10 @@ Singleton {
     readonly property bool mediaPlaying: Settings.enableMediaPlayer
         && Mpris.players.values.some(player => player.isPlaying)
 
-    // "media" or "".
-    readonly property string activity: mediaPlaying ? "media" : ""
+    readonly property bool timerShown: TimerService.active || TimerService.ringing
+
+    // "timer", "media" or "". A running timer comes first.
+    readonly property string activity: timerShown ? "timer" : mediaPlaying ? "media" : ""
 
     readonly property bool hasSideContent: state !== "" || activity !== ""
 

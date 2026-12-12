@@ -118,18 +118,23 @@ Layout and behavior:
 - Scrolling over the island, at rest or hovered, changes the volume by
   `Settings.volumeStep`.
 
-Until the tabbed views exist, the clock, network, and Bluetooth icons have no
-click action, the volume icon mutes on either click, and the battery opens the
-power-profile menu.
+A running timer adds its ring and the time left before the media bars; it
+opens the Timer tab.
 
 ### Feedback (transient)
 
-Short-lived notices for volume, brightness, and workspace changes. They stay as
-they are today. Mute is shown in the volume notice (muted icon, empty bar).
+Short-lived notices for volume, brightness, and workspace changes. Mute is shown
+in the volume notice (muted icon, empty bar). The workspace notice shows the
+same dots as the hover bar: it opens on the previous workspace and the accent
+pill slides to the new one.
+
+When a timer ends, the island shows "Time's up" with the ring pulsing and plays
+the sound theme's alarm (up to three times). A click, Esc, Enter, or Space
+dismisses it.
 
 ### Tabbed views
 
-Six views share a tab row in their header. Each tab has a number:
+Seven views share a tab row in their header. Each tab has a number:
 
 | Key | Tab | Contents |
 | --- | --- | --- |
@@ -139,6 +144,7 @@ Six views share a tab row in their header. Each tab has a number:
 | 4 | Wi-Fi | Connected network, radio switch, network list with password entry |
 | 5 | Bluetooth | Connected device, radio switch, paired device list |
 | 6 | Battery | Charge, time remaining, power profile selector, keep awake |
+| 7 | Timer | A large ring with the time inside, presets, start / pause and cancel |
 
 Details:
 
@@ -160,6 +166,13 @@ Details:
   objects: networks and unpaired devices are deleted when scanning stops, and
   a list model holding a deleted object crashes Quickshell. Rows look their
   object up and disappear if it is gone.
+- **Timer:** a large ring with the time inside, presets of 1, 5, 10, 15, 25,
+  and 30 minutes, and round start / pause and cancel buttons. The time is set
+  with the wheel over the minutes or the seconds, or typed like a microwave
+  after Enter or a click on it (1 2 0 0 gives 12:00); j/k change it by a
+  minute, also while running. The number keys type the time only while
+  editing. Over IPC: `timer start 7m` (also `90s`, `1h30m`, or `10` for
+  minutes), `pause`, `resume`, `toggle`, `cancel`, `dismiss`, `remaining`.
 - **Battery:** the power profile is a three-way segmented control (Power Saver,
   Balanced, Performance), one click to change. Below it, a **Keep awake**
   toggle disables idle (screen dimming, lock, and suspend) until turned off,
@@ -169,7 +182,8 @@ Details:
 The panel is a non-modal overlay owned by `TabsService`; a click outside closes
 it. Over IPC, `qs ipc call tabs open <tab>` opens a tab, `tabs last` toggles the
 panel on the last tab used (bind it to a key), and the existing `media` target
-opens the Media tab. Tabs not built yet show a placeholder.
+opens the Media tab. The old `powerProfiles` menu commands open the Battery
+tab.
 
 ### Session
 
@@ -215,7 +229,7 @@ the wheel inside some views.
 
 - One shortcut (for example `Super+Z`) opens the tabbed views on the last tab
   used.
-- `1` to `6` jump to a tab; `Ctrl+Tab` and `Ctrl+Shift+Tab` cycle tabs.
+- `1` to `7` jump to a tab; `Ctrl+Tab` and `Ctrl+Shift+Tab` cycle tabs.
 - `Tab` moves focus inside the view; arrow keys adjust sliders and move in
   lists; `Enter` activates; `Esc` closes.
 - Vim keys work wherever no text field takes them: `h` `j` `k` `l` as the
@@ -292,7 +306,8 @@ Each step is tested on the running shell and committed on its own.
    - Dropped: `/` and `p` from the tabs. The global shortcuts (Super+R,
      Super+Shift+V) already work with the tabs open, and the mouse path is
      covered, so two tab-only keys would add little.
-7. [ ] Timer.
+7. [x] Timer: its own tab, the ring at rest and in the hover bar, and the
+   "Time's up" alert with sound.
 8. [ ] Game controller bridge (later). Map it onto the keyboard model; avoid
    the Guide button, which Steam uses. A dedicated controller view is an
    open idea if the mapping feels limited.

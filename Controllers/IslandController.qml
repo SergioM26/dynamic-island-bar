@@ -109,6 +109,15 @@ Item {
             size: () => Qt.size(Theme.tabsWidth,
                 Theme.tabsHeaderHeight + controller.tabContentHeight)
         },
+        timerAlert: {
+            service: TimerService,
+            isOpen: () => TimerService.ringing,
+            close: () => TimerService.dismiss(),
+            host: () => controller.hostedOn(TimerService.hostMonitorName),
+            modal: false,
+            large: false,
+            size: () => Qt.size(Theme.timerAlertWidth, Theme.timerAlertHeight)
+        },
         wallpaper: {
             service: WallpaperService,
             isOpen: () => WallpaperService.visible,
@@ -127,6 +136,7 @@ Item {
         case "media": return Theme.mediaTabHeight
         case "battery": return Theme.batteryTabHeight
         case "calendar": return Theme.calendarTabHeight
+        case "timer": return Theme.timerTabHeight
         case "wifi":
         case "bluetooth": return Theme.connectionTabHeight
         case "sound": {

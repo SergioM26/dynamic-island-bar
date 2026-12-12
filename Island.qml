@@ -123,6 +123,11 @@ Variants {
             }
 
             Component {
+                id: timerAlertView
+                TimerAlertView {}
+            }
+
+            Component {
                 id: appLauncherView
                 AppLauncherView { host: controller.isHost("launcher") }
             }
@@ -154,6 +159,7 @@ Variants {
                 overlayComponents: ({
                     authentication: authenticationView,
                     session: sessionView,
+                    timerAlert: timerAlertView,
                     launcher: appLauncherView,
                     clipboard: clipboardView,
                     tabs: tabsView,
