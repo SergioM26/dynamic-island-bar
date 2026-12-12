@@ -65,6 +65,15 @@ QtObject {
     readonly property real calendarDayFontSize: 12 * uiScale
     readonly property real calendarTabHeight: calendarHeaderHeight + calendarWeekdayHeight
         + calendarCellHeight * 6 + tabBottomPadding / 2
+    readonly property real connectionHeroHeight: 52 * uiScale
+    readonly property real connectionBadgeSize: 36 * uiScale
+    readonly property real connectionHeroFontSize: 15 * uiScale
+    readonly property real connectionListTopMargin: 8 * uiScale
+    readonly property real connectionRowHeight: 34 * uiScale
+    readonly property real connectionPasswordHeight: 40 * uiScale
+    readonly property int connectionVisibleRows: 5
+    readonly property real connectionTabHeight: connectionHeroHeight + connectionListTopMargin
+        + connectionRowHeight * connectionVisibleRows + tabBottomPadding / 2
     readonly property real rowFocusInset: 6 * uiScale
     readonly property real soundRowSpacing: 2 * uiScale
     readonly property real soundRowHeight: sliderIconHitSize

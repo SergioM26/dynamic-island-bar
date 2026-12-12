@@ -29,6 +29,8 @@ FocusScope {
             soundTab.takeFocus()
         else if (TabsService.currentTab === "calendar")
             calendarTab.takeFocus()
+        else if (TabsService.currentTab === "wifi")
+            wifiTab.takeFocus()
         else
             keySink.forceActiveFocus()
     }
@@ -42,7 +44,7 @@ FocusScope {
 
     // Keys the content does not use reach here.
     Keys.onPressed: event => {
-        if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5
+        if (event.key >= Qt.Key_1 && event.key <= Qt.Key_6
                 && !(event.modifiers & Qt.ControlModifier)) {
             TabsService.selectIndex(event.key - Qt.Key_1)
             event.accepted = true
@@ -169,6 +171,18 @@ FocusScope {
             }
         }
 
+        WifiTab {
+            id: wifiTab
+            anchors.fill: parent
+            active: root.host && TabsService.visible && TabsService.currentTab === "wifi"
+            visible: opacity > 0
+            opacity: TabsService.currentTab === "wifi" ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.contentTransitionDuration }
+            }
+        }
+
         CalendarTab {
             id: calendarTab
             anchors.fill: parent
@@ -195,7 +209,7 @@ FocusScope {
         Text {
             anchors.centerIn: parent
             visible: opacity > 0
-            opacity: TabsService.currentTab === "connections" ? 1 : 0
+            opacity: TabsService.currentTab === "bluetooth" ? 1 : 0
             text: "Coming soon"
             color: Theme.secondaryTextColor
             font.family: Theme.displayFontFamily

@@ -129,24 +129,31 @@ they are today. Mute is shown in the volume notice (muted icon, empty bar).
 
 ### Tabbed views
 
-Five views share a tab row in their header. Each tab has a number:
+Six views share a tab row in their header. Each tab has a number:
 
 | Key | Tab | Contents |
 | --- | --- | --- |
 | 1 | Media | Artwork, title, artist, progress, controls |
 | 2 | Calendar | Month grid, today in the accent color |
 | 3 | Sound and brightness | Output volume, microphone, brightness per monitor |
-| 4 | Connections | Wi-Fi and Bluetooth toggles, and a Wi-Fi / Bluetooth list |
-| 5 | Battery | Charge, time remaining, power profile selector, keep awake |
+| 4 | Wi-Fi | Connected network, radio switch, network list with password entry |
+| 5 | Bluetooth | Connected device, radio switch, paired device list |
+| 6 | Battery | Charge, time remaining, power profile selector, keep awake |
 
 Details:
 
 - **Sound:** clicking the speaker or microphone icon next to its slider mutes
   it; the slider dims while muted. There is no separate mute button.
-- **Connections:** the toggles turn the radios on and off. Below them, a
-  Wi-Fi / Bluetooth switch selects the list. Wi-Fi lists networks; Bluetooth
-  lists paired devices with Connect / Disconnect and the device battery when
-  connected. Turning a radio on switches the list to it.
+- **Wi-Fi and Bluetooth** are separate tabs, each opened by its hover-bar
+  icon. The connected network or device is the hero with the radio switch;
+  the list sits below.
+- **Wi-Fi:** saved and open networks connect in one click; a new secured
+  network asks for its password in place (Ctrl+H reveals it). A wrong
+  password reopens the field and forgets the failed profile. Saved networks
+  can be forgotten (asks twice). The hero shows whether there is internet or
+  a sign-in page. Scanning runs only while the tab is shown, and the list is
+  a snapshot refreshed every few seconds and frozen while typing a password,
+  so rows do not move under the pointer. Hidden networks are not supported.
 - **Battery:** the power profile is a three-way segmented control (Power Saver,
   Balanced, Performance), one click to change. Below it, a **Keep awake**
   toggle disables idle (screen dimming, lock, and suspend) until turned off,
@@ -194,7 +201,7 @@ to close.
 
 - One shortcut (for example `Super+Z`) opens the tabbed views on the last tab
   used.
-- `1` to `5` jump to a tab; `Ctrl+Tab` and `Ctrl+Shift+Tab` cycle tabs.
+- `1` to `6` jump to a tab; `Ctrl+Tab` and `Ctrl+Shift+Tab` cycle tabs.
 - `Tab` moves focus inside the view; arrow keys adjust sliders and move in
   lists; `Enter` activates; `Esc` closes.
 - Vim keys work wherever no text field takes them: `h` `j` `k` `l` as the
@@ -248,6 +255,7 @@ Each step is tested on the running shell and committed on its own.
    - [x] Media: larger artwork, accent progress bar with seek, filled controls.
    - [x] Calendar: today as the hero (weekday, large day, ISO week) beside the
      month grid. Dates are in English whatever the system locale.
+   - [x] Wi-Fi as its own tab (Connections split into Wi-Fi and Bluetooth).
 6. [ ] Timer, then the game controller bridge.
 
 The interactive prototype these decisions came from is kept outside the

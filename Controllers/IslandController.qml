@@ -137,6 +137,7 @@ Item {
         case "media": return Theme.mediaTabHeight
         case "battery": return Theme.batteryTabHeight
         case "calendar": return Theme.calendarTabHeight
+        case "wifi": return Theme.connectionTabHeight
         case "sound": {
             const rows = BrightnessService.externalAvailable ? 4 : 3
             return rows * Theme.soundRowHeight

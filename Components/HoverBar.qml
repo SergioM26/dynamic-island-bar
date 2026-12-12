@@ -181,13 +181,13 @@ Item {
                 icon: bar.iconPath(bar.networkIcon)
                 color: StatusService.networkKind === "none"
                     ? Theme.disabledIconColor : Theme.statusIconColor
-                onActivated: TabsService.show("connections")
+                onActivated: TabsService.show("wifi")
             }
 
             BarButton {
                 visible: StatusService.bluetoothDevice !== null
                 icon: bar.iconPath("bluetooth-connected")
-                onActivated: TabsService.show("connections")
+                onActivated: TabsService.show("bluetooth")
             }
 
             BarButton {
