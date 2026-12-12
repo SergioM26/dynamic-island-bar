@@ -74,8 +74,9 @@ The island has these presentations, from smallest to largest.
   normal:
   1. Low battery (red)
   2. Audio muted (gray)
-  3. Keep awake on, idle disabled (gray)
-  4. Power profile other than Balanced: Power Saver or Performance (gray)
+  3. Power profile other than Balanced: Power Saver or Performance (gray)
+- Keep awake is not shown at rest, only as a coffee cup in the hover bar
+  while it is on.
 - **Right slot, activity:** one item, highest priority first:
   1. Timer, drawn as a ring that empties, with no text
   2. Media playing, drawn as small animated bars in the accent color
@@ -250,12 +251,6 @@ keyboard one.
 - **View + A** opens the tabbed views; **LB / RB** change tabs; the D-pad moves
   focus; **A** activates; **B** closes.
 - A volume IPC target is needed (brightness already has one).
-
-## Open questions
-
-- How keep awake is shown at rest. A coffee-cup icon in the state slot was
-  tried and did not convince; alternatives include a small dot beside the
-  clock or showing it only in the hover bar.
 
 ## Out of scope for now
 
