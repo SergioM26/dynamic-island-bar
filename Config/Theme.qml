@@ -60,6 +60,29 @@ QtObject {
     readonly property real timerAlertWidth: 260 * uiScale
     readonly property real timerAlertHeight: 64 * uiScale
     readonly property real timerAlertRingSize: 30 * uiScale
+
+    // Lock screen (lock.qml): the clock and the password field centered over
+    // the blurred wallpaper, small pills along the bottom edge, and the island
+    // as a padlock.
+    readonly property real lockPadlockWidth: 84 * uiScale
+    readonly property real lockPadlockSize: 20 * uiScale
+    readonly property real lockClockFontSize: 168 * uiScale
+    readonly property real lockDateFontSize: 26 * uiScale
+    readonly property real lockClockTop: 0.24
+    readonly property real lockFieldWidth: 360 * uiScale
+    readonly property real lockFieldHeight: 52 * uiScale
+    readonly property real lockFieldFontSize: 17 * uiScale
+    readonly property real lockMessageFontSize: 14 * uiScale
+    readonly property real lockPillHeight: 48 * uiScale
+    readonly property real lockPillFontSize: 15 * uiScale
+    readonly property real lockPillMaxWidth: 420 * uiScale
+    readonly property real lockButtonSize: 52 * uiScale
+    readonly property real lockEdgeMargin: 40 * uiScale
+    readonly property real lockBlur: 1.0
+    readonly property real lockDim: 0.42
+    readonly property color lockGlassColor: Qt.rgba(0, 0, 0, 0.5)
+    readonly property color lockFieldIdleBorder: Qt.rgba(1, 1, 1, 0.16)
+    readonly property int lockFadeDuration: Math.round(380 * motionFactor)
     readonly property real calendarHeroTopMargin: 2 * uiScale
     readonly property real calendarHeroFontSize: 46 * uiScale
     readonly property real calendarHeaderHeight: 26 * uiScale
