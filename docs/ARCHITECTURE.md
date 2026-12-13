@@ -178,6 +178,16 @@ window or moving the pointer.
 Session actions that replace the current interaction, such as locking,
 suspending, restarting, or powering off, discard the saved focus instead.
 
+## Fullscreen windows
+
+Under a fullscreen window the island at rest is unmapped on that monitor, and
+mapped again for anything it has to show (volume, brightness, an overlay).
+Hyprland stops requesting frames from a covered surface, and a layer-shell
+layer change only applies with the next frame, so an island that stayed
+mapped could never rise from the top layer to the overlay layer. A newly
+mapped surface starts on its layer, above the fullscreen window. Unmapping
+also leaves nothing over fullscreen games and video.
+
 ## Multi-monitor behavior
 
 `Island.qml` creates one panel for every `Quickshell.screens` entry. Services

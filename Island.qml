@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "Views"
 import "Controllers"
 import "Config"
@@ -16,6 +17,26 @@ Variants {
 
             screen: modelData
             color: "transparent"
+
+            // Under a fullscreen window the island at rest is unmapped, and
+            // mapped again for anything it has to show. Hyprland stops asking
+            // a covered surface for frames, and a layer change only applies
+            // with a new frame, so a mapped island could never rise above
+            // the fullscreen window. A newly mapped one starts on its layer.
+            readonly property bool coveredByFullscreen:
+                Hyprland.monitorFor(modelData)?.activeWorkspace?.hasFullscreen ?? false
+            readonly property bool showing: controller.currentView !== "idle"
+                || controller.activeOverlay !== ""
+                || controller.modalOpen
+            visible: !coveredByFullscreen || showing || unmapDelay.running
+
+            onShowingChanged: if (!showing) unmapDelay.restart()
+
+            // Lets the island morph back to rest before it is unmapped.
+            Timer {
+                id: unmapDelay
+                interval: Theme.morphDuration + Theme.contentTransitionDuration * 2
+            }
 
             anchors {
                 top: true
