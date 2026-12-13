@@ -19,6 +19,7 @@ that morphs between them.
   <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#recommended-bindings">Bindings</a> ·
+  <a href="#lock-screen">Lock screen</a> ·
   <a href="#gallery">Gallery</a> ·
   <a href="#documentation">Documentation</a>
 </p>
@@ -321,6 +322,39 @@ Per view:
 
 The mouse works throughout: hover, click, and the wheel over sliders, months,
 profiles, players, and the wallpaper carousel.
+
+## Lock screen
+
+<p align="center">
+  <img src="./Screenshots/lock.png" alt="DIBAR lock screen: blurred wallpaper, clock, password field, music, power buttons, and battery" width="820">
+</p>
+
+DIBAR has its own lock screen. Locking turns the island into a padlock, and
+the lock takes over with the padlock in the same place.
+
+- The wallpaper blurred and dimmed, the clock and date, and the password
+  field, checked with PAM's `login` service.
+- The padlock follows the field: gray at rest, amber while typing, red after
+  a wrong password, which also shakes the field. It opens when you unlock.
+- A line under the field warns when Caps Lock is on.
+- The music (only with a player), Suspend / Restart / Power off (the last two
+  ask twice), and the battery.
+- It runs as its own Quickshell instance (`lock.qml`), so a reload or an
+  error in DIBAR can never leave you locked out.
+
+Lock with `dibar ipc call session lock` (the power menu does the same), or
+with `dibar-lock` when DIBAR is not running. For hypridle, wait until the
+lock is up before suspending, or the desktop shows for a moment on wake:
+
+```ini
+general {
+    lock_cmd = dibar ipc call session lock || dibar-lock
+    before_sleep_cmd = loginctl lock-session
+    inhibit_sleep = 3
+}
+```
+
+`useBuiltinLock = false` goes back to `lockCommand` (hyprlock by default).
 
 ## Gallery
 

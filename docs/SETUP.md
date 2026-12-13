@@ -145,6 +145,10 @@ directly, for when DIBAR is not running. In `hypridle.conf`:
 ```ini
 general {
     lock_cmd = dibar ipc call session lock || dibar-lock
+    before_sleep_cmd = loginctl lock-session
+    # Wait until the lock is up before suspending; without it the desktop
+    # shows for a moment on wake.
+    inhibit_sleep = 3
 }
 ```
 
