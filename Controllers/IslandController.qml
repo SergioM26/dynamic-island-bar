@@ -127,6 +127,20 @@ Item {
             large: false,
             size: () => Qt.size(Theme.lockPadlockWidth, Theme.idleHeight)
         },
+        // Over the frozen screens: no outside click closes it, since every
+        // click there chooses what to capture.
+        screenshot: {
+            service: ScreenshotService,
+            isOpen: () => ScreenshotService.visible,
+            close: () => ScreenshotService.close(),
+            host: () => controller.hostedOn(ScreenshotService.hostMonitorName),
+            modal: false,
+            canvas: true,
+            large: false,
+            size: () => ScreenshotService.done
+                ? Qt.size(Theme.screenshotDoneWidth, Theme.screenshotDoneHeight)
+                : Qt.size(Theme.screenshotWidth, Theme.screenshotHeight)
+        },
         wallpaper: {
             service: WallpaperService,
             isOpen: () => WallpaperService.visible,
@@ -173,7 +187,7 @@ Item {
         overlayNames.some(name => overlays[name].modal && overlays[name].isOpen())
     // The non-modal overlay open on this monitor, closed by a click outside.
     readonly property string dismissibleOverlay:
-        overlayNames.find(name => !overlays[name].modal
+        overlayNames.find(name => !overlays[name].modal && !overlays[name].canvas
             && overlays[name].isOpen() && overlays[name].host()) ?? ""
 
     readonly property bool inputActive: activeOverlay !== ""
@@ -417,3 +431,4 @@ Item {
         }
     }
 }
+

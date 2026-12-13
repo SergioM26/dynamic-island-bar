@@ -32,6 +32,7 @@ let
         readonly property bool enableWallpaperSwitcher: ${qmlBool cfg.settings.enableWallpaperSwitcher}
         readonly property bool enablePolkit: ${qmlBool cfg.settings.enablePolkit}
         readonly property bool enableExternalBrightness: ${qmlBool cfg.settings.enableExternalBrightness}
+        readonly property bool enableScreenshots: ${qmlBool cfg.settings.enableScreenshots}
 
         // Displays
         readonly property string internalMonitorName: ${qmlValue cfg.settings.internalMonitorName}
@@ -53,6 +54,9 @@ let
 
         // Application launcher
         readonly property var terminalCommand: ${qmlValue cfg.settings.terminalCommand}
+
+        // Screenshots
+        readonly property string screenshotDirectory: ${qmlValue cfg.settings.screenshotDirectory}
 
         // Wallpapers
         readonly property var wallpaperDirectories: ${qmlValue cfg.settings.wallpaperDirectories}
@@ -134,6 +138,18 @@ in
       enableExternalBrightness = mkOption {
         type = types.bool;
         default = true;
+      };
+
+      enableScreenshots = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Screenshots over a frozen screen (Region, Window, Screen).";
+      };
+
+      screenshotDirectory = mkOption {
+        type = types.str;
+        default = "~/Pictures/Screenshots";
+        description = "Where screenshots are saved; they are also copied to the clipboard.";
       };
 
       internalMonitorName = mkOption {
@@ -320,6 +336,10 @@ in
     ++ lib.optionals cfg.settings.enableExternalBrightness [ pkgs.ddcutil ]
     ++ lib.optionals cfg.settings.enableClipboard [
       pkgs.cliphist
+      pkgs.wl-clipboard
+    ]
+    ++ lib.optionals cfg.settings.enableScreenshots [
+      pkgs.grim
       pkgs.wl-clipboard
     ]
     ++ lib.optionals cfg.settings.enableWallpaperSwitcher [

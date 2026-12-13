@@ -59,6 +59,7 @@
               ddcutil
               cliphist
               wl-clipboard
+              grim
               awww
               findutils
             ];

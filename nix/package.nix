@@ -34,6 +34,7 @@ stdenvNoCC.mkDerivation {
       Lock \
       Island.qml \
       IslandSurface.qml \
+      ScreenCorners.qml \
       lock.qml \
       shell.qml \
       $out/share/dibar/

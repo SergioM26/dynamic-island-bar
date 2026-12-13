@@ -228,6 +228,27 @@ It reuses DIBAR's theme, icons, and island shape.
 - The password is checked with PAM's `login` service. `DIBAR_LOCK_PREVIEW=1`
   shows the lock in a window without locking, with the power buttons inert.
 
+### Screenshots
+
+Opened with `screenshot open` (Super+Shift+S). Every monitor is captured
+before anything changes, so menus, tooltips, and hover states are kept, and
+the still image covers each screen, dimmed. The island becomes a strip of
+Region, Window, and Screen.
+
+- Region: drag to select; the size shows beside it. The island fades out
+  while dragging so it never covers what is chosen, and a click without a
+  drag captures nothing.
+- Window: the window under the pointer is lit; a click captures it.
+- Screen: the screen under the pointer is lit; a click captures it.
+- The shot is cut from the frozen image, so neither the island nor the
+  dimming is in it, and the island in the picture is the one from the
+  moment of the freeze. On the other screens the live island is hidden for
+  the same reason.
+- It is saved to `screenshotDirectory`, copied to the clipboard, and the
+  island shows it for a moment ("Screenshot copied").
+- No adjust-then-confirm step: it is one more step every time, and a wrong
+  shot over a frozen screen is quick to repeat.
+
 ### Existing views
 
 The launcher, clipboard history, wallpaper picker, PolicyKit authentication,

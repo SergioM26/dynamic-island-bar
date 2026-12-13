@@ -28,6 +28,7 @@ Variants {
             readonly property bool showing: controller.currentView !== "idle"
                 || controller.activeOverlay !== ""
                 || controller.modalOpen
+                || ScreenshotService.active
             visible: !coveredByFullscreen || showing || unmapDelay.running
 
             onShowingChanged: if (!showing) unmapDelay.restart()
@@ -51,6 +52,9 @@ Variants {
                 ? WlrLayer.Bottom
                 : controller.modalOpen || controller.inputActive
                 || controller.transientOverlayActive
+                // Set before the frozen screens appear, so the layer is
+                // already right when they do.
+                || ScreenshotService.active
                 ? WlrLayer.Overlay
                 : WlrLayer.Top
             WlrLayershell.keyboardFocus: controller.inputActive
@@ -64,7 +68,9 @@ Variants {
             }
 
             mask: Region {
-                item: controller.modalOpen
+                item: screenshotCanvas.item
+                    ? screenshotCanvas
+                    : controller.modalOpen
                     ? modalScrim
                     : controller.dismissibleOverlay !== ""
                         ? dismissArea
@@ -102,6 +108,18 @@ Variants {
                         duration: Theme.detailTransitionDuration
                         easing.type: Easing.OutCubic
                     }
+                }
+            }
+
+            // The frozen screen while a screenshot is chosen, under the island.
+            Loader {
+                id: screenshotCanvas
+                anchors.fill: parent
+                z: 0.5
+                active: ScreenshotService.visible && !ScreenshotService.done
+                    && (ScreenshotService.frozen[island.modelData.name] ?? "") !== ""
+                sourceComponent: ScreenshotCanvas {
+                    screenName: island.modelData.name
                 }
             }
 
@@ -169,6 +187,11 @@ Variants {
             }
 
             Component {
+                id: screenshotView
+                ScreenshotView {}
+            }
+
+            Component {
                 id: wallpaperView
                 WallpaperView { host: controller.isHost("wallpaper") }
             }
@@ -176,6 +199,18 @@ Variants {
             IslandSurface {
                 id: surface
                 z: 1
+                // Steps aside while a region is dragged, so it hides nothing,
+                // and on the other screens, where only the frozen island
+                // (the one in the picture) belongs.
+                readonly property bool screenshotHidden: ScreenshotService.selecting
+                    || screenshotCanvas.item !== null
+                        && island.modelData.name !== ScreenshotService.hostMonitorName
+                opacity: screenshotHidden ? 0 : 1
+                enabled: !screenshotHidden
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.contentTransitionDuration }
+                }
                 controller: controller
                 idleComponent: idleView
                 volumeComponent: volumeView
@@ -190,6 +225,7 @@ Variants {
                     launcher: appLauncherView,
                     clipboard: clipboardView,
                     tabs: tabsView,
+                    screenshot: screenshotView,
                     wallpaper: wallpaperView
                 })
             }

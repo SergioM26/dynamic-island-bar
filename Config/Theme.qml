@@ -59,6 +59,16 @@ QtObject {
     // "Time's up" alert.
     readonly property real timerAlertWidth: 260 * uiScale
     readonly property real timerAlertHeight: 64 * uiScale
+    // Screenshots: the mode strip, then the shot once it is copied.
+    readonly property real screenshotStripPadding: 9 * uiScale
+    readonly property real screenshotWidth: 330 * uiScale
+    readonly property real screenshotHeight: segmentHeight + screenshotStripPadding * 2
+    readonly property real screenshotDoneWidth: 290 * uiScale
+    readonly property real screenshotDoneHeight: 64 * uiScale
+    readonly property real screenshotThumbnailWidth: 64 * uiScale
+    readonly property real screenshotThumbnailHeight: 42 * uiScale
+    readonly property real screenshotOutlineWidth: 2 * uiScale
+    readonly property real screenshotLabelFontSize: 12 * uiScale
     readonly property real timerAlertRingSize: 30 * uiScale
 
     // Lock screen (lock.qml): the clock and the password field centered over
@@ -209,6 +219,9 @@ QtObject {
     readonly property color controlTrackColor: "#333333"
     readonly property color controlProgressColor: accentColor
     readonly property color modalScrimColor: "#4d000000"
+    readonly property color screenshotDimColor: "#73000000"
+    readonly property color screenshotOutlineColor: "#e6ffffff"
+    readonly property color screenshotLabelColor: "#cc000000"
     readonly property color thumbnailBorderColor: "#383838"
     readonly property color errorColor: "#ff5f5f"
 

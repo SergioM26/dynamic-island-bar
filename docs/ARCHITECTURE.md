@@ -65,7 +65,9 @@ priority over transient feedback. The tabbed views (Media, Calendar, Sound &
 Display, Wi-Fi, Bluetooth, Battery, Timer) and the wallpaper switcher are
 interactive overlays: they acquire keyboard focus and appear above fullscreen
 windows, but deliberately do not dim the desktop. A click outside the island
-closes them. The timer's "Time's up" alert and the padlock shown before
+closes them. The screenshot strip is the exception: its frozen screens take
+every click, so it closes only with `Esc` or a right click. The timer's
+"Time's up" alert and the padlock shown before
 locking are small non-modal overlays.
 
 At rest, `StatusService.qml` picks what shows beside the clock: one state on
@@ -154,6 +156,11 @@ Notable services include:
 - `StatusService.qml`: the state and activity shown at rest.
 - `TimerService.qml`: the countdown, its alarm sound, and the `timer` IPC.
 - `KeepAwakeService.qml`: an idle inhibitor toggled from the Battery tab.
+- `ScreenshotService.qml`: freezes every monitor with `grim` (uncompressed,
+  about 60 ms), reads window and monitor geometry, and saves and copies the
+  shot. `Views/ScreenshotCanvas.qml` shows one monitor's frozen image inside
+  that monitor's island window, under the island, and cuts the shot from it
+  with `grabToImage`.
 - `MediaService.qml`: exposes connected MPRIS players, selects the active
   player, and forwards playback actions.
 - `TimeService.qml`: the clock and date, always formatted in English.

@@ -12,6 +12,7 @@ QtObject {
     readonly property bool enableWallpaperSwitcher: true
     readonly property bool enablePolkit: true
     readonly property bool enableExternalBrightness: true
+    readonly property bool enableScreenshots: true
 
     // Displays
     readonly property string internalMonitorName: "eDP-1"
@@ -35,6 +36,9 @@ QtObject {
 
     // Application launcher
     readonly property var terminalCommand: ["ghostty", "-e"]
+
+    // Screenshots are saved here and copied to the clipboard.
+    readonly property string screenshotDirectory: "~/Pictures/Screenshots"
 
     // Wallpapers
     readonly property var wallpaperDirectories: ["~/nixos-config/wallpapers"]

@@ -78,9 +78,18 @@ that morphs between them.
       awake.
     </td>
     <td width="50%">
+      <strong>Screenshots</strong><br>
+      The screen freezes first, menus and hover states included; then pick a
+      region, a window, or a screen. Saved and copied at once.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
       <strong>Desktop integration</strong><br>
-      A PolicyKit prompt, volume, brightness, and workspace notices, focus
-      restoration, and multi-monitor behavior.
+      A PolicyKit prompt, volume, brightness, and workspace notices that also
+      show over fullscreen windows, focus restoration, and multi-monitor
+      behavior.
+    </td>
     </td>
   </tr>
 </table>
@@ -204,6 +213,7 @@ Optional, depending on the enabled features:
 - `power-profiles-daemon` for power modes.
 - `cliphist` and `wl-clipboard` for clipboard history.
 - `awww` and a running `awww-daemon` for wallpaper selection.
+- `grim` and `wl-clipboard` for screenshots.
 - A PolicyKit daemon for authentication prompts.
 - `hyprlock` only if you turn off the built-in lock (`useBuiltinLock`).
 - A terminal emulator for desktop entries marked as terminal applications
@@ -242,6 +252,9 @@ hl.bind(mainMod .. " + Escape",
 
 hl.bind(mainMod .. " + L",
     hl.dsp.exec_cmd("dibar ipc call session lock"))
+
+hl.bind(mainMod .. " + SHIFT + S",
+    hl.dsp.exec_cmd("dibar ipc call screenshot open"))
 
 hl.bind("XF86MonBrightnessUp",
     hl.dsp.exec_cmd("dibar ipc call brightness increase"),
@@ -285,6 +298,11 @@ dibar ipc call keepAwake toggle
 dibar ipc call session lock
 dibar ipc call session lockNow
 
+# Screenshot: open (Region), or straight into one mode
+dibar ipc call screenshot open
+dibar ipc call screenshot window
+dibar ipc call screenshot screen
+
 # Search views and session
 dibar ipc call appLauncher open
 dibar ipc call clipboard open
@@ -321,6 +339,9 @@ Per view:
 - **Wallpapers:** move through the carousel and `Enter` applies the image to
   every display.
 - **Power menu:** Restart and Power off ask to be pressed twice.
+- **Screenshot:** `h` / `l` or `1`–`3` choose Region, Window, or Screen;
+  `Enter` captures the window or screen under the pointer; `Esc` or a right
+  click cancels.
 
 The mouse works throughout: hover, click, and the wheel over sliders, months,
 profiles, players, and the wallpaper carousel.

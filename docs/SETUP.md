@@ -23,6 +23,7 @@ corresponding features:
 - `power-profiles-daemon` for power modes.
 - `cliphist` and `wl-clipboard` for clipboard history.
 - `awww` and a running `awww-daemon` for wallpaper selection.
+- `grim` and `wl-clipboard` for screenshots.
 - A running PolicyKit daemon for authentication prompts.
 - `hyprlock` only when `useBuiltinLock` is off and `lockCommand` uses it.
 - A terminal emulator for terminal desktop entries. Ghostty is the default.
@@ -74,6 +75,7 @@ readonly property bool enableMediaPlayer: true
 readonly property bool enableWallpaperSwitcher: true
 readonly property bool enablePolkit: true
 readonly property bool enableExternalBrightness: true
+readonly property bool enableScreenshots: true
 
 readonly property bool enableVolumeFeedback: true
 readonly property bool enableBrightnessFeedback: true
@@ -258,6 +260,7 @@ tabs                open <tab>, toggle <tab>, last, close
 appLauncher
 clipboard
 wallpaperSwitcher
+screenshot          open, region, window, screen, close
 powerMenu
 session             lock, lockNow
 media
