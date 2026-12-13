@@ -64,12 +64,15 @@ Scope {
             capsProcess.running = true
     }
 
-    function run(command: list<string>): void {
+    // Takes any list: a command from a model arrives as a list-like object,
+    // which a typed list<string> parameter turned into an empty command.
+    function run(command: var): void {
+        const args = Array.from(command, part => String(part))
         if (root.preview) {
-            console.log("Lock preview: would run", command.join(" "))
+            console.log("Lock preview: would run", args.join(" "))
             return
         }
-        Quickshell.execDetached(command)
+        Quickshell.execDetached(args)
     }
 
     Connections {
