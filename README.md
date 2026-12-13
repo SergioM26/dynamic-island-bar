@@ -421,16 +421,12 @@ profiles, players, and the wallpaper carousel.
   <tr>
     <td width="50%">
       <a href="docs/DESIGN.md"><strong>Design</strong></a><br>
-      Design direction: presentations, color, motion, and keyboard, mouse,
-      and controller input.
+      Design direction: presentations, color, motion, and keyboard and mouse
+      input.
     </td>
     <td width="50%"></td>
   </tr>
 </table>
-
-## Roadmap
-
-- Game controller support through a small IPC bridge.
 
 ## Credits
 

@@ -17,8 +17,8 @@ Status: agreed direction, not yet fully implemented. The
    status icon and one activity. Anything else waits until the pointer
    hovers or a view is opened. Hidden information is never lost, only
    deferred.
-3. **Every input is first class.** Keyboard, mouse, and game controller can
-   each reach everything without needing the others.
+3. **Every input is first class.** Keyboard and mouse can each reach
+   everything without needing the other.
 4. **Color means something.** Gray is the default, the accent marks the one
    live activity or the active choice, and red is reserved for urgent states.
 5. **Motion explains change.** The island grows from what it was into what it
@@ -248,24 +248,18 @@ the wheel inside some views.
 - Media, volume, and brightness keys keep working without the island; the
   island only reflects their state.
 
-### Game controller
-
-A small bridge outside Quickshell reads the controller and calls DIBAR over
-IPC. The controller does not need its own navigation model: it maps onto the
-keyboard one.
-
-- Hold **View**: LB / RB change the volume, D-pad up / down change the
-  brightness. The Guide button is avoided because Steam uses it.
-- **View + A** opens the tabbed views; **LB / RB** change tabs; the D-pad moves
-  focus; **A** activates; **B** closes.
-- A volume IPC target is needed (brightness already has one).
-
 ## Out of scope for now
 
 - A single control-center "hub" panel. Replaced by the tabbed views.
 - CPU, memory, and temperature graphs.
 - A notification center, and with it Do Not Disturb. DIBAR does not show
   notifications yet, so a Do Not Disturb toggle would have nothing to act on.
+- Game controller input. A bridge reading the controller would need its own
+  service, a new IPC to know when the island is open (so keys never reach
+  another window), and care not to clash with Steam and games, which read the
+  same controller. Existing tools (AntiMicroX, Makima, Steam's desktop
+  layout) cannot tell when the island is open. The cost is high for little
+  use, since a keyboard is almost always at hand.
 
 ## Implementation order
 
@@ -311,9 +305,8 @@ Each step is tested on the running shell and committed on its own.
      covered, so two tab-only keys would add little.
 7. [x] Timer: its own tab, the ring at rest and in the hover bar, and the
    "Time's up" alert with sound.
-8. [ ] Game controller bridge (later). Map it onto the keyboard model; avoid
-   the Guide button, which Steam uses. A dedicated controller view is an
-   open idea if the mapping feels limited.
+   - Dropped: the game controller bridge (step 8). See
+     [Out of scope for now](#out-of-scope-for-now).
 
 The interactive prototype these decisions came from is kept outside the
 repository.
