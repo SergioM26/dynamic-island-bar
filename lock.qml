@@ -6,6 +6,7 @@
 // development.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import "Lock"
 
@@ -26,6 +27,13 @@ ShellRoot {
             sessionLock.locked = false
             quitTimer.start()
         }
+    }
+
+    // Lets DIBAR tell that a lock is already running.
+    IpcHandler {
+        target: "lock"
+
+        function ping(): string { return "locked" }
     }
 
     Timer {

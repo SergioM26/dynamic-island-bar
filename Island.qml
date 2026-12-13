@@ -128,6 +128,11 @@ Variants {
             }
 
             Component {
+                id: lockingView
+                LockingView {}
+            }
+
+            Component {
                 id: appLauncherView
                 AppLauncherView { host: controller.isHost("launcher") }
             }
@@ -160,6 +165,7 @@ Variants {
                     authentication: authenticationView,
                     session: sessionView,
                     timerAlert: timerAlertView,
+                    locking: lockingView,
                     launcher: appLauncherView,
                     clipboard: clipboardView,
                     tabs: tabsView,

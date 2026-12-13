@@ -199,6 +199,31 @@ tab.
 Opened from ⏻ in the hover bar. It is not a tab. It shows Lock, Suspend,
 Restart, and Power off, and keeps the existing confirmation behavior.
 
+### Lock screen
+
+`lock.qml` runs as its own Quickshell instance, not inside DIBAR, so a reload
+or an error in DIBAR can never leave the session locked or break the lock.
+It reuses DIBAR's theme, icons, and island shape.
+
+- Locking (the power menu, `session lock` over IPC) first turns the island
+  into a padlock, whose shackle snaps shut; the lock then starts with the
+  padlock in the same place, so it reads as one motion. Lock in the power
+  menu skips the menu's own confirmation (centered icon, "Locking…") and
+  runs the same command, so every way of locking looks the same. A second lock is never started while one runs (the
+  lock answers `lock ping` over IPC).
+- The wallpaper is blurred and dimmed. The clock and date sit in the middle,
+  the password field below them; Caps Lock and a wrong password show as a
+  line under the field (a wrong password also turns the border red and
+  shakes it).
+- The padlock reflects the field: gray at rest, amber while typing, red
+  after a wrong password. On unlock it opens, the blur clears, and the
+  island widens back into the clock before the lock goes away.
+- Along the bottom edge: the music (only with a player; the one playing, or
+  the last that played), Suspend / Restart / Power off (the last two ask
+  twice), and the battery.
+- The password is checked with PAM's `login` service. `DIBAR_LOCK_PREVIEW=1`
+  shows the lock in a window without locking, with the power buttons inert.
+
 ### Existing views
 
 The launcher, clipboard history, wallpaper picker, PolicyKit authentication,

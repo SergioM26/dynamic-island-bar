@@ -60,8 +60,14 @@ Singleton {
             root.pendingCommand = ["systemctl", "suspend"]
             break
         case "lock":
-            root.pendingCommand = Settings.lockCommand
-            break
+            // The island turns straight into the padlock; LockService runs
+            // the lock once it has.
+            FocusService.forget()
+            root.visible = false
+            root.confirming = false
+            root.compact = false
+            LockService.lock()
+            return
         case "reboot":
             root.pendingCommand = ["systemctl", "reboot"]
             break

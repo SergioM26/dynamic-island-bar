@@ -46,6 +46,8 @@ QtObject {
     readonly property string wallpaperTransitionBezier: ".45,0,.2,1"
 
     // System controls
+    // The built-in lock (lock.qml). Turn it off to run lockCommand instead.
+    readonly property bool useBuiltinLock: true
     readonly property var lockCommand: ["hyprlock"]
     readonly property real maximumVolume: 1.5
     readonly property real brightnessStep: 0.05

@@ -64,6 +64,7 @@ let
         readonly property string wallpaperTransitionBezier: ${qmlValue cfg.settings.wallpaperTransitionBezier}
 
         // System controls
+        readonly property bool useBuiltinLock: ${qmlBool cfg.settings.useBuiltinLock}
         readonly property var lockCommand: ${qmlValue cfg.settings.lockCommand}
         readonly property real maximumVolume: ${toString cfg.settings.maximumVolume}
         readonly property real brightnessStep: ${toString cfg.settings.brightnessStep}
@@ -255,6 +256,12 @@ in
         default = ".45,0,.2,1";
       };
 
+      useBuiltinLock = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Use DIBAR's own lock screen (lock.qml); when false, lockCommand runs instead.";
+      };
+
       lockCommand = mkOption {
         type = types.listOf types.str;
         default = [ "hyprlock" ];
@@ -319,7 +326,7 @@ in
       pkgs.awww
       pkgs.findutils
     ]
-    ++ lib.optionals (cfg.settings.lockCommand == [ "hyprlock" ]) [ pkgs.hyprlock ]
+    ++ lib.optionals (!cfg.settings.useBuiltinLock && cfg.settings.lockCommand == [ "hyprlock" ]) [ pkgs.hyprlock ]
     ++ cfg.extraPackages;
 
     systemd.user.services.dibar = mkIf cfg.systemd.enable {

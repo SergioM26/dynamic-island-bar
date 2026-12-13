@@ -118,6 +118,15 @@ Item {
             large: false,
             size: () => Qt.size(Theme.timerAlertWidth, Theme.timerAlertHeight)
         },
+        locking: {
+            service: LockService,
+            isOpen: () => LockService.visible,
+            close: () => {},
+            host: () => controller.hostedOn(LockService.hostMonitorName),
+            modal: false,
+            large: false,
+            size: () => Qt.size(Theme.lockPadlockWidth, Theme.idleHeight)
+        },
         wallpaper: {
             service: WallpaperService,
             isOpen: () => WallpaperService.visible,

@@ -434,7 +434,9 @@ Item {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         y: Theme.islandTopMargin
-        width: root.veiled ? Theme.lockPadlockWidth : Theme.idleWidth
+        // Starts as the padlock DIBAR's island became; widens back into the
+        // clock on unlock.
+        width: root.context.unlocking ? Theme.idleWidth : Theme.lockPadlockWidth
         height: Theme.idleHeight
 
         Behavior on width {

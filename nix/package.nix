@@ -31,8 +31,10 @@ stdenvNoCC.mkDerivation {
       Controls \
       Services \
       Views \
+      Lock \
       Island.qml \
       IslandSurface.qml \
+      lock.qml \
       shell.qml \
       $out/share/dibar/
 
@@ -40,8 +42,13 @@ stdenvNoCC.mkDerivation {
       cp ${settingsFile} $out/share/dibar/Config/Settings.qml
     ''}
 
+    makeWrapper ${quickshell}/bin/qs $out/bin/dibar-lock \
+      --add-flags "-p $out/share/dibar/lock.qml" \
+      --prefix PATH : ${lib.makeBinPath [ coreutils ]}
+
     makeWrapper ${quickshell}/bin/qs $out/bin/dibar \
       --add-flags "-p $out/share/dibar" \
+      --set DIBAR_QS ${quickshell}/bin/qs \
       --prefix PATH : ${
         lib.makeBinPath [
           bash

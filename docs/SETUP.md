@@ -20,7 +20,7 @@ corresponding features:
 - `cliphist` and `wl-clipboard` for clipboard history.
 - `awww` and a running `awww-daemon` for wallpaper selection.
 - A running PolicyKit daemon for authentication prompts.
-- `hyprlock` for the default lock action.
+- `hyprlock` only when `useBuiltinLock` is off and `lockCommand` uses it.
 - A terminal emulator for terminal desktop entries. Ghostty is the default.
 
 Package names and service setup vary by distribution.
@@ -85,6 +85,7 @@ readonly property var wallpaperDirectories: ["~/Pictures/Wallpapers"]
 readonly property string wallpaperTransition: "grow"
 readonly property real wallpaperTransitionDuration: 1.35
 readonly property int wallpaperTransitionStep: 24
+readonly property bool useBuiltinLock: true
 readonly property var lockCommand: ["hyprlock"]
 readonly property real maximumVolume: 1.5
 readonly property real brightnessStep: 0.05
@@ -131,15 +132,28 @@ To use Kitty for terminal desktop entries:
 readonly property var terminalCommand: ["kitty", "-e"]
 ```
 
-The session menu does not depend directly on Hyprlock. Replace its lock
-command with any compatible locker:
+DIBAR has its own lock screen (`lock.qml`), used by default. Lock it from the
+power menu, a shortcut, or hypridle with:
 
-```qml
-readonly property var lockCommand: ["my-lock-command"]
+```bash
+dibar ipc call session lock
 ```
 
-This also leaves the menu ready to call a future DIBAR lock screen without
-changing `PowerMenuService.qml`.
+so the island turns into the padlock first. `dibar-lock` starts the lock
+directly, for when DIBAR is not running. In `hypridle.conf`:
+
+```ini
+general {
+    lock_cmd = dibar ipc call session lock || dibar-lock
+}
+```
+
+To keep another locker, turn the built-in one off and set its command:
+
+```qml
+readonly property bool useBuiltinLock: false
+readonly property var lockCommand: ["my-lock-command"]
+```
 
 ## Starting DIBAR
 

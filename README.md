@@ -72,8 +72,9 @@ that morphs between them.
   <tr>
     <td width="50%">
       <strong>Session and power</strong><br>
-      Lock, suspend, restart, and power off (asking twice for the last two),
-      power profiles, and keep awake.
+      Its own lock screen (the island becomes a padlock), suspend, restart,
+      and power off (asking twice for the last two), power profiles, and keep
+      awake.
     </td>
     <td width="50%">
       <strong>Desktop integration</strong><br>
@@ -131,7 +132,7 @@ Then import and configure its module in your Home Manager configuration:
       enableWorkspaceFeedback = true;
       maximumVolume = 1.5;
       terminalCommand = [ "ghostty" "-e" ];
-      lockCommand = [ "hyprlock" ];
+      useBuiltinLock = true;
     };
 
     # Optional; DIBAR can instead be started from Hyprland.
@@ -203,7 +204,7 @@ Optional, depending on the enabled features:
 - `cliphist` and `wl-clipboard` for clipboard history.
 - `awww` and a running `awww-daemon` for wallpaper selection.
 - A PolicyKit daemon for authentication prompts.
-- `hyprlock` for the default lock action.
+- `hyprlock` only if you turn off the built-in lock (`useBuiltinLock`).
 - A terminal emulator for desktop entries marked as terminal applications
   (Ghostty by default).
 
@@ -237,6 +238,9 @@ hl.bind(mainMod .. " + W",
 
 hl.bind(mainMod .. " + Escape",
     hl.dsp.exec_cmd("dibar ipc call powerMenu toggle"))
+
+hl.bind(mainMod .. " + L",
+    hl.dsp.exec_cmd("dibar ipc call session lock"))
 
 hl.bind("XF86MonBrightnessUp",
     hl.dsp.exec_cmd("dibar ipc call brightness increase"),
@@ -274,6 +278,9 @@ dibar ipc call powerProfiles get
 
 # Keep awake
 dibar ipc call keepAwake toggle
+
+# Lock (the island turns into a padlock first); dibar-lock locks directly
+dibar ipc call session lock
 
 # Search views and session
 dibar ipc call appLauncher open

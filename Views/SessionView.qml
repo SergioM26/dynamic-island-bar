@@ -6,7 +6,7 @@ AnimatedOptionStrip {
     id: root
 
     options: [
-        { name: "Lock", confirmationLabel: "Locking…", action: "lock", iconSize: 26,
+        { name: "Lock", action: "lock", iconSize: 26, immediate: true,
           icon: Qt.resolvedUrl("../Assets/Icons/lucide/lock.svg") },
         { name: "Suspend", confirmationLabel: "Suspending…", action: "suspend", iconSize: 26,
           icon: Qt.resolvedUrl("../Assets/Icons/lucide/circle-pause.svg") },

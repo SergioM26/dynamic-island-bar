@@ -37,6 +37,12 @@ FocusScope {
         armedIndex = -1
         disarmTimer.stop()
         selectedIndex = index
+        // An immediate option has its own animation (Lock turns the island
+        // into a padlock), so it skips centering and the confirmation label.
+        if (options[index]?.immediate) {
+            activated(index)
+            return
+        }
         confirmationStarted()
         confirmationTimer.restart()
     }
