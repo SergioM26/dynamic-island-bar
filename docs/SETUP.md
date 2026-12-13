@@ -7,13 +7,17 @@ bindings, see the main [README](../README.md).
 
 DIBAR itself requires:
 
-- Quickshell 0.3 or newer with PipeWire, UPower, Hyprland, Wayland, and
-  PolicyKit modules.
+- Quickshell 0.3 or newer with PipeWire, UPower, Hyprland, Wayland, MPRIS,
+  Bluetooth, Networking, PAM, and PolicyKit modules.
 
 The remaining runtime dependencies are optional and only support their
 corresponding features:
 
-- PipeWire for volume control and feedback.
+- PipeWire for volume control, output switching, and feedback; `pw-play` and
+  the freedesktop sound theme for the timer's alarm.
+- NetworkManager for the Wi-Fi tab and BlueZ for the Bluetooth tab.
+- The Papirus-Dark icon theme for application icons (other themes are used
+  as a fallback).
 - `brightnessctl` for internal display brightness.
 - `ddcutil` for external DDC/CI displays.
 - `power-profiles-daemon` for power modes.
@@ -73,7 +77,7 @@ readonly property bool enableExternalBrightness: true
 
 readonly property bool enableVolumeFeedback: true
 readonly property bool enableBrightnessFeedback: true
-readonly property bool enableWorkspaceFeedback: false
+readonly property bool enableWorkspaceFeedback: true
 
 readonly property string internalMonitorName: "eDP-1"
 readonly property real uiScale: 1.0
@@ -98,7 +102,7 @@ authentication agent, and disabling external brightness prevents `ddcutil`
 discovery and writes.
 
 The feedback group controls only transient island views. For example, keep
-workspace handling active without displaying its number in the island:
+workspace handling active without showing the workspace dots notice:
 
 ```qml
 readonly property bool enableWorkspaceFeedback: false
@@ -122,8 +126,7 @@ font. `bodyFontFamily` defaults to the generic monospace family. Set either to
 an installed font family name to change it.
 
 Set `reduceMotion` to `true` to shorten shape and content transitions and
-disable the elastic selection feedback in the session and power-profile
-menus. Confirmation delays remain in place so destructive actions do not
+disable the elastic selection feedback in the session menu. Confirmation delays remain in place so destructive actions do not
 become easier to trigger accidentally.
 
 To use Kitty for terminal desktop entries:
@@ -220,9 +223,11 @@ dragging to avoid excessive monitor communication.
 
 ## Power profiles
 
-The power-profile view uses Quickshell's UPower integration and expects
-`power-profiles-daemon` to be available. Performance mode is displayed only
-when the system reports support for it.
+The power profile is chosen in the Battery tab, through Quickshell's UPower
+integration, and expects `power-profiles-daemon` to be available. Performance
+mode is displayed only when the system reports support for it. The
+`powerProfiles` IPC target keeps `set` and `get`; its `open`, `close`, and
+`toggle` open the Battery tab.
 
 ## Wallpapers
 
@@ -247,14 +252,20 @@ qs ipc show
 Common targets are:
 
 ```text
+tabs                open <tab>, toggle <tab>, last, close
 appLauncher
 clipboard
-powerMenu
-powerProfiles
-brightness
-media
 wallpaperSwitcher
+powerMenu
+session             lock
+media
+timer               start <5m|90s|1h30m>, pause, resume, toggle, cancel
+powerProfiles       set <profile>, get
+keepAwake
+brightness
 ```
+
+The lock screen, a separate instance, answers `lock ping` when it runs.
 
 The recommended Hyprland bindings are kept in the main
 [README](../README.md).

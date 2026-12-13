@@ -14,6 +14,12 @@ shell.qml
         ├── Components/
         ├── Controls/
         └── Views/
+
+lock.qml                 (a separate Quickshell instance)
+└── Lock/
+    ├── LockContext.qml
+    ├── LockSurface.qml
+    └── Padlock.qml
 ```
 
 - `shell.qml` is the Quickshell entry point.
@@ -32,6 +38,9 @@ shell.qml
 - `Controls/` combines primitives into reusable interactive controls.
 - `Views/` contains the content for each island state.
 - `Services/` owns system integration and shared state.
+- `lock.qml` and `Lock/` are the lock screen. They run as their own
+  Quickshell instance and reuse `Config/`, `Components/`, and the icons; see
+  [Lock screen](#lock-screen).
 
 ## State model
 
@@ -50,12 +59,18 @@ Shape, size, and active Loader
 Volume, brightness, and workspace feedback are transient. The most recent
 event replaces the previous transient state and restarts its display timer.
 
-PolicyKit, the application launcher, clipboard history, the session menu, and
-power profiles are modal. Modal states acquire keyboard focus, dim every
-screen, and take priority over transient feedback. The media player and
-wallpaper switcher are manual interactive overlays: they acquire keyboard
-focus and appear above fullscreen windows, but deliberately do not dim the
-desktop. A click outside the island closes them.
+PolicyKit, the application launcher, clipboard history, and the session menu
+are modal. Modal states acquire keyboard focus, dim every screen, and take
+priority over transient feedback. The tabbed views (Media, Calendar, Sound &
+Display, Wi-Fi, Bluetooth, Battery, Timer) and the wallpaper switcher are
+interactive overlays: they acquire keyboard focus and appear above fullscreen
+windows, but deliberately do not dim the desktop. A click outside the island
+closes them. The timer's "Time's up" alert and the padlock shown before
+locking are small non-modal overlays.
+
+At rest, `StatusService.qml` picks what shows beside the clock: one state on
+the left (low battery, muted, a power profile other than Balanced) and one
+activity on the right (a running timer, then playing media).
 
 ## Overlay registry
 
@@ -129,11 +144,19 @@ Notable services include:
 - `ClipboardService.qml`: reads `cliphist`, restores entries through
   `wl-copy`, and decodes visible image thumbnails into Quickshell's cache.
 - `PowerMenuService.qml`: delays destructive session actions until their
-  confirmation animation has closed.
-- `PowerProfileMenuService.qml`: uses Quickshell's native UPower service rather
-  than parsing `powerprofilesctl` output.
+  confirmation animation has closed, and hands Lock to `LockService.qml`.
+- `LockService.qml`: turns the island into a padlock, then starts `lock.qml`
+  unless a lock already answers on its IPC (`session lock`).
+- `PowerProfileService.qml`: reads and sets the power profile through
+  Quickshell's UPower service; its IPC opens the Battery tab.
+- `TabsService.qml`: the tab list, the current and last tab, and the `tabs`
+  IPC.
+- `StatusService.qml`: the state and activity shown at rest.
+- `TimerService.qml`: the countdown, its alarm sound, and the `timer` IPC.
+- `KeepAwakeService.qml`: an idle inhibitor toggled from the Battery tab.
 - `MediaService.qml`: exposes connected MPRIS players, selects the active
   player, and forwards playback actions.
+- `TimeService.qml`: the clock and date, always formatted in English.
 - `WallpaperService.qml`: discovers images recursively, records monitor scope,
   and invokes `awww` after the island finishes its closing morph.
 - `FocusService.qml`: releases keyboard focus held by modal layer-shell views.
@@ -169,11 +192,34 @@ workspace event.
 
 ## Option strips
 
-The session and power-profile menus share
-`Controls/AnimatedOptionStrip.qml`. It provides mouse selection, arrow and Tab
-navigation, labels, pressed feedback, and the centered confirmation sequence.
-Power profiles also provide a separate active index: the white selector shows
-keyboard or pointer navigation, while the small marker preserves the profile
-that is actually active. Services execute the selected action only after the
-visual closing transition completes.
+The session menu uses `Controls/AnimatedOptionStrip.qml`. It provides mouse
+selection, arrow, Tab, and vim navigation, labels, pressed feedback, and the
+centered confirmation sequence. Destructive options (Restart, Power off) ask
+to be pressed twice. An `immediate` option (Lock) skips the confirmation and
+runs at once, since its own animation replaces it. Services execute the
+selected action only after the visual closing transition completes. Power
+profiles are a `SegmentedControl` in the Battery tab.
+
+## Lock screen
+
+`lock.qml` is started as its own Quickshell instance rather than living in
+DIBAR. With the `ext-session-lock` protocol the compositor keeps the session
+locked if the locking client dies, so a hot reload or a QML error in DIBAR
+must never be able to take the lock down with it.
+
+- `LockService.qml` (in DIBAR) morphs the island into a padlock through a
+  `locking` overlay and closes its shackle, then runs
+  `qs -p <shellDir>/lock.qml`, or the packaged Quickshell from `DIBAR_QS`.
+  It first asks `lock ping` over IPC, so a running lock is never doubled.
+- `LockContext.qml` holds the state shared by every monitor's surface: the
+  password, the PAM check (`login` service), Caps Lock (read from
+  `hyprctl devices`, as Qt's modifiers do not carry it), each monitor's
+  wallpaper (from `awww query`), the music player, and the power commands.
+- `LockSurface.qml` draws one monitor: the blurred wallpaper over a sharp
+  copy (so unlocking clears to the desktop), the clock, the field, the pills
+  along the bottom, and the padlock island in the same place DIBAR left it.
+- On success the padlock opens, the blur clears, and the island widens back
+  to the clock width before the lock is released.
+- `DIBAR_LOCK_PREVIEW=1` shows the surface in a window without locking, and
+  the power buttons only log what they would run.
 
