@@ -221,6 +221,10 @@ It reuses DIBAR's theme, icons, and island shape.
 - Along the bottom edge: the music (only with a player; the one playing, or
   the last that played), Suspend / Restart / Power off (the last two ask
   twice), and the battery.
+- Before suspend, `session lockNow` locks at once with no padlock morph and
+  no entrance fade: the machine would sleep in the middle of the animation
+  and finish it on wake. The lock only engages once it knows the wallpaper,
+  so its first frame is already final.
 - The password is checked with PAM's `login` service. `DIBAR_LOCK_PREVIEW=1`
   shows the lock in a window without locking, with the power buttons inert.
 

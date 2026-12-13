@@ -37,6 +37,25 @@ Singleton {
         launchDelay.restart()
     }
 
+    // Before suspend: no padlock animation and no entrance fade, so the lock
+    // is final by the time the machine sleeps.
+    function lockNow(): void {
+        if (!Settings.useBuiltinLock) {
+            Quickshell.execDetached(Settings.lockCommand)
+            return
+        }
+        launchDelay.stop()
+        root.launch(true)
+    }
+
+    function launch(instant: bool): void {
+        Quickshell.execDetached([
+            "sh", "-c",
+            "\"$0\" ipc -p \"$1\" call lock ping >/dev/null 2>&1 || DIBAR_LOCK_INSTANT=\"$2\" exec \"$0\" -p \"$1\"",
+            root.quickshell, root.lockPath, instant ? "1" : "0"
+        ])
+    }
+
     // Old content out, the island morphs, the padlock fades in open.
     Timer {
         id: shutDelay
@@ -50,11 +69,7 @@ Singleton {
         id: launchDelay
         interval: shutDelay.interval + 220
         onTriggered: {
-            Quickshell.execDetached([
-                "sh", "-c",
-                "\"$0\" ipc -p \"$1\" call lock ping >/dev/null 2>&1 || exec \"$0\" -p \"$1\"",
-                root.quickshell, root.lockPath
-            ])
+            root.launch(false)
             hideDelay.restart()
         }
     }
@@ -74,5 +89,7 @@ Singleton {
         target: "session"
 
         function lock(): void { root.lock() }
+        // For before_sleep_cmd: locks at once, without animation.
+        function lockNow(): void { root.lockNow() }
     }
 }

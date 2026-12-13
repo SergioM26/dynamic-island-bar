@@ -18,6 +18,7 @@ ShellRoot {
     LockContext {
         id: lockContext
         preview: root.preview
+        instant: Quickshell.env("DIBAR_LOCK_INSTANT") === "1"
 
         onUnlocked: {
             if (root.preview) {
@@ -44,7 +45,8 @@ ShellRoot {
 
     WlSessionLock {
         id: sessionLock
-        locked: !root.preview
+        // Waits for the wallpapers, so the first frame shown is the final one.
+        locked: !root.preview && lockContext.ready
 
         WlSessionLockSurface {
             id: lockSurface

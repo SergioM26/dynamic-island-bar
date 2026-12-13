@@ -148,7 +148,9 @@ directly, for when DIBAR is not running. In `hypridle.conf`:
 ```ini
 general {
     lock_cmd = dibar ipc call session lock || dibar-lock
-    before_sleep_cmd = loginctl lock-session
+    # Before suspend: lock at once, without the padlock animation, which the
+    # machine would interrupt by sleeping.
+    before_sleep_cmd = dibar ipc call session lockNow || DIBAR_LOCK_INSTANT=1 dibar-lock
     # Wait until the lock is up before suspending; without it the desktop
     # shows for a moment on wake.
     inhibit_sleep = 3
@@ -257,7 +259,7 @@ appLauncher
 clipboard
 wallpaperSwitcher
 powerMenu
-session             lock
+session             lock, lockNow
 media
 timer               start <5m|90s|1h30m>, pause, resume, toggle, cancel
 powerProfiles       set <profile>, get

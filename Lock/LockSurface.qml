@@ -23,7 +23,12 @@ Item {
     readonly property bool veiled: entered && !context.unlocking
     readonly property bool typing: field.activeFocus && context.password.length > 0
 
-    Component.onCompleted: Qt.callLater(() => root.entered = true)
+    Component.onCompleted: {
+        if (root.context.instant)
+            root.entered = true
+        else
+            Qt.callLater(() => root.entered = true)
+    }
 
     function icon(path: string): url {
         return Qt.resolvedUrl("../Assets/Icons/" + path + ".svg")
@@ -36,7 +41,9 @@ Item {
         source: root.context.wallpaperFor(root.screenName)
             ? "file://" + root.context.wallpaperFor(root.screenName) : ""
         fillMode: Image.PreserveAspectCrop
-        asynchronous: true
+        // Loaded before the first frame: the lock is only engaged once the
+        // wallpaper path is known, and its first frame must be complete.
+        asynchronous: false
         sourceSize: Qt.size(root.width, root.height)
     }
 
@@ -45,16 +52,63 @@ Item {
         opacity: root.veiled ? 1 : 0
 
         Behavior on opacity {
+            enabled: !root.context.instant || root.context.unlocking
             NumberAnimation { duration: Theme.lockFadeDuration; easing.type: Easing.InOutQuad }
         }
 
-        MultiEffect {
+        // The blur is rendered once, at a quarter of the screen's size, and
+        // frozen into a texture that is stretched over the screen. Blurring
+        // the full wallpaper live redid the whole effect on every frame
+        // anything moved (the music bars, the padlock), on every monitor.
+        Item {
+            id: blurSource
+            width: Math.ceil(root.width / 4)
+            height: Math.ceil(root.height / 4)
+
+            Image {
+                id: smallWallpaper
+                anchors.fill: parent
+                source: wallpaper.source
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: false
+                sourceSize: Qt.size(blurSource.width, blurSource.height)
+                visible: false
+                onStatusChanged: if (status === Image.Ready) freezeTimer.restart()
+                Component.onCompleted: if (status === Image.Ready) freezeTimer.restart()
+            }
+
+            MultiEffect {
+                anchors.fill: parent
+                source: smallWallpaper
+                autoPaddingEnabled: false
+                blurEnabled: true
+                blur: Theme.lockBlur
+                blurMax: 40
+            }
+        }
+
+        ShaderEffectSource {
+            id: frozenBlur
             anchors.fill: parent
-            source: wallpaper
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blur: Theme.lockBlur
-            blurMax: 64
+            sourceItem: blurSource
+            hideSource: true
+            live: false
+            smooth: true
+        }
+
+        // A few captures right after loading, so the effect has rendered.
+        Timer {
+            id: freezeTimer
+            property int count: 0
+            interval: 40
+            repeat: true
+            onTriggered: {
+                frozenBlur.scheduleUpdate()
+                if (++count >= 3) {
+                    stop()
+                    count = 0
+                }
+            }
         }
 
         Rectangle {
@@ -72,9 +126,11 @@ Item {
         scale: root.veiled ? 1 : 1.03
 
         Behavior on opacity {
+            enabled: !root.context.instant || root.context.unlocking
             NumberAnimation { duration: Theme.lockFadeDuration; easing.type: Easing.InOutQuad }
         }
         Behavior on scale {
+            enabled: !root.context.instant || root.context.unlocking
             NumberAnimation { duration: Theme.lockFadeDuration; easing.type: Easing.OutCubic }
         }
 

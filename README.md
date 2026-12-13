@@ -280,8 +280,10 @@ dibar ipc call powerProfiles get
 # Keep awake
 dibar ipc call keepAwake toggle
 
-# Lock (the island turns into a padlock first); dibar-lock locks directly
+# Lock (the island turns into a padlock first); lockNow skips the animation,
+# for before_sleep_cmd; dibar-lock locks without DIBAR
 dibar ipc call session lock
+dibar ipc call session lockNow
 
 # Search views and session
 dibar ipc call appLauncher open
@@ -343,16 +345,21 @@ the lock takes over with the padlock in the same place.
   error in DIBAR can never leave you locked out.
 
 Lock with `dibar ipc call session lock` (the power menu does the same), or
-with `dibar-lock` when DIBAR is not running. For hypridle, wait until the
-lock is up before suspending, or the desktop shows for a moment on wake:
+with `dibar-lock` when DIBAR is not running. For hypridle, lock instantly
+before suspending and wait until the lock is up, or the desktop or the lock's
+entrance shows on wake:
 
 ```ini
 general {
     lock_cmd = dibar ipc call session lock || dibar-lock
-    before_sleep_cmd = loginctl lock-session
+    before_sleep_cmd = dibar ipc call session lockNow || DIBAR_LOCK_INSTANT=1 dibar-lock
     inhibit_sleep = 3
 }
 ```
+
+`lockNow` locks at once, without the padlock animation, so the lock screen is
+already still when the machine sleeps; idle locking and shortcuts keep the
+animation.
 
 `useBuiltinLock = false` goes back to `lockCommand` (hyprlock by default).
 

@@ -22,8 +22,14 @@ Scope {
     property bool unlocking: false
     // Monitor name → wallpaper path, from awww.
     property var wallpapers: ({})
+    property bool ready: false
     // Set when running as a preview: the power buttons only log.
     property bool preview: false
+    // Set before suspend: no entrance animation, since nobody sees it, and
+    // the screen must be final before the machine sleeps.
+    property bool instant: false
+    // True once the wallpapers are known, so the first locked frame is the
+    // final one. A timer locks anyway if awww does not answer.
     // The player shown: the one playing, else the last one that played, so
     // pausing Spotify does not switch to a paused browser tab.
     property var player: null
@@ -159,8 +165,16 @@ Scope {
                         found[match[1]] = match[2].trim()
                 }
                 root.wallpapers = found
+                root.ready = true
             }
         }
+        onExited: root.ready = true
+    }
+
+    Timer {
+        interval: 800
+        running: !root.ready
+        onTriggered: root.ready = true
     }
 
     Component.onCompleted: {

@@ -218,6 +218,12 @@ must never be able to take the lock down with it.
 - `LockSurface.qml` draws one monitor: the blurred wallpaper over a sharp
   copy (so unlocking clears to the desktop), the clock, the field, the pills
   along the bottom, and the padlock island in the same place DIBAR left it.
+  The blur is rendered once at a quarter of the screen size and frozen into
+  a texture; a live blur redid the whole effect on every animated frame.
+- `lock.qml` engages the session lock only once `LockContext` knows the
+  wallpapers (or after 0.8 s), and loads them synchronously, so the first
+  locked frame is the final one. `DIBAR_LOCK_INSTANT=1` (from `session
+  lockNow`, used before suspend) also skips the entrance fade.
 - On success the padlock opens, the blur clears, and the island widens back
   to the clock width before the lock is released.
 - `DIBAR_LOCK_PREVIEW=1` shows the surface in a window without locking, and
