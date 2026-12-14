@@ -59,6 +59,17 @@ QtObject {
     // "Time's up" alert.
     readonly property real timerAlertWidth: 260 * uiScale
     readonly property real timerAlertHeight: 64 * uiScale
+    // Notifications, and windows asking for attention.
+    readonly property real noticeWidth: 440 * uiScale
+    readonly property real noticeHeight: 78 * uiScale
+    readonly property real noticeRadius: 24 * uiScale
+    readonly property real noticePadding: 20 * uiScale
+    readonly property real noticeIconSize: 42 * uiScale
+    readonly property real noticeTitleFontSize: 15 * uiScale
+    readonly property real attentionWidth: 420 * uiScale
+    readonly property real attentionHeight: 58 * uiScale
+    readonly property real attentionIconSize: 34 * uiScale
+    readonly property color noticeAttentionColor: "#ff8a80"
     // Screenshots: the mode strip, then the shot once it is copied.
     readonly property real screenshotStripPadding: 9 * uiScale
     readonly property real screenshotWidth: 330 * uiScale
@@ -137,7 +148,7 @@ QtObject {
     readonly property color soundCardColor: Qt.rgba(1, 1, 1, 0.045)
     readonly property real soundCaptionHeight: 22 * uiScale
     readonly property real batteryTabHeight: batteryChargeHeight + segmentHeight
-        + settingRowHeight + tabSectionSpacing * 2 + tabBottomPadding
+        + settingRowHeight * 2 + tabSectionSpacing * 3 + tabBottomPadding
     readonly property real wallpaperWidth: 480 * uiScale
     readonly property real wallpaperHeight: 118 * uiScale + wallpaperHeaderHeight
     readonly property real wallpaperRadius: 28 * uiScale

@@ -16,7 +16,8 @@ Item {
         screenName === BrightnessService.activeMonitorName
     readonly property bool workspaceHost: screenName === WorkspaceService.monitorName
 
-    // Base view: "idle", "volume", "brightness", "workspace", or "overlay".
+    // Base view: "idle", "volume", "brightness", "workspace", "notice", or
+    // "overlay".
     // Every interactive panel uses "overlay"; shapedOverlay names it.
     // Strings rather than an enum keep new views safe across hot reloads.
     property string currentView: "idle"
@@ -196,6 +197,7 @@ Item {
     readonly property bool transientOverlayActive:
         currentView === "volume"
             || currentView === "brightness"
+            || currentView === "notice"
 
     onTransientInteractionActiveChanged: {
         if (transientInteractionActive) {
@@ -216,6 +218,10 @@ Item {
                     Theme.idleHeight)
             : currentView === "volume" || currentView === "brightness"
                 ? Qt.size(Theme.controlWidth, Theme.controlHeight)
+            : currentView === "notice"
+                ? (NotificationService.kind === "attention"
+                    ? Qt.size(Theme.attentionWidth, Theme.attentionHeight)
+                    : Qt.size(Theme.noticeWidth, Theme.noticeHeight))
                 : expanded
                     ? Qt.size(hoverBarWidth, Theme.idleHeight)
                     : Qt.size(Theme.idleWidth
@@ -233,6 +239,35 @@ Item {
 
     function hostedOn(monitorName: string): bool {
         return monitorName.length > 0 ? monitorName === screenName : primaryScreen
+    }
+
+    // A notification or a window asking for attention, waiting for this
+    // monitor. It shows when the island is otherwise at rest: a volume change
+    // or an open view takes the island first, and the notice comes back after.
+    readonly property bool noticePending: NotificationService.kind !== ""
+        && NotificationService.hostMonitorName === screenName
+
+    function refreshNotice(): void {
+        if (inputActive || transitionPhase !== "")
+            return
+        if (noticePending && currentView === "idle")
+            currentView = "notice"
+        else if (!noticePending && currentView === "notice")
+            currentView = "idle"
+    }
+
+    onNoticePendingChanged: refreshNotice()
+    onInputActiveChanged: refreshNotice()
+    onTransitionPhaseChanged: refreshNotice()
+
+    // The notification's time only runs while it is on screen.
+    Binding {
+        target: NotificationService
+        property: "displayed"
+        value: controller.currentView === "notice"
+        when: NotificationService.hostMonitorName === controller.screenName
+            || (NotificationService.hostMonitorName === "" && controller.primaryScreen)
+        restoreMode: Binding.RestoreNone
     }
 
     function isHost(name: string): bool {
@@ -426,8 +461,10 @@ Item {
             if (controller.transientInteractionActive)
                 return
 
-            if (!PolkitService.active)
+            if (!PolkitService.active) {
                 controller.currentView = "idle"
+                controller.refreshNotice()
+            }
         }
     }
 }

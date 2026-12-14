@@ -13,6 +13,7 @@ Item {
     required property Component volumeComponent
     required property Component brightnessComponent
     required property Component workspaceComponent
+    required property Component noticeComponent
     // Overlay name → Component, matching the controller's registry.
     required property var overlayComponents
 
@@ -61,7 +62,9 @@ Item {
         // the island briefly look rectangular during the idle hover morph.
         cornerRadius: surface.controller.largePanelActive
             ? Math.min(surface.controller.overlayRadius, height / 2)
-            : height / 2
+            : surface.controller.currentView === "notice"
+                ? Math.min(Theme.noticeRadius, height / 2)
+                : height / 2
     }
 
     Loader {
@@ -128,6 +131,21 @@ Item {
         visible: opacity > 0
         opacity: surface.controller.baseContentVisible
             && surface.controller.currentView === "brightness" ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.contentTransitionDuration }
+        }
+    }
+
+    Loader {
+        id: noticeLoader
+        anchors.fill: parent
+        clip: true
+        active: surface.controller.currentView === "notice" || opacity > 0
+        sourceComponent: surface.noticeComponent
+        visible: opacity > 0
+        opacity: surface.controller.baseContentVisible
+            && surface.controller.currentView === "notice" ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.contentTransitionDuration }

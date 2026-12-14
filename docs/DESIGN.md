@@ -228,6 +228,31 @@ It reuses DIBAR's theme, icons, and island shape.
 - The password is checked with PAM's `login` service. `DIBAR_LOCK_PREVIEW=1`
   shows the lock in a window without locking, with the power buttons inert.
 
+### Notifications
+
+DIBAR is the notification daemon. One notice shows at a time, in the island,
+on the focused monitor.
+
+- A notification shows its icon (or the sender's picture), the app, the
+  title, and one line of text, then leaves on its own after five seconds (or
+  the app's own time, from three to ten). Hovering keeps it; a click opens
+  it (its default action, else its app's window); a right click dismisses
+  it. More waiting show as `+1`.
+- Never over a fullscreen window (a presentation, a video, a game): it
+  shows on another monitor, or waits until fullscreen ends. Critical ones
+  (low battery) show anyway.
+- A volume change or an open view takes the island first; the notice comes
+  back after, and its time only runs while it is on screen.
+- Do not disturb (Battery tab, or `notifications toggleDnd`) holds them back
+  and counts them; the moon shows beside the clock. Critical ones still
+  show.
+- A window that asks for attention (a sign-in page another app opened)
+  shows "needs attention · workspace N" with Go and dismiss, and stays until
+  either. Until then a red dot sits beside the clock and its workspace dot
+  is red.
+- Later (step 2): a history tab, action buttons, and per-app levels (full,
+  private, muted).
+
 ### Screenshots
 
 Opened with `screenshot open` (Super+Shift+S). Every monitor is captured

@@ -53,7 +53,9 @@ Row {
                 width: dot.current ? Theme.workspaceActiveDotWidth : Theme.workspaceDotSize
                 height: Theme.workspaceDotSize
                 radius: height / 2
+                // Red: a window there asked for attention.
                 color: dot.current ? Theme.accentColor
+                    : dot.modelData.urgent ? Theme.alertColor
                     : dot.containsMouse ? Theme.primaryTextColor
                     : Theme.statusIconColor
 

@@ -25,6 +25,7 @@ Item {
     readonly property var stateIcons: ({
         lowBattery: "../Assets/Icons/status/battery-low.svg",
         muted: "../Assets/Icons/status/volume-x.svg",
+        dnd: "../Assets/Icons/status/moon.svg",
         powerSaver: "../Assets/Icons/status/leaf.svg",
         performance: "../Assets/Icons/status/zap.svg"
     })
@@ -87,6 +88,23 @@ Item {
         onStopped: pulse.value = 1
         NumberAnimation { target: pulse; property: "value"; to: 0.25; duration: 500; easing.type: Easing.InOutSine }
         NumberAnimation { target: pulse; property: "value"; to: 1; duration: 500; easing.type: Easing.InOutSine }
+    }
+
+    // A window asking for attention.
+    Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: clockRow.right
+        anchors.leftMargin: Theme.sideSlotGap + (Theme.statusIconSize - width) / 2
+        width: 8 * Theme.uiScale
+        height: width
+        radius: width / 2
+        color: Theme.alertColor
+        visible: opacity > 0
+        opacity: idle.sidesVisible && StatusService.activity === "attention" ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.contentTransitionDuration }
+        }
     }
 
     MediaBars {

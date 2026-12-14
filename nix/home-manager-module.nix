@@ -33,6 +33,7 @@ let
         readonly property bool enablePolkit: ${qmlBool cfg.settings.enablePolkit}
         readonly property bool enableExternalBrightness: ${qmlBool cfg.settings.enableExternalBrightness}
         readonly property bool enableScreenshots: ${qmlBool cfg.settings.enableScreenshots}
+        readonly property bool enableNotifications: ${qmlBool cfg.settings.enableNotifications}
 
         // Displays
         readonly property string internalMonitorName: ${qmlValue cfg.settings.internalMonitorName}
@@ -144,6 +145,12 @@ in
         type = types.bool;
         default = true;
         description = "Screenshots over a frozen screen (Region, Window, Screen).";
+      };
+
+      enableNotifications = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Make DIBAR the notification daemon. Turn off to keep another one (mako, swaync, dunst).";
       };
 
       screenshotDirectory = mkOption {

@@ -13,6 +13,8 @@ QtObject {
     readonly property bool enablePolkit: true
     readonly property bool enableExternalBrightness: true
     readonly property bool enableScreenshots: true
+    // DIBAR is the notification daemon; turn off to keep another one.
+    readonly property bool enableNotifications: true
 
     // Displays
     readonly property string internalMonitorName: "eDP-1"

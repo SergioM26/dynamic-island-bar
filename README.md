@@ -84,7 +84,13 @@ that morphs between them.
     </td>
   </tr>
   <tr>
-    <td colspan="2">
+    <td width="50%">
+      <strong>Notifications</strong><br>
+      DIBAR is the notification daemon: notices enter the island and leave
+      on their own, never over a fullscreen window. Do not disturb, and a
+      notice with Go when a window asks for attention.
+    </td>
+    <td width="50%">
       <strong>Desktop integration</strong><br>
       A PolicyKit prompt, volume, brightness, and workspace notices that also
       show over fullscreen windows, focus restoration, and multi-monitor
@@ -214,6 +220,8 @@ Optional, depending on the enabled features:
 - `cliphist` and `wl-clipboard` for clipboard history.
 - `awww` and a running `awww-daemon` for wallpaper selection.
 - `grim` and `wl-clipboard` for screenshots.
+- No other notification daemon (mako, swaync, dunst) running, unless
+  `enableNotifications` is off.
 - A PolicyKit daemon for authentication prompts.
 - `hyprlock` only if you turn off the built-in lock (`useBuiltinLock`).
 - A terminal emulator for desktop entries marked as terminal applications
@@ -302,6 +310,11 @@ dibar ipc call session lockNow
 dibar ipc call screenshot open
 dibar ipc call screenshot window
 dibar ipc call screenshot screen
+
+# Notifications
+dibar ipc call notifications toggleDnd
+dibar ipc call notifications dismiss
+dibar ipc call notifications clear
 
 # Search views and session
 dibar ipc call appLauncher open

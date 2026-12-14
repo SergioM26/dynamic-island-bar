@@ -152,6 +152,11 @@ Variants {
             }
 
             Component {
+                id: noticeView
+                NoticeView {}
+            }
+
+            Component {
                 id: authenticationView
                 AuthenticationView {}
             }
@@ -216,6 +221,7 @@ Variants {
                 volumeComponent: volumeView
                 brightnessComponent: brightnessView
                 workspaceComponent: workspaceView
+                noticeComponent: noticeView
                 // Keyed by the controller's overlay registry names.
                 overlayComponents: ({
                     authentication: authenticationView,

@@ -89,17 +89,18 @@ FocusScope {
         case Qt.Key_Up:
         case Qt.Key_K:
         case Qt.Key_Backtab:
-            root.focusIndex = 0
+            root.focusIndex = Math.max(0, root.focusIndex - 1)
             break
         case Qt.Key_Down:
         case Qt.Key_J:
         case Qt.Key_Tab:
-            root.focusIndex = 1
+            root.focusIndex = Math.min(2, root.focusIndex + 1)
             break
         case Qt.Key_Space:
         case Qt.Key_Return:
         case Qt.Key_Enter:
             if (root.focusIndex === 1) KeepAwakeService.toggle()
+            else if (root.focusIndex === 2) NotificationService.setDnd(!NotificationService.dnd)
             break
         default:
             handled = false
@@ -199,6 +200,57 @@ FocusScope {
                 onToggled: {
                     root.focusIndex = 1
                     KeepAwakeService.toggle()
+                }
+            }
+        }
+
+        // Do not disturb
+        Item {
+            width: parent.width
+            height: Theme.settingRowHeight
+
+            ColorizedIcon {
+                id: dndIcon
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.barIconSize
+                height: width
+                source: Qt.resolvedUrl("../Assets/Icons/status/moon.svg")
+                color: NotificationService.dnd ? Theme.accentColor : Theme.statusIconColor
+            }
+
+            Column {
+                anchors.left: dndIcon.right
+                anchors.leftMargin: 10 * Theme.uiScale
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    text: "Do not disturb"
+                    color: Theme.primaryTextColor
+                    font.family: Theme.displayFontFamily
+                    font.pixelSize: Theme.tabTitleFontSize
+                    font.weight: Font.Medium
+                }
+
+                Text {
+                    text: NotificationService.dnd && NotificationService.missed > 0
+                        ? NotificationService.missed + (NotificationService.missed === 1
+                            ? " notification held back" : " notifications held back")
+                        : "Notifications wait; urgent ones still show"
+                    color: Theme.secondaryTextColor
+                    font.family: Theme.displayFontFamily
+                    font.pixelSize: Theme.tabCaptionFontSize
+                }
+            }
+
+            ToggleSwitch {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                checked: NotificationService.dnd
+                focusRing: root.keyboardUsed && root.activeFocus && root.focusIndex === 2
+                onToggled: {
+                    root.focusIndex = 2
+                    NotificationService.setDnd(!NotificationService.dnd)
                 }
             }
         }

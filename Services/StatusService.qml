@@ -27,10 +27,13 @@ Singleton {
     readonly property bool profileShown: Settings.enablePowerProfiles
         && profile !== PowerProfile.Balanced
 
-    // "lowBattery", "muted", "powerSaver", "performance" or "".
+    readonly property bool dnd: NotificationService.dnd
+
+    // "lowBattery", "muted", "dnd", "powerSaver", "performance" or "".
     readonly property string state:
         batteryLow ? "lowBattery"
         : muted ? "muted"
+        : dnd ? "dnd"
         : profileShown && profile === PowerProfile.PowerSaver ? "powerSaver"
         : profileShown && profile === PowerProfile.Performance ? "performance"
         : ""
@@ -40,8 +43,13 @@ Singleton {
 
     readonly property bool timerShown: TimerService.active || TimerService.ringing
 
-    // "timer", "media" or "". A running timer comes first.
-    readonly property string activity: timerShown ? "timer" : mediaPlaying ? "media" : ""
+    // A window asked for attention and has not been visited.
+    readonly property bool attentionShown: NotificationService.attention.length > 0
+
+    // "attention", "timer", "media" or "". A window asking for attention
+    // comes first, then a running timer.
+    readonly property string activity: attentionShown ? "attention"
+        : timerShown ? "timer" : mediaPlaying ? "media" : ""
 
     readonly property bool hasSideContent: state !== "" || activity !== ""
 

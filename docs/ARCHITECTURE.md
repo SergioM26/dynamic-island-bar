@@ -156,6 +156,12 @@ Notable services include:
 - `StatusService.qml`: the state and activity shown at rest.
 - `TimerService.qml`: the countdown, its alarm sound, and the `timer` IPC.
 - `KeepAwakeService.qml`: an idle inhibitor toggled from the Battery tab.
+- `NotificationService.qml`: the notification daemon (Quickshell's
+  `NotificationServer`), the queue of notices, do not disturb, and windows
+  that asked for attention (Hyprland's `urgent` event, cleared when the
+  window is focused or closed). The controller shows its notice as the
+  `notice` base view when the island is otherwise at rest, on a monitor
+  without a fullscreen window.
 - `ScreenshotService.qml`: freezes every monitor with `grim` (uncompressed,
   about 60 ms), reads window and monitor geometry, and saves and copies the
   shot. `Views/ScreenshotCanvas.qml` shows one monitor's frozen image inside
