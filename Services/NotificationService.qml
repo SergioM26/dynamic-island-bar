@@ -42,6 +42,20 @@ Singleton {
     property bool hovered: false
 
     readonly property var current: queue.length > 0 ? queue[0] : null
+    // Notifications from the same app show together as one notice (a chat
+    // catching up after a while sends a burst): the whole group, oldest
+    // first, and its newest, whose content the notice shows.
+    readonly property var currentGroup: current === null ? []
+        : queue.filter(item => groupKey(item) === groupKey(current))
+    readonly property var latest: currentGroup.length > 0
+        ? currentGroup[currentGroup.length - 1] : null
+
+    // Critical ones never merge: each needs its own answer.
+    function groupKey(notification): string {
+        if (notification.urgency === NotificationUrgency.Critical)
+            return "critical:" + notification.id
+        return appNameOf(notification)
+    }
     // The window shown for attention: { address, appName, workspace }. Its
     // details follow Hyprland, which fills them in a moment after the event.
     readonly property var currentAttention: current === null && attention.length > 0
@@ -105,9 +119,10 @@ Singleton {
         root.queue = root.queue.filter(item => item !== notification)
     }
 
-    // Click: the notification's default action, else its app's window.
+    // Click: the newest one's default action, else its app's window; the
+    // group goes with it.
     function open(): void {
-        const notification = root.current
+        const notification = root.latest
         if (!notification)
             return
 
@@ -116,16 +131,19 @@ Singleton {
             action.invoke()
         else
             root.focusApp(notification.desktopEntry || notification.appName)
-        notification.dismiss()
-        root.drop(notification)
+        root.closeGroup(item => item.dismiss())
     }
 
     function dismiss(): void {
-        const notification = root.current
-        if (!notification)
-            return
-        notification.dismiss()
-        root.drop(notification)
+        root.closeGroup(item => item.dismiss())
+    }
+
+    // Takes the shown group out of the queue, then dismisses or expires it.
+    function closeGroup(close): void {
+        const group = root.currentGroup
+        root.queue = root.queue.filter(item => !group.includes(item))
+        for (const item of group)
+            close(item)
     }
 
     function focusApp(name: string): void {
@@ -201,11 +219,9 @@ Singleton {
         running: root.current !== null && root.displayed && !root.hovered
             && root.displayTime(root.current) > 0
         interval: root.current ? Math.max(1000, root.displayTime(root.current)) : 5000
-        onTriggered: {
-            const notification = root.current
-            root.drop(notification)
-            notification.expire()
-        }
+        // The group's time starts with its first; later ones join it
+        // without extending it, so a busy chat can't hold the island open.
+        onTriggered: root.closeGroup(item => item.expire())
     }
 
     onCurrentChanged: if (current !== null) showOn()

@@ -237,7 +237,12 @@ on the focused monitor.
   title, and one line of text, then leaves on its own after five seconds (or
   the app's own time, from three to ten). Hovering keeps it; a click opens
   it (its default action, else its app's window); a right click dismisses
-  it. More waiting show as `+1`.
+  it. Other apps waiting show as `+1`.
+- Notifications from one app join the one on screen, or waiting, as a
+  single notice ("Zen · 5 new") showing the newest: a chat catching up after
+  a while is one notice, not a minute of them. Later ones don't extend its
+  time, so a busy chat can't hold the island open; a click or right click
+  takes the whole group. Critical ones never join.
 - Never over a fullscreen window (a presentation, a video, a game): it
   shows on another monitor, or waits until fullscreen ends. Critical ones
   (low battery) show anyway.
@@ -327,8 +332,6 @@ the wheel inside some views.
 
 - A single control-center "hub" panel. Replaced by the tabbed views.
 - CPU, memory, and temperature graphs.
-- A notification center, and with it Do Not Disturb. DIBAR does not show
-  notifications yet, so a Do Not Disturb toggle would have nothing to act on.
 - Game controller input. A bridge reading the controller would need its own
   service, a new IPC to know when the island is open (so keys never reach
   another window), and care not to clash with Steam and games, which read the

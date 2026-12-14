@@ -157,7 +157,8 @@ Notable services include:
 - `TimerService.qml`: the countdown, its alarm sound, and the `timer` IPC.
 - `KeepAwakeService.qml`: an idle inhibitor toggled from the Battery tab.
 - `NotificationService.qml`: the notification daemon (Quickshell's
-  `NotificationServer`), the queue of notices, do not disturb, and windows
+  `NotificationServer`), the queue of notices (grouped by app), do not
+  disturb, and windows
   that asked for attention (Hyprland's `urgent` event, cleared when the
   window is focused or closed). The controller shows its notice as the
   `notice` base view when the island is otherwise at rest, on a monitor

@@ -10,7 +10,9 @@ import "../Services"
 Item {
     id: root
 
-    readonly property var notification: NotificationService.current
+    // The newest of the shown group: what the notice says.
+    readonly property var notification: NotificationService.latest
+    readonly property int groupSize: NotificationService.currentGroup.length
     readonly property var attention: NotificationService.currentAttention
     readonly property bool showingNotification: notification !== null
 
@@ -101,7 +103,8 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: NotificationService.appNameOf(root.notification) + " · now"
+                    text: NotificationService.appNameOf(root.notification)
+                        + (root.groupSize > 1 ? " · " + root.groupSize + " new" : " · now")
                     color: Theme.secondaryTextColor
                     font.family: Theme.displayFontFamily
                     font.pixelSize: Theme.barTextFontSize
@@ -136,7 +139,7 @@ Item {
             Rectangle {
                 id: more
                 anchors.verticalCenter: parent.verticalCenter
-                visible: NotificationService.queue.length > 1
+                visible: NotificationService.queue.length > root.groupSize
                 width: moreLabel.implicitWidth + 16 * Theme.uiScale
                 height: 22 * Theme.uiScale
                 radius: height / 2
@@ -145,7 +148,7 @@ Item {
                 Text {
                     id: moreLabel
                     anchors.centerIn: parent
-                    text: "+" + (NotificationService.queue.length - 1)
+                    text: "+" + (NotificationService.queue.length - root.groupSize)
                     color: Theme.focusRingColor
                     font.family: Theme.displayFontFamily
                     font.pixelSize: Theme.barTextFontSize
